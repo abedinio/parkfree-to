@@ -10,7 +10,8 @@ setup:            ## create the virtualenv (needs uv: https://docs.astral.sh/uv/
 data:             ## Step 0: download all sources (sequential, retries) + unzip tickets
 	$(PY) -m pipeline.download
 	curl -sL -A "Mozilla/5.0" -o data/raw/bylaw_253_2026.pdf https://www.toronto.ca/legdocs/bylaws/2026/law0253.pdf
-	mkdir -p data/raw/tickets/2024 data/raw/tickets/2025
+	mkdir -p data/raw/tickets/2023 data/raw/tickets/2024 data/raw/tickets/2025
+	unzip -o -q data/raw/parking_tickets_2023.zip -d data/raw/tickets/2023
 	unzip -o -q data/raw/parking_tickets_2024.zip -d data/raw/tickets/2024
 	unzip -o -q data/raw/parking_tickets_2025.zip -d data/raw/tickets/2025
 

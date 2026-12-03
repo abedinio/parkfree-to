@@ -53,6 +53,9 @@ SOURCES = {
     "parking_tickets_2024.zip": (
         BASE + "8c233bc2-1879-44ff-a0e4-9b69a9032c54/resource/3263cbd6-39f8-46c9-8ca6-bd8ffc730157/download/parking-tickets-2024.zip",
         "parking-tickets", "2024"),
+    "parking_tickets_2023.zip": (
+        BASE + "8c233bc2-1879-44ff-a0e4-9b69a9032c54/resource/95b34a0c-3403-4075-aa37-e9a91c4d4f29/download/parking-tickets-2023.zip",
+        "parking-tickets", "2023"),
     "ch910.pdf": ("https://www.toronto.ca/legdocs/municode/1184_910.pdf", None, None),
     "ch925.pdf": ("https://www.toronto.ca/legdocs/municode/1184_925.pdf", None, None),
     "ch950.pdf": ("https://www.toronto.ca/legdocs/municode/1184_950.pdf", None, None),
