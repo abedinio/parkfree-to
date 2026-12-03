@@ -59,6 +59,7 @@ class Builder:
         self.rules: list[dict] = []
         self.intervals = defaultdict(list)   # (eid, side) -> [(a, b, rule_id)]
         self.stats = defaultdict(Counter)
+        self.unlocated: list[dict] = []   # every rule the locator couldn't place (validation reads these)
 
     def add_rule(self, rule: dict, pieces) -> int:
         rid = len(self.rules)
@@ -101,6 +102,10 @@ class Builder:
             if not located.pieces:
                 self.stats["locate_fail_reason"][located.reason] += 1
                 self.stats["locate_fail_examples"][f"{key} | {highway} | {location}"] += 1
+                self.unlocated.append({"schedule": key, "highway": highway, "location": location, "side": side,
+                                       "time_text": ttext, "code": cfg["code"] if ok else "UNKNOWN",
+                                       "kind": cfg.get("kind"), "reason": located.reason, "bylaw": r.bylaw,
+                                       "w": json.dumps(when) if ok else None})
                 continue
             code = cfg["code"] if ok else "UNKNOWN"
             conf = located.confidence if ok else "low"
@@ -127,6 +132,11 @@ class Builder:
             if not located.pieces:
                 self.stats["locate_fail_reason"][located.reason] += 1
                 self.stats["locate_fail_examples"][f"{key} | {r.highway} | {r.between}"] += 1
+                self.unlocated.append({"schedule": key, "highway": r.highway, "location": r.between, "side": r.side,
+                                       "time_text": r.hours, "code": "PAID" if ok else "UNKNOWN",
+                                       "kind": "machine" if r.schedule == "I" else "mobile_only",
+                                       "reason": located.reason, "bylaw": "253-2026",
+                                       "w": json.dumps(when) if ok else None})
                 continue
             label = "Paid parking, machine (Ch. 910 Sched. I)" if r.schedule == "I" else "Paid parking, mobile only (Ch. 910 Sched. V)"
             self.add_rule({
@@ -295,8 +305,24 @@ def main():
     g = b.assemble()
     g.to_parquet(WORK / "curbs.parquet")
     json.dump(b.rules, open(WORK / "rules.json", "w"))
+    write_unlocated(b)
     write_notes(b, g)
     print(len(g), "curb pieces;", len(b.rules), "rules")
+
+
+def write_unlocated(b: Builder):
+    """All unlocated Ch. 950 / 910 rules -> data/work/unlocated_rules.parquet (additive; curbs are unchanged)."""
+    pd.DataFrame(b.unlocated, columns=["schedule", "highway", "location", "side", "time_text", "code", "kind",
+                                       "reason", "bylaw", "w"]).astype(str).to_parquet(WORK / "unlocated_rules.parquet")
+
+
+def unlocated_only():
+    """Rebuild only unlocated_rules.parquet (locates Ch. 950 and 910 again, writes nothing else)."""
+    b = Builder()
+    b.ch950()
+    b.ch910()
+    write_unlocated(b)
+    return len(b.unlocated)
 
 
 def write_notes(b: Builder, g):
