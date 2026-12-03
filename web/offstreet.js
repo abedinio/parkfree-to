@@ -6,7 +6,7 @@
 //          {k:'flat', s, e, c}  flat price if you arrive in [s, e)
 //          {k:'free', s, e}     no charge   {k:'closed', s, e} no parking   {k:'roll', h, c} cap per h hours
 // Windows are minutes after midnight of the period's day; e <= s runs past midnight.
-import { active, holidayName, addMin } from './engine.js';
+import { active, holidayName, addMin } from './engine.js?v=__BUILD__';
 
 const STEP = 15;
 const dayStart = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate());

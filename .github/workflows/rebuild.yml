@@ -21,6 +21,8 @@ jobs:
           git diff --cached --quiet || git commit -m "Weekly rebuild $(date -u +%F)"
           git push
       # pushes made with GITHUB_TOKEN don't trigger deploy.yml, so deploy here
+      - name: Give app files a new URL on every deploy (browsers cache them for 10 minutes)
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" web/index.html web/app.js web/offstreet.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }

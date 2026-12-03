@@ -1,5 +1,5 @@
-import { state, freeUntil, styleClass, LABEL, fmtTime, fmtDur, holidayName, addMin } from './engine.js';
-import { isOpen, isFreeAt, cost, canStay, maxStay, openUntil, nextOpen, lotClass, TYPE_LABEL, FORM_LABEL, money } from './offstreet.js';
+import { state, freeUntil, styleClass, LABEL, fmtTime, fmtDur, holidayName, addMin } from './engine.js?v=__BUILD__';
+import { isOpen, isFreeAt, cost, canStay, maxStay, openUntil, nextOpen, lotClass, TYPE_LABEL, FORM_LABEL, money } from './offstreet.js?v=__BUILD__';
 
 const $ = (id) => document.getElementById(id);
 const TZ_NOW = () => new Date();
