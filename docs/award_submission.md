@@ -2,7 +2,7 @@
 
 **Category:** Open Data Applications
 **Project:** ParkFreeTO: where can I park for free in Toronto, right now or any time of the week?
-**Live URL:** `https://<owner>.github.io/<repo>/` (fill in after deploying) · **Code:** `https://github.com/<owner>/<repo>` (MIT)
+**Live URL:** https://abedinio.github.io/parkfree-to/ · **Code:** https://github.com/abedinio/parkfree-to (MIT)
 
 ## The civic problem
 
@@ -56,7 +56,7 @@ Every answer says "per by-law: always obey posted signs". Driveways, private lot
 
 ## Checklist
 
-- [ ] Deploy (README → Deploy) and fill in the URLs above
+- [x] Deploy (README → Deploy) and fill in the URLs above
 - [ ] Register the project on each dataset page ("Submit a project")
 - [ ] Share the link with a few communities; add usage numbers
 - [ ] Submit the form before the deadline (Friday, December 4, 2026; check the closing time on the form)

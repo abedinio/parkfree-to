@@ -38,5 +38,5 @@ priority: {TEMP: 1, NO_STOPPING: 2, NO_STANDING: 3, NO_PARKING: 4, RESERVED: 4, 
 live_refresh_minutes: 15
 # After creating the GitHub repo, set to https://raw.githubusercontent.com/<owner>/<repo>/live/ so the app reads
 # the 15-minute live branch. Empty = use web/live/ deployed with the site.
-live_base: ""
+live_base: "https://raw.githubusercontent.com/abedinio/parkfree-to/live/"
 snow_emergency_declared: false
