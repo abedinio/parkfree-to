@@ -1,4 +1,6 @@
-"""Parking tickets (2024 + 2025): evidence and QA only, never a rule source.
+"""Parking tickets: evidence and QA only, never a rule source (except the permit-hours estimate below).
+
+The shipped model reads 2024 + 2025 (DEFAULT_YEARS). 2023 is downloaded for the validation permit holdout.
 
 * permit_hours(): per street, the hours of day when code-29 tickets
   ("PARK PROHIBITED TIME NO PERMIT") are issued -> approximate permit hours.
@@ -11,16 +13,17 @@ from pathlib import Path
 import duckdb
 
 ROOT = Path(__file__).resolve().parent.parent
-GLOB = str(ROOT / "data" / "raw" / "tickets" / "*" / "*.csv")
+DEFAULT_YEARS = ("2024", "2025")
 
 
-def con():
+def con(years=DEFAULT_YEARS):
+    files = ", ".join(f"'{ROOT / 'data' / 'raw' / 'tickets' / str(y) / '*.csv'}'" for y in years)
     c = duckdb.connect()
     c.sql(f"""create or replace view t as
         select date_of_infraction::varchar d, infraction_code::varchar code, infraction_description descr,
                lpad(time_of_infraction::varchar, 4, '0') hhmm, upper(trim(location1)) l1, upper(trim(location2)) l2,
                upper(trim(location3)) l3, upper(trim(location4)) l4
-        from read_csv('{GLOB}', all_varchar=true, ignore_errors=true, union_by_name=true, normalize_names=true)""")
+        from read_csv([{files}], all_varchar=true, ignore_errors=true, union_by_name=true, normalize_names=true)""")
     return c
 
 
@@ -32,9 +35,10 @@ def street_of(loc2: str) -> str:
     return " ".join(parts)
 
 
-def permit_hours(min_tickets: int = 15) -> dict[str, dict]:
-    """street (upper short name) -> when-object with ticket-derived hours (all days)."""
-    c = con()
+def permit_hours(min_tickets: int = 15, years=DEFAULT_YEARS) -> dict[str, dict]:
+    """street (upper short name) -> when-object with ticket-derived hours (all days), from the code-29
+    tickets of `years`. The default (2024-25) is what the shipped model uses; validation passes 2023-24."""
+    c = con(years)
     df = c.sql("""
         select regexp_replace(l2, '^[0-9][0-9A-Z-]* ', '') street,
                cast(substr(hhmm,1,2) as int) h, count(*) n
