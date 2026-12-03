@@ -40,3 +40,25 @@ live_refresh_minutes: 15
 # the 15-minute live branch. Empty = use web/live/ deployed with the site.
 live_base: "https://raw.githubusercontent.com/abedinio/parkfree-to/live/"
 snow_emergency_declared: false
+
+# Ticket validation (python -m pipeline.validation, docs/validation_report.md). Every threshold lives here.
+validation:
+  years: [2023, 2024, 2025]
+  tolerance_curve_m: [5, 10, 15, 25, 40]   # the main run uses position_tolerance_m above
+  near_miss_time_min: 60                    # NEAR_MISS_TIME: agreeing state within +-60 min, or same time other weekdays
+  near_miss_position_m: 30                  # NEAR_MISS_POSITION: agreeing state within 30 m beyond the tolerance
+  bootstrap_resamples: 1000                 # 95% CIs, clustered by centreline segment
+  primary_family: signed_prohibition
+  primary_weighting: curb_day               # one vote per curb piece x day
+  primary_quarters: 2                       # the most recent quarters form the primary figure (rules are today's)
+  controls:
+    permutations: 20
+    sample: 300000                          # tickets per control run (real and permuted use the same sample)
+    seed: 7
+    group_by: [code, ward]
+  permit_holdout: {train_years: [2023, 2024], test_year: 2025}
+  hotspot: {min_tickets: 10, min_days: 5, min_span_days: 28, top: 200, review_sample: 50, debug_max: 3000}
+  old_method: {expected: 0.076, tolerance_pts: 1.0, tolerance_m: 10, years: [2024, 2025]}
+  # regression gate (tests/test_validation_gate.py, weekly rebuild): loose enough for normal by-law updates
+  tolerance_pts: 3.0                        # fail if the primary permissive-error rate rises by more than this
+  min_lift: 1.0                             # fail if the time-control agreement lift falls to 1 (timing no better than chance); observed ~1.03

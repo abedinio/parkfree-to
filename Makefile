@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: all setup data rules paid compile tiles offstreet offstreet-data qa live test web clean
+.PHONY: all setup data rules paid compile tiles offstreet offstreet-data qa validate live test web clean
 
 all: data rules paid compile tiles offstreet-data offstreet qa test
 
@@ -34,8 +34,11 @@ offstreet-data:   ## Off-street sources: Green P open data + OpenStreetMap parki
 offstreet:        ## Off-street lots -> web/data/offstreet/ + export + docs/offstreet_report.md
 	$(PY) -m pipeline.offstreet.build
 
-qa:               ## Step 9: ticket conflict rate -> docs/qa_report.md
+qa:               ## Step 9: ticket validation (same as `make validate`; kept for CI)
 	$(PY) -m pipeline.qa
+
+validate:         ## Ticket validation -> docs/validation_report.md, hotspot CSVs, debug layer (SAMPLE=50000 for a quick run)
+	$(PY) -m pipeline.validation $(if $(SAMPLE),--sample $(SAMPLE),)
 
 live:             ## Step 8: closures, events, utility cuts -> web/live/
 	$(PY) pipeline/live/fetch_live.py
