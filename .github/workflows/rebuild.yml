@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
       - run: uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
-      - run: make data rules paid compile tiles qa test
+      - run: make data rules paid compile tiles offstreet-data offstreet qa test
       - name: Commit rebuilt site data
         run: |
           git config user.name "parkfree-bot"

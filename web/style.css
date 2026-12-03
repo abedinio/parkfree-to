@@ -77,3 +77,21 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 .slabel { font-size: 11px; color: #555; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px #f3f1ec, 0 0 3px #f3f1ec; font-weight: 500; }
 @media (prefers-color-scheme: dark) { .slabel { color: #bbb; text-shadow: 0 0 3px #1d2024, 0 0 3px #1d2024; } }
 .maplibregl-marker:has(.slabel) { pointer-events: none; }
+
+/* off-street lots */
+:root { --lot-cust: #1b7a3a; --lot-q: #2166ac; --lot-closed: #8a8a8a; }
+.lots-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 2px; }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: middle; margin-right: 3px; border: 2px solid; box-sizing: border-box; }
+.dot.lfree { background: var(--free); border-color: var(--free); } .dot.lcust { background: #fff; border-color: var(--free); }
+.dot.lpaid { background: var(--paid); border-color: var(--paid); } .dot.lpaidq { background: #fff; border-color: var(--paid); }
+.dot.lclosed { background: var(--lot-closed); border-color: var(--lot-closed); } .dot.lunk { background: #fff; border-color: var(--lot-closed); }
+.offf { border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; padding: 4px 10px 6px; }
+.offf legend { font-weight: 600; padding: 0 4px; } .offf .types label { margin: 4px 0; }
+.status.lfree, .status.lcust { color: var(--free); } .status.lpaid, .status.lpaidq { color: var(--paid); } .status.lclosed, .status.lunk { color: var(--muted); }
+.tl-lclosed { background: var(--unusable); } .tl-lfree, .tl-lcust { background: var(--free); } .tl-lpaid, .tl-lpaidq { background: var(--paid); } .tl-lunk { background: var(--unknown); }
+.prices { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 4px; margin: 6px 0; }
+.prices div { border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font-size: 13px; } .prices b { display: block; font-size: 15px; }
+.card { font-size: 13px; border-collapse: collapse; width: 100%; margin: 4px 0; } .card td { padding: 2px 4px; border-top: 1px solid var(--line); vertical-align: top; } .card th { text-align: left; padding: 4px 4px 2px; font-size: 13px; }
+.tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 10px; margin-right: 4px; border: 1px solid var(--line); vertical-align: 1px; }
+.tag.curb { border-color: var(--free); } .tag.lot { border-color: var(--paid); }
+@media (max-width: 640px) { .lots-legend { flex-basis: 100%; } .dot { width: 9px; height: 9px; } }

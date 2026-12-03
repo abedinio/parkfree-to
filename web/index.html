@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip" href="#listview">Skip to list of free curbs</a>
+  <a class="skip" href="#listview">Skip to list of parking options</a>
   <header class="top" role="search">
     <div class="brand" aria-label="ParkFreeTO">Park<b>Free</b>TO</div>
     <div class="search">
@@ -49,12 +49,17 @@
     <div><i class="sw nostop"></i>No stopping / standing</div>
     <div><i class="sw unusable"></i>Hydrant / intersection</div>
     <div><i class="sw unknown"></i>Unknown</div>
+    <div class="lots-legend"><i class="dot lfree"></i>Lot: free
+      <i class="dot lcust"></i>Customers
+      <i class="dot lpaid"></i>Paid
+      <i class="dot lpaidq"></i>Price unknown
+      <i class="dot lclosed"></i>Closed</div>
     <button id="listBtn" class="btn small" type="button" aria-controls="listview">List view</button>
   </aside>
 
   <section id="filters" class="panel" hidden aria-label="Filters">
     <h2>Filters</h2>
-    <label><input type="checkbox" id="fFree"> Free curbs only</label>
+    <label><input type="checkbox" id="fFree"> Free parking only (curbs and lots)</label>
     <label>Minimum stay
       <select id="fMin"><option value="0">any</option><option value="60">1 h</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h+</option></select>
     </label>
@@ -64,6 +69,26 @@
     </label>
     <label><input type="checkbox" id="fAccess"> I have an accessible parking permit <small>(free at machines and mobile-only zones; never overrides no stopping)</small></label>
     <label><input type="checkbox" id="fLive" checked> Show today's closures, events and roadwork</label>
+    <fieldset class="offf">
+      <legend>Off-street parking (lots and garages)</legend>
+      <label><input type="checkbox" id="fLots" checked> Show off-street parking</label>
+      <label>I'll park for
+        <select id="fStay"><option value="60">1 h</option><option value="120" selected>2 h</option><option value="180">3 h</option><option value="240">4 h</option><option value="480">8 h</option><option value="720">12 h</option></select>
+      </label>
+      <label>Price for that stay
+        <select id="fPrice"><option value="any">any</option><option value="0">free only</option><option value="500">up to $5</option><option value="1000">up to $10</option><option value="2000">up to $20</option></select>
+      </label>
+      <label><input type="checkbox" id="fOpen" checked> Open at the chosen time only</label>
+      <div class="types" role="group" aria-label="Types of lot">
+        <label><input type="checkbox" name="lotType" value="municipal" checked> Green P</label>
+        <label><input type="checkbox" name="lotType" value="garage" checked> Garages (underground, multi-storey)</label>
+        <label><input type="checkbox" name="lotType" value="surface" checked> Surface and private paid lots</label>
+        <label><input type="checkbox" name="lotType" value="customer" checked> Supermarket, retail and plaza lots</label>
+        <label><input type="checkbox" name="lotType" value="other" checked> Other (churches, hospitals, venues)</label>
+      </div>
+      <label><input type="checkbox" id="fUnknown"> Include lots whose access is unknown <small>(may be private)</small></label>
+      <p class="muted">Prices and availability can change. Always check on-site signs and payment machines.</p>
+    </fieldset>
     <button class="btn" type="button" data-close="filters">Done</button>
   </section>
 
@@ -72,10 +97,11 @@
     <div id="sheetBody"></div>
   </section>
 
-  <section id="listview" class="panel wide" hidden aria-label="Free curbs nearby">
-    <h2>Free curbs within 300 m of the map centre</h2>
+  <section id="listview" class="panel wide" hidden aria-label="Parking options nearby">
+    <h2>Best parking near the map centre</h2>
     <p class="muted" id="listMeta"></p>
     <ol id="listItems"></ol>
+    <p class="muted">Curbs per by-law: always obey posted signs. Lot prices and availability can change: always check on-site signs and payment machines.</p>
     <button class="btn" type="button" data-close="listview">Close</button>
   </section>
 
@@ -91,6 +117,7 @@
       <li>Permit parking: permit-area maps, plus hours estimated from 2024–25 "no permit" parking tickets (low confidence).</li>
       <li>General rules: 3-hour default limit, 3 m from fire hydrants, 9 m from intersections, 15 m from level railway crossings, North York winter overnight ban on Schedule IV streets.</li>
       <li>Date-aware: alternate-side parking (1st–15th / 16th–end of month), winter rules, public holidays, rules with start and end dates.</li>
+      <li>Off-street lots and garages: Green P car parks and their rate cards from the City's Green P Parking open data, plus public, customer and paid lots from OpenStreetMap. Prices are worked out for the time and length of stay you choose.</li>
     </ul>
     <h3>Limitations</h3>
     <ul>
@@ -99,12 +126,13 @@
       <li>Permit hours are estimates. Paid parking may lag amendments after March 2026.</li>
       <li>Snow-route bans during declared major snowstorms are announced outside open data.</li>
       <li>"Free" doesn't mean "available": there's no open real-time occupancy data.</li>
+      <li>Off-street: Green P rates come from the City's last published snapshot (2019) and are likely lower than today's. Most other lots have no published price or hours. Customer lots are for customers only. <b>Prices and availability can change. Always check on-site signs and payment machines.</b></li>
     </ul>
     <h3>Sources</h3>
     <ul id="sources"></ul>
-    <p>Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/">Open Government Licence – Toronto</a>. Basemap © <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+    <p>Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/">Open Government Licence – Toronto</a>. Basemap © <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Off-street lots include OpenStreetMap data (ODbL).</p>
     <h3>Open data out</h3>
-    <p>The compiled curb rules are published as an open dataset in the <a href="https://github.com/curblr/curblr-spec">CurbLR</a> format: <a href="data/export/toronto-curblr.json.gz">toronto-curblr.json.gz</a> (about 260,000 curb segments, linear-referenced to the Toronto Centreline). Quality report: tickets vs. model, see the project's <code>docs/qa_report.md</code>.</p>
+    <p>The compiled curb rules are published as an open dataset in the <a href="https://github.com/curblr/curblr-spec">CurbLR</a> format: <a href="data/export/toronto-curblr.json.gz">toronto-curblr.json.gz</a> (about 260,000 curb segments, linear-referenced to the Toronto Centreline). Off-street lots with machine-readable rate cards: <a href="data/export/toronto-offstreet.geojson">toronto-offstreet.geojson</a> (ODbL, because it contains OpenStreetMap data). Quality report: tickets vs. model, see the project's <code>docs/qa_report.md</code>.</p>
     <h3>Privacy</h3>
     <p>No accounts, no cookies, no tracking. Your location is used only on your device, and only after you tap "Near me".</p>
     <p>Code: MIT licence. Feedback and corrections welcome via the project's GitHub issues.</p>

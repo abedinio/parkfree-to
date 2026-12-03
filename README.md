@@ -23,6 +23,14 @@ A mobile-first web map that shows, for every side of every street block in Toron
 - List view: free curbs within 300 m, sorted by how long you can stay. It's a text alternative to the map.
 - Share links keep the place and time: `#lat=43.6497&lon=-79.4205&z=16.5&t=2026-12-05T1900`.
 
+## Off-street lots and garages
+
+The map also shows about 5,700 off-street facilities:
+- Green P car parks with their rate cards (City open data);
+- public, paid, supermarket, plaza and other customer lots from OpenStreetMap, with outlines and entrances.
+
+For the time and length of stay you choose, each lot shows whether it's open, what the stay costs, and how long you can stay. Filters cover price, type and "open now". The list view ranks curbs and lots together by price and walking distance. Details, data model and limitations: [docs/offstreet.md](docs/offstreet.md). Green P prices are the City's 2019 snapshot (the last published), and most private lots have no published price, so the app says "price not published" rather than guessing.
+
 ## Numbers (build of 2026-12-03)
 
 | | |
@@ -33,7 +41,7 @@ A mobile-first web map that shows, for every side of every street block in Toron
 | Curb pieces | **306,022** across 43,369 street segments |
 | Hydrants snapped to a curb (3 m each side) | 37,469 of 42,536 |
 | QA: sign-based tickets 2024–25 that land where the model says FREE (target < 10%) | **7.6%** block level, 17.9% strict side (see [docs/qa_report.md](docs/qa_report.md)) |
-| Tests | 84 passing, including the six validation cases from the spec |
+| Tests | 119 passing, including the six validation cases from the spec and the off-street price engine |
 
 ## How it works
 
@@ -50,6 +58,7 @@ open.toronto.ca + Municipal Code PDFs
   │  pipeline/export_tiles.py      static JSON tiles (z14) + address/intersection search index
   │  pipeline/export_standards.py  CurbLR open-data export
   │  pipeline/qa.py                ticket conflict rate
+  │  pipeline/offstreet/           Green P rate cards + OpenStreetMap lots -> web/data/offstreet/ (make offstreet-data offstreet)
   ▼
 web/  (static: MapLibre GL JS, no backend; engine.js evaluates rules for the chosen date and time in the browser)
 ```
@@ -77,6 +86,8 @@ So each rule compiles to a small `when` object (day/time windows plus month-day 
 | [Address Points](https://open.toronto.ca/dataset/address-points-municipal-toronto-one-address-repository/) | Address search, geocoding tickets and live items |
 | [Water Hydrants](https://open.toronto.ca/dataset/water-hydrants/), [Former Municipality Boundaries](https://open.toronto.ca/dataset/former-municipality-boundaries/), [CaféTO](https://open.toronto.ca/dataset/cafeto-curb-lane-parklet-cafe-locations/) | Point rules, by-law name suffixes, seasonal curb cafés |
 | [Road Restrictions](https://open.toronto.ca/dataset/road-restrictions/), [Festivals & Events](https://open.toronto.ca/dataset/festivals-events/), [Utility Cut Permits](https://open.toronto.ca/dataset/utility-cut-permits/) | Live overlays every 15 minutes |
+| [Green P Parking](https://open.toronto.ca/dataset/green-p-parking/) (2019, not refreshed by the City) | Off-street: Green P car parks, rate cards, capacity, height limits |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) parking lots (ODbL) | Off-street: lots, outlines, entrances, access, fees, hours where tagged |
 | Basemap: [OpenFreeMap](https://openfreemap.org) (OpenMapTiles, © OpenStreetMap contributors) | Background map |
 
 ## Run it
@@ -105,7 +116,8 @@ make web        # http://localhost:8000
 - Permit hours are estimates: the common 12:01–7:00 a.m. period plus hours with heavy "no permit" ticketing. Chapter 925 Schedule A (street-by-street permit hours) isn't published in a machine-readable form.
 - Driveways (60 cm), private and customer-only lots, enforcement discretion and snow-route bans aren't modelled. Ticket-based layers show past enforcement, not rules.
 - "Free" doesn't mean "available": there's no open real-time occupancy data for on-street parking.
+- Off-street: Green P rates are from 2019 and likely lower than today's; most other lots have no published price or hours; customer lots are for customers only. Prices and availability can change: always check on-site signs and payment machines.
 
 ## Licences
 
-Code: MIT (see `LICENSE`). Data: contains information licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-license/). Basemap © OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors (ODbL). The CurbLR export (`web/data/export/toronto-curblr.json.gz`) is derived from City data under the same open licence. It is not an official City product.
+Code: MIT (see `LICENSE`). Data: contains information licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-license/). Basemap © OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors (ODbL). The CurbLR export (`web/data/export/toronto-curblr.json.gz`) is derived from City data under the same open licence. It is not an official City product. The off-street export (`web/data/export/toronto-offstreet.geojson`) contains OpenStreetMap data and is available under the ODbL.

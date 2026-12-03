@@ -1,8 +1,8 @@
 PY ?= .venv/bin/python
 
-.PHONY: all setup data rules paid compile tiles qa live test web clean
+.PHONY: all setup data rules paid compile tiles offstreet offstreet-data qa live test web clean
 
-all: data rules paid compile tiles qa test
+all: data rules paid compile tiles offstreet-data offstreet qa test
 
 setup:            ## create the virtualenv (needs uv: https://docs.astral.sh/uv/)
 	uv venv --python 3.11 .venv && uv pip install --python $(PY) -e ".[dev]"
@@ -26,6 +26,12 @@ compile:          ## Steps 1, 4-6: streets, locate, permits, point rules, compil
 tiles:            ## Step 7: static JSON tiles, search index, meta
 	$(PY) -m pipeline.export_tiles
 	$(PY) -m pipeline.export_standards
+
+offstreet-data:   ## Off-street sources: Green P open data + OpenStreetMap parking (Overpass, with retries)
+	$(PY) -m pipeline.offstreet.fetch
+
+offstreet:        ## Off-street lots -> web/data/offstreet/ + export + docs/offstreet_report.md
+	$(PY) -m pipeline.offstreet.build
 
 qa:               ## Step 9: ticket conflict rate -> docs/qa_report.md
 	$(PY) -m pipeline.qa

@@ -1,4 +1,5 @@
 import { state, freeUntil, styleClass, LABEL, fmtTime, fmtDur, holidayName, addMin } from './engine.js';
+import { isOpen, isFreeAt, cost, canStay, maxStay, openUntil, nextOpen, lotClass, TYPE_LABEL, FORM_LABEL, money } from './offstreet.js';
 
 const $ = (id) => document.getElementById(id);
 const TZ_NOW = () => new Date();
@@ -14,7 +15,13 @@ const S = {
   date: null, // Date at 00:00 of chosen day
   bin: 0,
   freeOnly: false, minStay: 0, showPaid: true, permitArea: '', accessible: false, showLive: true,
+  // off-street
+  showLots: true, stay: 120, lotPrice: 'any', lotOpen: true, lotUnknown: false,
+  lotTypes: new Set(['municipal', 'garage', 'surface', 'customer', 'other']),
 };
+const LOTS = { list: [], byId: new Map(), sources: {}, ptiles: new Set(), pzoom: 14, polys: new Map(), loaded: new Set(), built: '' };
+const LOT_COLORS = { lfree: '#1b7a3a', lcust: '#1b7a3a', lpaid: '#2166ac', lpaidq: '#2166ac', lclosed: '#8a8a8a', lunk: '#8a8a8a' };
+const LOT_HOLLOW = ['lcust', 'lpaidq', 'lunk'];
 
 // ------------------------------------------------------------------ time controls
 function currentTime() { return addMin(S.date, S.bin * 15); }
@@ -111,12 +118,36 @@ map.on('load', async () => {
   if (!STANDALONE) map.addLayer({ id: 'paid-label', type: 'symbol', source: 'curbs', minzoom: 17.5, filter: ['==', ['get', 'k'], 'paid'],
     layout: { 'symbol-placement': 'line', 'text-field': '$', 'text-size': 12, 'symbol-spacing': 80 },
     paint: { 'text-color': '#2166ac', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  // off-street lots: outlines under the curbs, markers on top (circles, so they never look like curb lines)
+  const lotColor = ['match', ['get', 'k'], ...Object.entries(LOT_COLORS).flat(), '#8a8a8a'];
+  map.addSource('lotpoly', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
+  map.addLayer({ id: 'lot-fill', type: 'fill', source: 'lotpoly', minzoom: 14,
+    paint: { 'fill-color': lotColor, 'fill-opacity': ['case', ['in', ['get', 'k'], ['literal', LOT_HOLLOW]], 0.06, 0.16] } }, 'curb-sel');
+  map.addLayer({ id: 'lot-line', type: 'line', source: 'lotpoly', minzoom: 14,
+    paint: { 'line-color': lotColor, 'line-width': 1.4, 'line-dasharray': [2, 1.5], 'line-opacity': 0.8 } }, 'curb-sel');
+  map.addSource('lots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
   map.addSource('live', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'live-pt', type: 'circle', source: 'live', filter: ['==', ['geometry-type'], 'Point'],
     paint: { 'circle-radius': 6, 'circle-color': ['match', ['get', 'kind'], 'event', '#f5a623', 'cut', '#795548', '#d32f2f'],
       'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
   map.addLayer({ id: 'live-line', type: 'line', source: 'live', filter: ['!=', ['geometry-type'], 'Point'],
     paint: { 'line-color': '#d32f2f', 'line-width': 3, 'line-dasharray': [1, 1], 'line-opacity': 0.7 } });
+  map.addLayer({ id: 'lot-sel', type: 'circle', source: 'lots', filter: ['==', ['get', 'id'], ''],
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 9, 16, 15], 'circle-color': '#f5a623', 'circle-opacity': 0.5 } });
+  map.addLayer({ id: 'lot-pt', type: 'circle', source: 'lots', minzoom: 11,
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3, 14, 5.5, 17, 9],
+      'circle-color': ['case', ['in', ['get', 'k'], ['literal', LOT_HOLLOW]], '#ffffff', lotColor],
+      'circle-stroke-color': ['case', ['in', ['get', 'k'], ['literal', LOT_HOLLOW]], lotColor, '#ffffff'],
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1.2, 16, 2.5],
+    } });
+  if (!STANDALONE) map.addLayer({ id: 'lot-p', type: 'symbol', source: 'lots', minzoom: 15,
+    layout: { 'text-field': 'P', 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true },
+    paint: { 'text-color': ['case', ['in', ['get', 'k'], ['literal', LOT_HOLLOW]], lotColor, '#ffffff'] } });
+  for (const id of ['lot-pt', 'lot-fill']) {
+    map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+  }
   const livePopup = (e) => {
     const p = e.features[0].properties;
     new maplibregl.Popup({ maxWidth: '280px' }).setLngLat(e.lngLat)
@@ -125,8 +156,15 @@ map.on('load', async () => {
   map.on('click', (e) => {
     // generous hit box so thin curb lines are easy to tap
     const r = 10, { x, y } = e.point;
-    const hits = map.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: CLASSES.map((c) => `curb-${c}`) });
-    if (!hits.length) return;
+    const box = [[x - r, y - r], [x + r, y + r]];
+    const lotHit = map.getLayer('lot-pt') && map.queryRenderedFeatures(box, { layers: ['lot-pt'] });
+    if (lotHit && lotHit.length) { openLot(lotHit[0].properties.id); return; }
+    const hits = map.queryRenderedFeatures(box, { layers: CLASSES.map((c) => `curb-${c}`) });
+    if (!hits.length) {
+      const inLot = map.getLayer('lot-fill') && map.queryRenderedFeatures(e.point, { layers: ['lot-fill'] });
+      if (inLot && inLot.length) openLot(inLot[0].properties.id);
+      return;
+    }
     let best = hits[0], bd = Infinity;
     for (const h of hits) {
       const f = byId.get(h.properties.id); if (!f) continue;
@@ -146,9 +184,10 @@ map.on('load', async () => {
   }
   fillAbout();
   loadLive();
+  loadLots();
   loadVisible();
 });
-map.on('moveend', () => { loadVisible(); writeHash(); if (STANDALONE) drawLabels(); });
+map.on('moveend', () => { loadVisible(); writeHash(); if (STANDALONE) drawLabels(); refreshLots(currentTime()); });
 
 // HTML street-name labels (standalone mode only): one per street per ~250 m, longest piece wins
 let labelMarkers = [];
@@ -216,6 +255,33 @@ async function loadVisible() {
     }).catch(() => pending.delete(k)));
   }
   if (jobs.length) { await Promise.all(jobs); markClosures(); refresh(); if (STANDALONE) drawLabels(); }
+  loadLotPolys();
+}
+async function loadLotPolys() {
+  if (!LOTS.ptiles.size || map.getZoom() < 14) return;
+  const z = LOTS.pzoom, b = map.getBounds();
+  const [x0, y0] = tileXY(b.getWest(), b.getNorth(), z), [x1, y1] = tileXY(b.getEast(), b.getSouth(), z);
+  const jobs = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+    const k = `${x}/${y}`;
+    if (!LOTS.ptiles.has(k) || LOTS.loaded.has(k)) continue;
+    LOTS.loaded.add(k);
+    jobs.push(fetch(`data/offstreet/poly/${z}/${k}.json`).then((r) => (r.ok ? r.json() : {})).then((d) => {
+      for (const [id, rings] of Object.entries(d)) {
+        LOTS.polys.set(id, rings.map((flat) => { const c = []; for (let i = 0; i < flat.length; i += 2) c.push([flat[i], flat[i + 1]]); return c; }));
+      }
+    }).catch(() => LOTS.loaded.delete(k)));
+  }
+  if (jobs.length) { await Promise.all(jobs); refresh(); }
+}
+async function loadLots() {
+  try {
+    const d = await (await fetch('data/offstreet/index.json')).json();
+    LOTS.list = d.lots; LOTS.sources = d.sources || {}; LOTS.built = d.built;
+    LOTS.ptiles = new Set(d.ptiles || []); LOTS.pzoom = d.pzoom || 14;
+    for (const f of d.lots) LOTS.byId.set(f.id, f);
+  } catch { /* off-street data missing: curbs still work */ }
+  fillAbout(); loadLotPolys(); refresh();
 }
 
 // ------------------------------------------------------------------ styling
@@ -248,8 +314,155 @@ function doRefresh() {
   }
   const src = map.getSource('curbs');
   if (src) src.setData({ type: 'FeatureCollection', features });
+  refreshLots(t);
   if (!$('sheet').hidden && openId != null) openSheet(openId, true);
+  if (!$('sheet').hidden && openLotId != null) openLot(openLotId, true);
   if (!$('listview').hidden) renderList();
+}
+
+// ------------------------------------------------------------------ off-street lots
+const typeGroup = (ty) => ({ municipal: 'municipal', underground: 'garage', multistorey: 'garage', surface: 'surface',
+  private: 'surface', plaza: 'customer', retail: 'customer', other: 'other' }[ty] || 'other');
+// Does a lot pass the filters at time t? Returns its map class, or null when filtered out.
+function lotPasses(f, t) {
+  if (!S.lotTypes.has(typeGroup(f.ty))) return null;
+  const k = lotClass(f, t);
+  if (k === 'lunk' && !S.lotUnknown) return null;
+  if (k === 'lclosed' && S.lotOpen) return null;
+  if (S.minStay && k !== 'lclosed' && !canStay(f, t, S.minStay)) return null;
+  if (S.lotPrice !== 'any') {
+    if (k === 'lclosed') return null;
+    const c = lotPrice(f, t);
+    if (!c.ok || c.cents === null || c.cents > Number(S.lotPrice)) return null;
+  }
+  if (S.freeOnly && !(k === 'lfree' || k === 'lcust')) return null;
+  if (!S.showPaid && !S.freeOnly && (k === 'lpaid' || k === 'lpaidq')) return null;
+  return k;
+}
+// price for the planned stay; customer lots count as free (for customers) unless tagged paid
+function lotPrice(f, t, stay = S.stay) {
+  const c = cost(f, t, stay);
+  if (c.cents === null && c.ok && f.acc === 'customers' && f.fee !== 'paid') return { cents: 0, known: false, ok: true, cust: true };
+  return c;
+}
+function refreshLots(t) {
+  const pts = [], polys = [];
+  if (S.showLots && map.getZoom() >= 11) {
+    // only lots in (and around) the view: panning refreshes them
+    const b = map.getBounds(); const pw = (b.getEast() - b.getWest()) * 0.5, ph = (b.getNorth() - b.getSouth()) * 0.5;
+    const W = b.getWest() - pw, E = b.getEast() + pw, Sb = b.getSouth() - ph, N = b.getNorth() + ph;
+    for (const f of LOTS.list) {
+      const [x, y] = f.ll; if (x < W || x > E || y < Sb || y > N) continue;
+      const k = lotPasses(f, t); if (!k) continue;
+      pts.push({ type: 'Feature', geometry: { type: 'Point', coordinates: f.ll }, properties: { id: f.id, k } });
+      const rings = LOTS.polys.get(f.id);
+      if (rings) for (const ring of rings) polys.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { id: f.id, k } });
+    }
+  }
+  map.getSource('lots')?.setData({ type: 'FeatureCollection', features: pts });
+  map.getSource('lotpoly')?.setData({ type: 'FeatureCollection', features: polys });
+}
+const DAYN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const hm = (m) => { const d = new Date(2000, 0, 1, 0, m); return m === 1440 ? 'midnight' : fmtTime(d); };
+function daysText(mask) {
+  if (mask === 127) return 'Every day';
+  const on = DAYN.map((_, i) => (mask >> i) & 1);
+  const runs = []; let i = 0;
+  while (i < 7) { if (!on[i]) { i++; continue; } let j = i; while (j + 1 < 7 && on[j + 1]) j++; runs.push(j > i ? `${DAYN[i]}–${DAYN[j]}` : DAYN[i]); i = j + 1; }
+  return runs.join(', ');
+}
+function hoursText(f) {
+  if (f.h247) return 'Open 24 hours';
+  if (f.hrs) {
+    const w = f.hrs.w;
+    const t = (w.w || []).map(([m, a, b]) => `${daysText(m)} ${hm(a)}–${hm(b)}`).join('; ');
+    return t + (w.xh ? '; closed on holidays' : '');
+  }
+  if (f.src && f.src.startsWith('greenp')) return 'Open 24 hours unless the rate card says otherwise';
+  return 'Hours not in the data: check signs at the entrance';
+}
+function lotHead(f, t) {
+  const k = lotClass(f, t);
+  if (k === 'lclosed') {
+    const n = nextOpen(f, t);
+    return { k, head: 'CLOSED at this time', sub: n ? `Opens ${n.toLocaleDateString('en-CA', { weekday: 'short' })} ${fmtTime(n)}.` : 'Not open in the next 7 days.' };
+  }
+  const ms = maxStay(f, t);
+  const until = openUntil(f, t);
+  const open = until ? `Open until ${until.toLocaleDateString('en-CA', { weekday: 'short' })} ${fmtTime(until)}` : (f.hrs || f.h247 || f.src.startsWith('greenp') ? 'Open 24 hours' : 'Open (no hours in the data)');
+  const lim = f.mx ? ` · max stay ${fmtDur(f.mx)}` : '';
+  const dot = (x) => (x.endsWith('.') ? x : x + '.');
+  const c = lotPrice(f, t);
+  if (k === 'lunk') return { k, head: 'ACCESS UNKNOWN: may be private', sub: `${dot(open + lim)} The map data doesn't say who may park here.` };
+  if (k === 'lcust') return { k, head: f.fee === 'free' ? 'FREE FOR CUSTOMERS' : 'CUSTOMERS ONLY: usually free while you shop', sub: `${dot(open + lim)} Time limits may be posted at the lot.` };
+  if (k === 'lfree') {
+    let x = new Date(t); let n = 0;
+    while (n < 7 * 96 && isFreeAt(f, x) && isOpen(f, x)) { x = addMin(x, 15 - (x.getMinutes() % 15) || 15); n++; }
+    const fu = f.fee === 'free' ? '' : ` until ${x.toLocaleDateString('en-CA', { weekday: 'short' })} ${fmtTime(x)}`;
+    return { k, head: `FREE${fu}`, sub: dot(open + lim) };
+  }
+  if (!c.ok) return { k, head: `CAN'T STAY ${fmtDur(S.stay).toUpperCase()}`, sub: `${open}${lim}: you can stay up to ${fmtDur(Math.floor(ms))}.` };
+  if (c.cents === null) return { k, head: 'PAID: price not published', sub: `${dot(open + lim)} Check the pay machine for rates.` };
+  return { k, head: `${money(c.cents).toUpperCase()} for ${fmtDur(S.stay)}${c.known ? '' : ' or more'}`, sub: dot(open + lim) };
+}
+let openLotId = null;
+function openLot(id, keep) {
+  const f = LOTS.byId.get(id); if (!f) return;
+  openLotId = id; openId = null;
+  map.setFilter('curb-sel', ['==', ['get', 'id'], -1]);
+  map.setFilter('lot-sel', ['==', ['get', 'id'], id]);
+  const t = currentTime();
+  const h = lotHead(f, t);
+  let bars = '';
+  for (let i = 0; i < 96; i++) {
+    const ti = addMin(S.date, i * 15); const k = lotClass(f, ti);
+    bars += `<span class="tl-${k}" title="${fmtTime(ti)}: ${k === 'lclosed' ? 'closed' : k === 'lfree' || k === 'lcust' ? 'free' : 'paid'}"></span>`;
+  }
+  const stays = [[60, '1 h'], [120, '2 h'], [180, '3 h'], [480, '8 h'], [1440, '24 h']];
+  const priceCells = stays.map(([m, lbl]) => {
+    const c = lotPrice(f, t, m);
+    const cc = cost(f, t, m);
+    const v = !cc.ok ? 'can\'t stay' : cc.cents === null ? (c.cust ? 'customers' : '?') : money(cc.cents) + (cc.known ? '' : '+');
+    return `<div>${lbl}<b>${v}</b></div>`;
+  }).join('');
+  const card = (f.card || []).map(([title, lines]) => `<tr><th colspan="2">${esc(title)}</th></tr>` +
+    lines.map(([w, v]) => `<tr><td>${esc(w)}</td><td>${esc(v)}</td></tr>`).join('')).join('');
+  const base = f.r && f.r.c != null ? `${money(f.r.c)} per ${f.r.u === 30 ? 'half hour' : f.r.u === 60 ? 'hour' : f.r.u === 1440 ? 'day' : fmtDur(f.r.u)}` : '';
+  const warn = [];
+  if (f.acc === 'customers') warn.push('Customer parking only: you may be ticketed or towed if you leave the premises.');
+  if (f.acc === 'unknown') warn.push('Access unknown: this may be private (for example residents or staff only).');
+  if (f.src && f.src.startsWith('greenp')) warn.push(`Rates are from the City's Green P open data (${esc(f.upd || '2019')}); today's rates are likely higher.`);
+  for (const n of f.notes || []) warn.push(esc(n));
+  if (f.ht) warn.push(`Height limit ${f.ht} m.`);
+  const facts = [
+    TYPE_LABEL[f.ty] + (f.form && FORM_LABEL[f.form] && !TYPE_LABEL[f.ty].toLowerCase().includes(FORM_LABEL[f.form]) ? `, ${FORM_LABEL[f.form]}` : ''),
+    f.op && !f.n.includes(f.op) ? `Operator: ${esc(f.op)}` : '',
+    f.cap ? `${f.cap} spaces` : '', f.dis ? `${f.dis} accessible spaces` : '',
+  ].filter(Boolean).join(' · ');
+  const dest = (f.ent && f.ent[0]) || f.ll;
+  const isApple = /iPhone|iPad|Mac/.test(navigator.userAgent);
+  const dir = isApple ? `https://maps.apple.com/?daddr=${dest[1]},${dest[0]}` : `https://www.google.com/maps/dir/?api=1&destination=${dest[1]},${dest[0]}`;
+  const srcName = f.src.startsWith('greenp') ? `Green P Parking open data (as of ${esc(f.upd)})${f.poly ? ', outline from OpenStreetMap' : ''}`
+    : f.src === 'curated' ? `Curated entry (${esc(f.csrc || '')}, ${esc(f.upd || '')})` : `OpenStreetMap (as of ${esc(f.upd)})`;
+  const fix = `https://www.openstreetmap.org/note/new#map=19/${f.ll[1]}/${f.ll[0]}`;
+  $('sheetBody').innerHTML = `
+    <h2 id="sheetTitle">${esc(f.n)}</h2>
+    <div class="sub">${facts}</div>
+    <div class="status ${h.k}" aria-live="polite">${esc(h.head)}</div>
+    <div>${esc(h.sub)}</div>
+    <div class="muted">At ${t.toLocaleDateString('en-CA', { weekday: 'long', month: 'short', day: 'numeric' })}, ${fmtTime(t)}${holidayName(t) ? ' (' + holidayName(t) + ')' : ''} · prices and availability can change: always check on-site signs and payment machines</div>
+    <div class="timeline" role="img" aria-label="24-hour timeline for this lot">${bars}<i class="now" style="left:${(S.bin / 96) * 100}%"></i></div>
+    <div class="ticks"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>12 am</span></div>
+    <h3 style="font-size:14px;margin:10px 0 2px">Price if you arrive at ${fmtTime(t)}</h3>
+    <div class="prices">${priceCells}</div>
+    <div class="muted">${base ? 'Base rate ' + base + '. ' : ''}${esc(hoursText(f))}.${f.pay ? ' Pay by: ' + esc(f.pay.join(', ')) + '.' : ''}</div>
+    ${warn.length ? `<div class="warnings">${warn.map((w) => '⚠ ' + w).join('<br>')}</div>` : ''}
+    <a class="btn small" href="${dir}" target="_blank" rel="noopener">Directions${f.ent ? ' (to entrance)' : ''}</a>
+    ${card ? `<h3 style="font-size:14px;margin:12px 0 2px">Rate card</h3><table class="card">${card}</table>` : ''}
+    <div class="rule"><b>Source</b>${srcName}. <span class="conf ${f.cf}">${esc(f.cf)} confidence</span><br>
+      ${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${f.src.startsWith('greenp') ? 'Green P page' : 'View on OpenStreetMap'}</a> · ` : ''}<a href="${fix}" target="_blank" rel="noopener">Report a correction</a></div>`;
+  $('sheet').hidden = false;
+  if (!keep) $('sheet').querySelector('.close').focus({ preventScroll: true });
 }
 
 // ------------------------------------------------------------------ curb sheet
@@ -293,7 +506,8 @@ function nextChange(rules, t) {
 }
 function openSheet(id, keep) {
   const f = byId.get(id); if (!f) return;
-  openId = id;
+  openId = id; openLotId = null;
+  if (map.getLayer('lot-sel')) map.setFilter('lot-sel', ['==', ['get', 'id'], '']);
   map.setFilter('curb-sel', ['==', ['get', 'id'], id]);
   const t = currentTime();
   const o = { ...opts(), closed: S.showLive && f.closed && isToday(t) };
@@ -344,8 +558,11 @@ function distM(a, b) {
   const dx = (a[0] - b[0]) * 111320 * Math.cos(b[1] * Math.PI / 180), dy = (a[1] - b[1]) * 110540;
   return Math.hypot(dx, dy);
 }
+// Curbs and lots together. Score = price for the planned stay (cents) + 0.5 cent per metre of walking,
+// so a free curb 200 m away beats a $5 lot next door, and a free lot beats a curb you can't stay at long enough.
 function renderList() {
   const c = map.getCenter(); const ctr = [c.lng, c.lat]; const t = currentTime();
+  const D = Math.max(S.stay, S.minStay);
   const rows = [];
   for (const { feats } of tiles.values()) for (const f of feats) {
     const d = distM(f.mid, ctr); if (d > 300) continue;
@@ -354,14 +571,34 @@ function renderList() {
     const fu = freeUntil(f.rules, t, o, 24 * 60);
     if (fu.stay < S.minStay) continue;
     const len = Math.round(f.b - f.a); if (len < 6) continue;
-    rows.push({ f, d, fu, len });
+    const short = fu.stay < D;
+    rows.push({ kind: 'curb', f, d, fu, len, score: (short ? 3000 + (D - fu.stay) * 10 : 0) + d * 0.5 });
   }
-  rows.sort((x, y) => y.fu.stay - x.fu.stay || x.d - y.d);
-  $('listMeta').textContent = `${rows.length} free curb pieces at ${fmtTime(t)}, sorted by how long you can stay.`;
-  $('listItems').innerHTML = rows.slice(0, 40).map((r, i) => `<li tabindex="0" data-id="${r.f.id}">
-    <b>${esc(r.f.street)}</b>, ${sideText(r.f)} (${esc(betweenText(r.f))}): free for ${fmtDur(r.fu.stay)}${r.fu.until ? ' (until ' + fmtTime(r.fu.until) + ')' : ''} · about ${r.len} m of curb · ${Math.round(r.d)} m away</li>`).join('');
+  if (S.showLots) for (const f of LOTS.list) {
+    const d = distM(f.ll, ctr); if (d > 600) continue;
+    const k = lotPasses(f, t); if (!k || k === 'lclosed') continue;
+    const p = lotPrice(f, t, D);
+    if (!p.ok) continue;
+    const base = p.cents === null ? 5000 : p.cust ? 150 : p.cents;
+    rows.push({ kind: 'lot', f, d, k, p, score: base + d * 0.5 });
+  }
+  rows.sort((x, y) => x.score - y.score);
+  const nC = rows.filter((r) => r.kind === 'curb').length, nL = rows.length - nC;
+  $('listMeta').textContent = `${nC} free curb pieces (within 300 m) and ${nL} lots (within 600 m) at ${fmtTime(t)}, best first for a ${fmtDur(D)} stay: price, then walking distance.`;
+  $('listItems').innerHTML = rows.slice(0, 40).map((r) => {
+    if (r.kind === 'curb') {
+      return `<li tabindex="0" data-curb="${r.f.id}"><span class="tag curb">Curb</span>
+    <b>${esc(r.f.street)}</b>, ${sideText(r.f)} (${esc(betweenText(r.f))}): free for ${fmtDur(r.fu.stay)}${r.fu.until ? ' (until ' + fmtTime(r.fu.until) + ')' : ''}${r.fu.stay < D ? ` · <i>shorter than your ${fmtDur(D)} stay</i>` : ''} · about ${r.len} m of curb · ${Math.round(r.d)} m away</li>`;
+    }
+    const price = r.p.cust ? 'customers only (usually free)' : r.p.cents === null ? 'price not published' : r.p.cents === 0 ? 'free' : `${money(r.p.cents)}${r.p.known ? '' : '+'} for ${fmtDur(D)}`;
+    return `<li tabindex="0" data-lot="${esc(r.f.id)}"><span class="tag lot">Lot</span>
+    <b>${esc(r.f.n)}</b> (${esc(TYPE_LABEL[r.f.ty])}): ${price} · ${Math.round(r.d)} m away</li>`;
+  }).join('');
   $('listItems').querySelectorAll('li').forEach((li) => {
-    const go = () => { const f = byId.get(Number(li.dataset.id)); map.easeTo({ center: f.mid, zoom: Math.max(map.getZoom(), 17) }); openSheet(f.id); };
+    const go = () => {
+      if (li.dataset.curb) { const f = byId.get(Number(li.dataset.curb)); map.easeTo({ center: f.mid, zoom: Math.max(map.getZoom(), 17) }); openSheet(f.id); }
+      else { const f = LOTS.byId.get(li.dataset.lot); map.easeTo({ center: f.ll, zoom: Math.max(map.getZoom(), 17) }); openLot(f.id); }
+    };
     li.onclick = go; li.onkeydown = (e) => { if (e.key === 'Enter') go(); };
   });
 }
@@ -491,7 +728,7 @@ function toggle(id, btn) {
 $('filtersBtn').onclick = () => toggle('filters', $('filtersBtn'));
 $('aboutBtn').onclick = () => toggle('about');
 $('listBtn').onclick = () => { toggle('listview'); if (!$('listview').hidden) renderList(); };
-document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { $(b.dataset.close).hidden = true; if (b.dataset.close === 'sheet') { openId = null; map.setFilter('curb-sel', ['==', ['get', 'id'], -1]); } }; });
+document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { $(b.dataset.close).hidden = true; if (b.dataset.close === 'sheet') { openId = null; openLotId = null; map.setFilter('curb-sel', ['==', ['get', 'id'], -1]); map.setFilter('lot-sel', ['==', ['get', 'id'], '']); } }; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['sheet', 'filters', 'about', 'listview'].forEach((id) => { $(id).hidden = true; }); });
 $('fFree').onchange = (e) => { S.freeOnly = e.target.checked; refresh(); };
 $('fMin').onchange = (e) => { S.minStay = Number(e.target.value); refresh(); };
@@ -499,6 +736,12 @@ $('fPaid').onchange = (e) => { S.showPaid = e.target.checked; refresh(); };
 $('fPermit').onchange = (e) => { S.permitArea = e.target.value; refresh(); };
 $('fAccess').onchange = (e) => { S.accessible = e.target.checked; refresh(); };
 $('fLive').onchange = (e) => { S.showLive = e.target.checked; drawLive(); refresh(); showBanner(); };
+$('fLots').onchange = (e) => { S.showLots = e.target.checked; refresh(); };
+$('fStay').onchange = (e) => { S.stay = Number(e.target.value); refresh(); };
+$('fPrice').onchange = (e) => { S.lotPrice = e.target.value; refresh(); };
+$('fOpen').onchange = (e) => { S.lotOpen = e.target.checked; refresh(); };
+$('fUnknown').onchange = (e) => { S.lotUnknown = e.target.checked; refresh(); };
+document.querySelectorAll('input[name=lotType]').forEach((c) => { c.onchange = () => { if (c.checked) S.lotTypes.add(c.value); else S.lotTypes.delete(c.value); refresh(); }; });
 $('time').addEventListener('input', (e) => { S.bin = Number(e.target.value); syncControls(); refresh(); writeHash(); });
 $('date').addEventListener('change', (e) => { const [y, m, d] = e.target.value.split('-').map(Number); if (y) { S.date = new Date(y, m - 1, d); syncControls(); refresh(); writeHash(); } });
 $('nowBtn').onclick = () => { setNow(); refresh(); writeHash(); };
@@ -508,6 +751,7 @@ $('nearme').onclick = () => {
     const ll = [p.coords.longitude, p.coords.latitude];
     map.flyTo({ center: ll, zoom: 17 }); new maplibregl.Marker({ color: '#2166ac' }).setLngLat(ll).addTo(map);
     setNow(); refresh();
+    map.once('moveend', () => { $('listview').hidden = false; renderList(); });
   }, () => note('Could not get your location here. Search an address or intersection instead.'), { enableHighAccuracy: true, timeout: 10000 });
 };
 function writeHash() {
@@ -536,8 +780,11 @@ function fillAbout() {
   items.push(`<li>Municipal Code Ch. 910 paid parking: <a href="https://www.toronto.ca/legdocs/bylaws/2026/law0253.pdf">By-law 253-2026</a> (as of ${META.paid_rules_as_of || '2026-03-26'})</li>`);
   items.push('<li>Municipal Code <a href="https://www.toronto.ca/legdocs/municode/1184_950.pdf">Ch. 950</a> and <a href="https://www.toronto.ca/legdocs/municode/1184_925.pdf">Ch. 925</a> (general rules)</li>');
   items.push('<li>Live: <a href="https://open.toronto.ca/dataset/road-restrictions/">Road Restrictions</a>, <a href="https://open.toronto.ca/dataset/festivals-events/">Festivals &amp; Events</a>, <a href="https://open.toronto.ca/dataset/utility-cut-permits/">Utility Cut Permits</a>' + (live.updated ? ` (updated ${live.updated})` : '') + '</li>');
-  $('sources').innerHTML = items.join('') + `<li class="muted">Curb data built ${META.built || ''}</li>`;
+  const gp = LOTS.sources.greenp, os = LOTS.sources.osm;
+  if (gp) items.push(`<li>Off-street: <a href="${gp.url}">Green P Parking</a> (City of Toronto open data, as of ${gp.as_of}; the City no longer refreshes it) and <a href="${os.url}">OpenStreetMap</a> parking lots (as of ${os.as_of}, ODbL)${LOTS.sources.curated?.count ? `, plus ${LOTS.sources.curated.count} curated corrections` : ''}</li>`);
+  $('sources').innerHTML = items.join('') + `<li class="muted">Curb data built ${META.built || ''}${LOTS.built ? ' · off-street data built ' + LOTS.built : ''}</li>`;
   const sel = $('fPermit');
+  if (sel.options.length > 1) return;
   for (const a of META.permit_areas || []) { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); }
 }
 function note(msg) { const b = $('banner'); b.textContent = msg; b.hidden = false; setTimeout(showBanner, 6000); }
@@ -551,4 +798,4 @@ if (tParam && /^\d{4}-\d{2}-\d{2}T\d{4}$/.test(tParam)) {
   S.date = new Date(y, m - 1, dd); S.bin = Math.floor((Number(hm.slice(0, 2)) * 60 + Number(hm.slice(2))) / 15);
   syncControls();
 } else setNow();
-window.__pf = { S, byId, state, freeUntil, refresh, map };
+window.__pf = { S, byId, state, freeUntil, refresh, map, LOTS, openLot, renderList };
