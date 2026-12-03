@@ -1,0 +1,8 @@
+{"value": [
+ {"event_name": "Street festival", "event_startdate": "2026-12-03T10:00:00-05:00", "event_enddate": "2026-12-04T22:00:00-05:00",
+  "event_locations": [{"geo_lat": "43.65", "geo_long": "-79.42", "location_address": "1 Test St"}]},
+ {"event_name": "Museum exhibition", "event_startdate": "2026-11-01T10:00:00-05:00", "event_enddate": "2027-01-04T22:00:00-05:00",
+  "event_locations": [{"geo_lat": "43.70", "geo_long": "-79.40", "location_address": "2 Test St"}]},
+ {"event_name": "Last year", "event_startdate": "2025-12-03T10:00:00-05:00", "event_enddate": "2025-12-03T22:00:00-05:00",
+  "event_locations": [{"geo_lat": "43.65", "geo_long": "-79.42", "location_address": "3 Test St"}]}
+]}

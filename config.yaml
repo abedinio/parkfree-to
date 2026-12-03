@@ -1,0 +1,42 @@
+# ParkFreeTO pipeline configuration. Distances in metres, times local (America/Toronto).
+default_max_min: 180              # unsigned 3-hour limit, Ch. 950-400D(5)
+hydrant_buffer_m: 3               # Ch. 950-400D(2)
+hydrant_snap_m: 12
+intersection_buffer_m: 9          # Ch. 950-400D(3)
+cross_street_halfwidth_m: 5       # assumption: centreline node -> curb line of the cross street
+railway_buffer_m: 15              # Ch. 950-400D(4) (not modelled yet: no open level-crossing layer)
+cafeto_curb_m: 10                 # assumption
+cafeto_season: ["05-15", "10-15"] # VERIFY each year on toronto.ca/cafeto
+permit_polygon_default: {start: "00:01", end: "07:00"}   # fallback only, low confidence
+permit_from_tickets_min: 15       # >= this many code-29 tickets on a street+area -> derive hours from tickets
+position_tolerance_m: 15
+tile_zoom: 14
+min_zoom_curbs: 13
+
+# Chapter 950 template -> engine code (verified from displayName inventory, docs/inventory_950.md)
+schedules:
+  "14": {code: NO_STOPPING, label: "No Stopping (Sched. XIV)"}
+  "16": {code: NO_STANDING, label: "No Standing (Sched. XVI)"}
+  "13": {code: NO_PARKING, label: "No Parking (Sched. XIII)"}
+  "05": {code: RESERVED, kind: taxi, label: "Taxicab stand (Sched. V)"}
+  "06": {code: RESERVED, kind: commercial_loading, label: "Commercial loading zone (Sched. VI)"}
+  "07": {code: RESERVED, kind: passenger_loading, label: "Passenger loading zone (Sched. VII)"}
+  "08": {code: RESERVED, kind: bus_parking, label: "Bus parking zone (Sched. VIII)"}
+  "09": {code: RESERVED, kind: delivery, label: "Delivery vehicle parking zone (Sched. IX)"}
+  "10": {code: RESERVED, kind: bus_loading, label: "Bus loading zone (Sched. X)"}
+  "37": {code: RESERVED, kind: school_bus, label: "School bus loading zone (Sched. XXXVII)"}
+  "43": {code: RESERVED, kind: car_share, label: "Car-share parking (Sched. XLIII)"}
+  "44": {code: RESERVED, kind: ev_charging, label: "EV charging parking (Sched. XLIV)"}
+  "04": {code: NO_PARKING, kind: seasonal, label: "North York winter maintenance, 2-6 a.m. Dec 1-Mar 31 (Sched. IV)"}
+  "15": {code: FREE_LIMIT, label: "Parking for restricted periods (Sched. XV)"}
+# 950_44 is EV charging, not paid parking: paid parking comes from Ch. 910 (By-law 253-2026).
+
+# Priority: lower wins (spec section 2)
+priority: {TEMP: 1, NO_STOPPING: 2, NO_STANDING: 3, NO_PARKING: 4, RESERVED: 4, UNUSABLE: 4, UNKNOWN: 5,
+           PAID: 6, PERMIT: 7, FREE_LIMIT: 8}
+
+live_refresh_minutes: 15
+# After creating the GitHub repo, set to https://raw.githubusercontent.com/<owner>/<repo>/live/ so the app reads
+# the 15-minute live branch. Empty = use web/live/ deployed with the site.
+live_base: ""
+snow_emergency_declared: false

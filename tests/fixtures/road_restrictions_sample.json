@@ -1,0 +1,5 @@
+{"Closure": [
+ {"id": "1", "road": "Test St", "name": "Test St from A to B", "latitude": "43.65", "longitude": "-79.40", "startTime": "1796300000000", "endTime": "1796400000000", "expired": 0, "type": "ROAD_CLOSED", "description": "Road closed for event", "geoPolyline": "[-79.40,43.65],[-79.41,43.651]"},
+ {"id": "2", "road": "Lane St", "name": "Lane St at C", "latitude": "43.66", "longitude": "-79.41", "startTime": "1796300000000", "endTime": "1796400000000", "expired": 0, "type": "CONSTRUCTION", "description": "Curb lane closed", "geoPolyline": ""},
+ {"id": "3", "road": "Old St", "name": "Old St", "latitude": "43.67", "longitude": "-79.42", "startTime": "1700000000000", "endTime": "1700100000000", "expired": 1, "type": "ROAD_CLOSED", "description": "past", "geoPolyline": ""}
+]}

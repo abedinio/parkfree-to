@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ParkFreeTO: free street parking in Toronto, by day and time</title>
+  <meta name="description" content="Where can I park for free in Toronto right now, or any time of the week? Curb-by-curb map built from City of Toronto by-law open data.">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#listview">Skip to list of free curbs</a>
+  <header class="top" role="search">
+    <div class="brand" aria-label="ParkFreeTO">Park<b>Free</b>TO</div>
+    <div class="search">
+      <label for="q" class="sr">Search an address or intersection</label>
+      <input id="q" type="search" placeholder="Address or intersection, e.g. 1000 Ossington Ave or Ossington / Dundas" autocomplete="off" aria-autocomplete="list" aria-controls="results">
+      <ul id="results" role="listbox" hidden></ul>
+    </div>
+    <button id="nearme" class="btn" type="button" aria-label="Use my location">◎ Near me</button>
+    <button id="filtersBtn" class="btn" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
+    <button id="aboutBtn" class="btn" type="button" aria-controls="about">About</button>
+  </header>
+
+  <section class="when" aria-label="Choose day and time">
+    <div class="days" role="radiogroup" aria-label="Day">
+      <!-- filled by app.js -->
+    </div>
+    <label class="sr" for="date">Date</label>
+    <input id="date" type="date">
+    <label class="sr" for="time">Time</label>
+    <input id="time" type="range" min="0" max="95" step="1" aria-valuetext="">
+    <output id="timeLabel" for="time" aria-live="polite"></output>
+    <button id="nowBtn" class="btn small" type="button">Now</button>
+  </section>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <main id="map" aria-label="Map of curb parking rules"></main>
+
+  <div id="zoomHint" class="hint" role="status">Zoom in to see curb rules</div>
+
+  <aside id="legend" class="legend" aria-label="Legend">
+    <div><i class="sw free"></i>Free (2 h+)</div>
+    <div><i class="sw free_short"></i>Free, under 2 h</div>
+    <div><i class="sw paid"></i>Paid</div>
+    <div><i class="sw permit"></i>Permit</div>
+    <div><i class="sw nopark"></i>No parking / reserved</div>
+    <div><i class="sw nostop"></i>No stopping / standing</div>
+    <div><i class="sw unusable"></i>Hydrant / intersection</div>
+    <div><i class="sw unknown"></i>Unknown</div>
+    <button id="listBtn" class="btn small" type="button" aria-controls="listview">List view</button>
+  </aside>
+
+  <section id="filters" class="panel" hidden aria-label="Filters">
+    <h2>Filters</h2>
+    <label><input type="checkbox" id="fFree"> Free curbs only</label>
+    <label>Minimum stay
+      <select id="fMin"><option value="0">any</option><option value="60">1 h</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h+</option></select>
+    </label>
+    <label><input type="checkbox" id="fPaid" checked> Show paid parking</label>
+    <label>I have a permit for area
+      <select id="fPermit"><option value="">none</option></select>
+    </label>
+    <label><input type="checkbox" id="fAccess"> I have an accessible parking permit <small>(free at machines and mobile-only zones; never overrides no stopping)</small></label>
+    <label><input type="checkbox" id="fLive" checked> Show today's closures, events and roadwork</label>
+    <button class="btn" type="button" data-close="filters">Done</button>
+  </section>
+
+  <section id="sheet" class="sheet" hidden role="dialog" aria-modal="false" aria-labelledby="sheetTitle">
+    <button class="close" type="button" aria-label="Close curb details" data-close="sheet">×</button>
+    <div id="sheetBody"></div>
+  </section>
+
+  <section id="listview" class="panel wide" hidden aria-label="Free curbs nearby">
+    <h2>Free curbs within 300 m of the map centre</h2>
+    <p class="muted" id="listMeta"></p>
+    <ol id="listItems"></ol>
+    <button class="btn" type="button" data-close="listview">Close</button>
+  </section>
+
+  <section id="about" class="panel wide" hidden aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle">About ParkFreeTO</h2>
+    <p><b>Independent project using City of Toronto Open Data, not affiliated with the City.</b></p>
+    <p>For every side of every street block, ParkFreeTO shows what the <b>by-laws</b> say about parking at the day and time you pick: free (and for how long), paid, permit-only, no parking, or no stopping.</p>
+    <p class="warn"><b>Always obey posted signs.</b> Toronto has no open inventory of physical signs, and signs can differ from the by-law. Temporary signs (film shoots, events, construction) override everything here.</p>
+    <h3>How it works</h3>
+    <ul>
+      <li>About 27,000 rules in force from the Traffic and Parking By-law schedules (Chapter 950), placed on the Toronto Centreline by parsing "between a point 53 metres east of York Street and…" descriptions.</li>
+      <li>Paid parking from Chapter 910 Schedules I and V as replaced by By-law 253-2026 (enacted March 26, 2026).</li>
+      <li>Permit parking: permit-area maps, plus hours estimated from 2024–25 "no permit" parking tickets (low confidence).</li>
+      <li>General rules: 3-hour default limit, 3 m from fire hydrants, 9 m from intersections, 15 m from level railway crossings, North York winter overnight ban on Schedule IV streets.</li>
+      <li>Date-aware: alternate-side parking (1st–15th / 16th–end of month), winter rules, public holidays, rules with start and end dates.</li>
+    </ul>
+    <h3>Limitations</h3>
+    <ul>
+      <li>Driveways (no parking within 60 cm), private and customer-only lots, and enforcement discretion are not modelled.</li>
+      <li>Some rules could not be placed on the map (<span id="locRate"></span> were) or their time text could not be read (shown as Unknown).</li>
+      <li>Permit hours are estimates. Paid parking may lag amendments after March 2026.</li>
+      <li>Snow-route bans during declared major snowstorms are announced outside open data.</li>
+      <li>"Free" doesn't mean "available": there's no open real-time occupancy data.</li>
+    </ul>
+    <h3>Sources</h3>
+    <ul id="sources"></ul>
+    <p>Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/">Open Government Licence – Toronto</a>. Basemap © <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+    <h3>Open data out</h3>
+    <p>The compiled curb rules are published as an open dataset in the <a href="https://github.com/curblr/curblr-spec">CurbLR</a> format: <a href="data/export/toronto-curblr.json.gz">toronto-curblr.json.gz</a> (about 260,000 curb segments, linear-referenced to the Toronto Centreline). Quality report: tickets vs. model, see the project's <code>docs/qa_report.md</code>.</p>
+    <h3>Privacy</h3>
+    <p>No accounts, no cookies, no tracking. Your location is used only on your device, and only after you tap "Near me".</p>
+    <p>Code: MIT licence. Feedback and corrections welcome via the project's GitHub issues.</p>
+    <button class="btn" type="button" data-close="about">Close</button>
+  </section>
+
+  <footer class="foot">Independent project using City of Toronto Open Data, not affiliated with the City. Per by-law: always obey posted signs.</footer>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

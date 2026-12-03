@@ -1,0 +1,46 @@
+PY ?= .venv/bin/python
+
+.PHONY: all setup data rules paid compile tiles qa live test web clean
+
+all: data rules paid compile tiles qa test
+
+setup:            ## create the virtualenv (needs uv: https://docs.astral.sh/uv/)
+	uv venv --python 3.11 .venv && uv pip install --python $(PY) -e ".[dev]"
+
+data:             ## Step 0: download all sources (sequential, retries) + unzip tickets
+	$(PY) -m pipeline.download
+	curl -sL -A "Mozilla/5.0" -o data/raw/bylaw_253_2026.pdf https://www.toronto.ca/legdocs/bylaws/2026/law0253.pdf
+	mkdir -p data/raw/tickets/2024 data/raw/tickets/2025
+	unzip -o -q data/raw/parking_tickets_2024.zip -d data/raw/tickets/2024
+	unzip -o -q data/raw/parking_tickets_2025.zip -d data/raw/tickets/2025
+
+rules:            ## Step 2: stream Chapter 950 (814 MB) to parquet + inventory
+	$(PY) -m pipeline.bylaw950_stream
+
+paid:             ## Step 3: Chapter 910 Schedules I and V from By-law 253-2026
+	$(PY) -m pipeline.ch910_extract
+
+compile:          ## Steps 1, 4-6: streets, locate, permits, point rules, compile curbs
+	$(PY) -m pipeline.compile
+
+tiles:            ## Step 7: static JSON tiles, search index, meta
+	$(PY) -m pipeline.export_tiles
+	$(PY) -m pipeline.export_standards
+
+qa:               ## Step 9: ticket conflict rate -> docs/qa_report.md
+	$(PY) -m pipeline.qa
+
+live:             ## Step 8: closures, events, utility cuts -> web/live/
+	$(PY) pipeline/live/fetch_live.py
+
+test:
+	$(PY) -m pytest -q
+
+web:              ## serve the site at http://localhost:8000
+	cd web && ../$(PY) -m http.server 8000
+
+clean:
+	rm -rf data/work web/data/tiles web/data/search
+
+standalone:       ## self-contained copy for hosts that block external resources
+	sh scripts/build_standalone.sh

@@ -1,0 +1,24 @@
+name: Live overlays (road closures, events, utility cuts)
+on:
+  schedule: [{ cron: "*/15 * * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: live, cancel-in-progress: false }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: python pipeline/live/fetch_live.py      # standard library only
+      - name: Publish to the orphan `live` branch (read by the app via raw.githubusercontent.com)
+        run: |
+          mkdir /tmp/live && cp web/live/*.json /tmp/live/
+          cd /tmp/live
+          git init -q -b live
+          git config user.name "parkfree-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add . && git commit -qm "live overlays $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live

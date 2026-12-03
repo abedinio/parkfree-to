@@ -1,0 +1,33 @@
+name: Weekly rebuild of curb rules
+on:
+  schedule: [{ cron: "0 9 * * 1" }]   # Mondays 04:00 Toronto
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
+      - run: make data rules paid compile tiles qa test
+      - name: Commit rebuilt site data
+        run: |
+          git config user.name "parkfree-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add web/data docs
+          git diff --cached --quiet || git commit -m "Weekly rebuild $(date -u +%F)"
+          git push
+      # pushes made with GITHUB_TOKEN don't trigger deploy.yml, so deploy here
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/deploy-pages@v4

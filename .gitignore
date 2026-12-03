@@ -1,0 +1,8 @@
+/.venv/
+/data/
+__pycache__/
+*.part
+.DS_Store
+.pytest_cache/
+/data_download.log
+/dist/
