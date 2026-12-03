@@ -1,0 +1,70 @@
+"""Load the infraction codebook and match tickets to it by description.
+
+Usage: python -m pipeline.validation.codebook   (prints the in-scope share of ticket volume)
+"""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+FAMILIES = ("signed_prohibition", "paid", "permit", "time_limit", "hydrant", "out_of_scope")
+STATES = {"NO_STOPPING", "NO_STANDING", "NO_PARKING", "RESERVED", "UNUSABLE", "PAID", "PERMIT", "FREE", "FREE_LIMIT"}
+OUT = {"family": "out_of_scope", "expected": None, "kind": None, "stricter": [], "sign": False,
+       "why": "Not in the codebook (below 0.1% of volume and not a compiled curb rule)", "code": None}
+
+
+def norm(desc: str | None) -> str:
+    return re.sub(r"\s+", " ", (desc or "").replace('"', "")).strip().upper()
+
+
+@lru_cache(maxsize=1)
+def load(path: str | None = None) -> dict[str, dict]:
+    """Normalised description -> entry. Raises on a malformed codebook."""
+    raw = yaml.safe_load(open(path or HERE / "codebook.yaml"))
+    out: dict[str, dict] = {}
+    for e in raw["codes"]:
+        if e["family"] not in FAMILIES:
+            raise ValueError(f"code {e['code']}: unknown family {e['family']}")
+        exp = e.get("expected")
+        if e["family"] != "out_of_scope" and exp not in STATES:
+            raise ValueError(f"code {e['code']}: in-scope entry needs an expected state, got {exp}")
+        entry = {"code": str(e["code"]), "family": e["family"], "expected": exp, "kind": e.get("kind"),
+                 "stricter": list(e.get("stricter") or []), "sign": bool(e.get("sign")), "why": e["why"]}
+        for d in e["descriptions"]:
+            k = norm(d)
+            if k in out:
+                raise ValueError(f"description listed twice: {d}")
+            out[k] = entry
+    return out
+
+
+def lookup(desc: str | None) -> dict:
+    return load().get(norm(desc), OUT)
+
+
+def main():
+    prof = json.load(open(ROOT / "data" / "work" / "validation" / "profile.json"))
+    total = prof["total"]
+    fam: dict[str, int] = {f: 0 for f in FAMILIES}
+    missing = []
+    for c in prof["codes"]:
+        e = lookup(c["description"])
+        fam[e["family"]] += c["n"]
+        if e is OUT and c["share"] >= 0.001:
+            missing.append(c)
+    for f in FAMILIES:
+        print(f"{f:20s} {fam[f]:>10,} {fam[f] / total:7.2%}")
+    ins = total - fam["out_of_scope"]
+    print(f"{'in scope':20s} {ins:>10,} {ins / total:7.2%}")
+    if missing:
+        print("codes >= 0.1% missing from the codebook:", [(c["code"], c["description"]) for c in missing])
+
+
+if __name__ == "__main__":
+    main()

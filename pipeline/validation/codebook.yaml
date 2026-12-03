@@ -1,0 +1,437 @@
+# Infraction codebook for ticket validation (Phase 1).
+#
+# Built from `infraction_description`, not from code numbers: a ticket is matched to an entry by its
+# description, normalised (upper case, quotes removed, whitespace collapsed). `code` is recorded for
+# reference only. Code 208 is the example of why: in 2023-24 it read "PARK MACHINE-FAIL TO ACTIVATE",
+# in 2024-25 "MOBILE ZONE - REQ FEE NOT PAID".
+#
+# Coverage: every code with at least 0.1% of 2023-2025 ticket volume, plus smaller codes that are clearly
+# about a curb rule the model compiles. Any description not listed here is out_of_scope.
+#
+# Fields
+#   family       signed_prohibition | paid | permit | time_limit | hydrant | out_of_scope
+#   expected     the model state the description names (engine codes: NO_STOPPING, NO_STANDING,
+#                NO_PARKING, RESERVED, UNUSABLE, PAID, PERMIT, FREE, FREE_LIMIT), or null
+#   kind         rule kind when the state is RESERVED or UNUSABLE (config.yaml schedules, compile.py)
+#   stricter     states that also forbid what the ticket says was done (a NO_STOPPING curb forbids parking).
+#                Evaluate reports these as a separate rung, not as exact agreement.
+#   sign         true if the offence requires a posted sign
+#   why          one-line rationale
+#
+# Location forms quoted below come from data/work/validation/profile.md. "AT address" with nothing else
+# (codes 3, 4, 312...) is how off-street lots and private property are written; on-street codes are
+# written "NR/OPP <address>" or "<side> <street> <offset> <cross street>".
+
+families:
+  signed_prohibition: A posted no stopping / no standing / no parking sign, or a signed reserved zone (Ch. 950 schedules)
+  paid: Paid parking, machine or mobile (Ch. 910)
+  permit: Permit parking hours (on-street permit areas)
+  time_limit: Parking longer than allowed, by default (3 hours) or by sign
+  hydrant: Statutory fire hydrant clearance, no sign needed
+  out_of_scope: Off-street, not modelled, ambiguous, or about how the car was parked rather than where
+
+codes:
+  # ---------------------------------------------------------------- signed_prohibition
+  - code: "5"
+    descriptions: [PARK-SIGNED HWY-PROHIBIT DY/TM, PARK-HWY PROHIB TIMES/DAYS, PARK HWY PROHIBITED TIMES/DAYS,
+                   PARK-HWY DRNG PROH TIMES/DAYS, PARK HWY AT PROHIB TIME/DAY]
+    family: signed_prohibition
+    expected: NO_PARKING
+    stricter: [NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Parked on a highway signed no parking at that time/day (Sched. XIII)
+  - code: "9"
+    descriptions: [STOP-SIGNED HWY-PROHIBIT TM/DY, STOP-HWY-PROHIBITED TIMES/DAYS, STOP SIGNED HWY PRO TIMES/DAYS]
+    family: signed_prohibition
+    expected: NO_STOPPING
+    stricter: []
+    sign: true
+    why: Stopped on a highway signed no stopping at that time/day (Sched. XIV)
+  - code: "403"
+    descriptions: [STOP-SIGNED HIGHWAY-RUSH HOUR]
+    family: signed_prohibition
+    expected: NO_STOPPING
+    stricter: []
+    sign: true
+    why: Rush-hour no stopping is a Sched. XIV time window
+  - code: "8"
+    descriptions: [STAND VEH.-PROHIBIT TIME/DAY]
+    family: signed_prohibition
+    expected: NO_STANDING
+    stricter: [NO_STOPPING]
+    sign: true
+    why: Stood on a highway signed no standing at that time/day (Sched. XVI)
+  - code: "402"
+    descriptions: [STAND VEH.-SIGNED HWY-RUSH HR]
+    family: signed_prohibition
+    expected: NO_STANDING
+    stricter: [NO_STOPPING]
+    sign: true
+    why: Rush-hour no standing (Sched. XVI)
+  - code: "28"
+    descriptions: [PARK-N.YORK 2AM-6AM DEC1-MAR31]
+    family: signed_prohibition
+    expected: NO_PARKING
+    kind: seasonal
+    stricter: [NO_STANDING, NO_STOPPING]
+    sign: true
+    why: North York winter overnight ban on the highways listed in Sched. IV, which the model compiles as NO_PARKING/seasonal
+  - code: "415"
+    descriptions: [PARK COMMERC LOAD ZONE NOT LDG]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: commercial_loading
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed commercial loading zone (Sched. VI)
+  - code: "414"
+    descriptions: [PARK VEH.-COMMERCIAL LOAD ZONE]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: commercial_loading
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed commercial loading zone (Sched. VI)
+  - code: "419"
+    descriptions: [STAND NON-TAXI IN SIGNED STAND]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: taxi
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed taxicab stand (Sched. V)
+  - code: "420"
+    descriptions: [STAND TAXI-SIGNED STD-NOT HIRE]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: taxi
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed taxicab stand (Sched. V)
+  - code: "320"
+    descriptions: [PARK NON-BUS-BUS PK ZNE DY/TM]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: bus_parking
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed bus parking zone (Sched. VIII)
+  - code: "417"
+    descriptions: [STAND VEH.-PSGR LD ZN LD/UNLD]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: passenger_loading
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed passenger loading zone (Sched. VII)
+  - code: "416"
+    descriptions: [STAND VEH.-PSGR LD ZN DAY TIME]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: passenger_loading
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed passenger loading zone (Sched. VII)
+  - code: "322"
+    descriptions: [STOP NON-BUS - BUS LOAD ZONE]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: bus_loading
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed bus loading zone (Sched. X)
+  - code: "99"
+    descriptions: [STOP-NON-SCHL BUS IN SCHL LDZN]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: school_bus
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed school bus loading zone (Sched. XXXVII)
+  - code: "370"
+    descriptions: [STAND UNAUTH VEH. CAR SHARE]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: car_share
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed car-share space (Sched. XLIII)
+  - code: "434"
+    descriptions: [PARK UNAUTH VEH ELEC CHG STN]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: ev_charging
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: Signed EV charging space (Sched. XLIV)
+  - code: "435"
+    descriptions: [PARK ELEC VEH CHG NOT CONNECT]
+    family: signed_prohibition
+    expected: RESERVED
+    kind: ev_charging
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: true
+    why: EV in a signed charging space but not charging (Sched. XLIV)
+
+  # ---------------------------------------------------------------- paid
+  - code: "207"
+    descriptions: [PARK MACHINE-REQD FEE NOT PAID]
+    family: paid
+    expected: PAID
+    stricter: []
+    sign: true
+    why: On-street pay-and-display / machine zone, fee not paid (Ch. 910 Sched. I); 91% NR/OPP or side forms
+  - code: "208"
+    descriptions: [MOBILE ZONE - REQ FEE NOT PAID]
+    family: paid
+    expected: PAID
+    kind: mobile_only
+    stricter: []
+    sign: true
+    why: Mobile-only paid zone, fee not paid (Ch. 910 Sched. V); 2024-25 wording of code 208
+  - code: "208"
+    descriptions: [PARK MACHINE-FAIL TO ACTIVATE]
+    family: paid
+    expected: PAID
+    stricter: []
+    sign: true
+    why: 2023-24 wording of code 208; on-street (95% NR/OPP), a machine zone where the machine wasn't used
+  - code: "1"
+    descriptions: [PARK FAIL TO DEPOSIT FEE METER]
+    family: paid
+    expected: PAID
+    stricter: []
+    sign: true
+    why: Meter fee not deposited; on-street forms (85% NR/OPP)
+
+  # ---------------------------------------------------------------- permit
+  - code: "29"
+    descriptions: [PARK PROHIBITED TIME NO PERMIT]
+    family: permit
+    expected: PERMIT
+    stricter: []
+    sign: false
+    why: Parked during permit hours without a permit; permit areas are not individually signed (permit-area by-law)
+
+  # ---------------------------------------------------------------- time_limit
+  - code: "2"
+    descriptions: [PARK - LONGER THAN 3 HOURS]
+    family: time_limit
+    expected: FREE
+    stricter: [FREE_LIMIT]
+    sign: false
+    why: Default 3-hour limit on unsigned curbs (Ch. 950); the model shows these as FREE with max 180 min
+  - code: "6"
+    descriptions: [PARK-SIGNED HWY-EXC PERMT TIME, PARK HWY OVER PERMITTED TIME, PARK HWY EXCESS OF PERM TIME,
+                   PARK SIGNED HWY EXCESS OF TIME]
+    family: time_limit
+    expected: FREE_LIMIT
+    stricter: []
+    sign: true
+    why: '"Excess of permitted time" on a signed highway: a posted time limit (Sched. XV), not a permit offence'
+
+  # ---------------------------------------------------------------- hydrant
+  - code: "15"
+    descriptions: [PARK-WITHIN 3M OF FIRE HYDRANT]
+    family: hydrant
+    expected: UNUSABLE
+    kind: hydrant
+    stricter: [NO_PARKING, NO_STANDING, NO_STOPPING]
+    sign: false
+    why: Statutory 3 m hydrant clearance (Ch. 950-400D(2)); the model draws it as UNUSABLE/hydrant
+
+  # ---------------------------------------------------------------- out_of_scope: off-street
+  - code: "3"
+    descriptions: [PARK ON PRIVATE PROPERTY, PARK PRIVATE PROP NO CONSENT, PARK ON PRIV PROP NO CONSENT]
+    family: out_of_scope
+    sign: false
+    why: Private property, off-street (99% "AT"/blank address)
+  - code: "4"
+    descriptions: [PARK ON MUNICIPAL PROPERTY, PARK ON MUN PROP NO CONSENT]
+    family: out_of_scope
+    sign: false
+    why: Municipal property (lots, parks), off-street (100% "AT"/blank address)
+  - code: "312"
+    descriptions: [PARKING MACH-NOT USED/NO FEE]
+    family: out_of_scope
+    sign: false
+    why: Green P / municipal lot machine; 100% "AT address", so off-street, not a Ch. 910 curb
+  - code: "313"
+    descriptions: [PARK-FAIL TO ACTIVATE MACHINE]
+    family: out_of_scope
+    sign: false
+    why: Lot machine not activated; 100% "AT address", off-street
+  - code: "314"
+    descriptions: [PARK - NOT WITHIN PERIOD]
+    family: out_of_scope
+    sign: false
+    why: Lot ticket outside paid period; 100% "AT address", off-street
+  - code: "315"
+    descriptions: [PARK-ISSUED CARD NOT DISPLAYED]
+    family: out_of_scope
+    sign: false
+    why: Lot permit card; 100% "AT address", off-street
+  - code: "308"
+    descriptions: [PARK - 2 SPACES - NO FEE]
+    family: out_of_scope
+    sign: false
+    why: Lot ticket; 100% "AT address", off-street
+  - code: "257"
+    descriptions: [PARK CONTRARY POSTED CONDITION]
+    family: out_of_scope
+    sign: true
+    why: Posted conditions on municipal property (93% "AT address"), off-street; the condition isn't named
+  - code: "250"
+    descriptions: [PARK IN PARK NOT IN DESIG AREA]
+    family: out_of_scope
+    sign: false
+    why: Inside a city park, off-street
+  - code: "347"
+    descriptions: [PARK IN A FIRE ROUTE]
+    family: out_of_scope
+    sign: true
+    why: Fire routes are on private property (91% "AT"/blank address); not curb rules
+  - code: "317"
+    descriptions: [PARK/LEAVE CONTRARY TO SIGN]
+    family: out_of_scope
+    sign: true
+    why: Off-street (100% "AT address") and the sign isn't named
+  - code: "324"
+    descriptions: [PARK ELECTRIC VEHICLE]
+    family: out_of_scope
+    sign: false
+    why: Ambiguous wording, off-street (100% "AT address")
+  - code: "255"
+    descriptions: [PARK OVERNIGHT NO PERMIT]
+    family: out_of_scope
+    sign: false
+    why: Off-street (98% "AT address")
+
+  # ---------------------------------------------------------------- out_of_scope: curb rules the model doesn't compile
+  - code: "134"
+    descriptions: [PARK-SIGNED HWY-PUBLIC LANE]
+    family: out_of_scope
+    sign: true
+    why: Public lanes aren't in the curb model (63% "R/O" rear-of-address locations; locate skips lane references)
+  - code: "192"
+    descriptions: [STAND SIGNED TRANSIT STOP]
+    family: out_of_scope
+    sign: true
+    why: TTC stop zones are not one of the Ch. 950 schedules the model compiles; no state could agree
+  - code: "16"
+    descriptions: [PARK-WITHIN 9M INTERSECT ROAD]
+    family: out_of_scope
+    sign: false
+    why: Statutory intersection clearance; the model has UNUSABLE/intersection, but no family covers it in this task
+  - code: "17"
+    descriptions: [PARK-SIGNED HWY-15M INTERSECTN]
+    family: out_of_scope
+    sign: true
+    why: Signed 15 m intersection prohibition; not a schedule the model compiles
+  - code: "18"
+    descriptions: [PARK-30.5M SIGNALIZED INTERSCT]
+    family: out_of_scope
+    sign: false
+    why: Statutory 30.5 m signalized-intersection clearance; not modelled
+  - code: "86"
+    descriptions: [PARK-SIGNED HWY-"T" INTERSECTN]
+    family: out_of_scope
+    sign: true
+    why: Signed T-intersection prohibition; not a schedule the model compiles
+  - code: "404"
+    descriptions: [STOP-9 M PEDESTRIAN X BEYOND, STOP-10 M PEDESTRIAN X BEYOND]
+    family: out_of_scope
+    sign: false
+    why: Pedestrian crossover clearance; not modelled
+  - code: "405"
+    descriptions: [STOP-15M PEDESTRIAN X APPROACH]
+    family: out_of_scope
+    sign: false
+    why: Pedestrian crossover clearance; not modelled
+  - code: "384"
+    descriptions: [STOP VEH OTR THN BCYCL-BYCL LN]
+    family: out_of_scope
+    sign: true
+    why: Bike lanes aren't curb parking rules in the model
+  - code: "383"
+    descriptions: [STOP NON-BICYCLE IN CYCLE TRCK]
+    family: out_of_scope
+    sign: true
+    why: Cycle tracks aren't curb parking rules in the model
+  - code: "423"
+    descriptions: [STOP VEH.RESRVD/DESIG LN TM/DY]
+    family: out_of_scope
+    sign: true
+    why: Reserved lanes (bus/HOV) aren't compiled
+  - code: "90"
+    descriptions: [PARK NON-MTRCYCLE IN MTRCYC SP]
+    family: out_of_scope
+    sign: true
+    why: Motorcycle spaces aren't compiled
+  - code: "367"
+    descriptions: [STND ONSTRT ACCESSIBLE NO PRMT]
+    family: out_of_scope
+    sign: true
+    why: Accessible spaces aren't compiled as curb states
+  - code: "363"
+    descriptions: [PARK ONSTRT ACCESSIBLE NO PRMT]
+    family: out_of_scope
+    sign: true
+    why: Accessible spaces aren't compiled as curb states
+  - code: "355"
+    descriptions: [PARK IN ACCESSIBLE NO PERMIT]
+    family: out_of_scope
+    sign: true
+    why: Accessible spaces (mostly off-street) aren't compiled
+  - code: "94"
+    descriptions: [PARK VEHICLE - SNOW ROUTE]
+    family: out_of_scope
+    sign: true
+    why: Applies only during a declared snow emergency, which the model doesn't know about
+  - code: "37"
+    descriptions: [PARK HEAVY (TRUCK/VEH.) TM/DY]
+    family: out_of_scope
+    sign: true
+    why: Applies to heavy vehicles only; the model answers for cars
+  - code: "336"
+    descriptions: [PARK-FAIL TO DISPLAY PERMIT]
+    family: out_of_scope
+    sign: false
+    why: Ambiguous; doesn't say which permit (area, accessible, temporary), and stops after 2024
+  - code: "335"
+    descriptions: [PARK MORE THAN 7DAYS NO PERMIT]
+    family: out_of_scope
+    sign: false
+    why: Continuous 7-day storage; not a curb state
+
+  # ---------------------------------------------------------------- out_of_scope: how, not where
+  - code: "30"
+    descriptions: [STOP-(ON/OVER) (SIDEWK/FTPATH)]
+    family: out_of_scope
+    sign: false
+    why: On the sidewalk, not at the curb
+  - code: "337"
+    descriptions: [PARK - ON BOULEVARD]
+    family: out_of_scope
+    sign: false
+    why: On the boulevard, not at the curb
+  - code: "338"
+    descriptions: [PARK - BETWEEN ROAD & SIDEWALK]
+    family: out_of_scope
+    sign: false
+    why: Off the roadway, not at the curb
+  - code: "14"
+    descriptions: [PARK-OBSTRUCT (DRWAY/LANEWAY), PARK-OBS DRIVEWAY/LANEWAY/RAMP]
+    family: out_of_scope
+    sign: false
+    why: Blocking a driveway; driveways aren't in the model
+  - code: "48"
+    descriptions: [FAIL TO PARK/STOP PARALL. CURB]
+    family: out_of_scope
+    sign: false
+    why: How the car was parked, not whether the curb allows it
+  - code: "49"
+    descriptions: [FAIL TO PARK/STOP PARALL. RGHT]
+    family: out_of_scope
+    sign: false
+    why: How the car was parked (wrong side), not whether the curb allows it
