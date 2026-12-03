@@ -10,25 +10,43 @@
 #
 # Fields
 #   family       signed_prohibition | paid | permit | time_limit | hydrant | out_of_scope
-#   expected     the model state the description names (engine codes: NO_STOPPING, NO_STANDING,
-#                NO_PARKING, RESERVED, UNUSABLE, PAID, PERMIT, FREE, FREE_LIMIT), or null
-#   kind         rule kind when the state is RESERVED or UNUSABLE (config.yaml schedules, compile.py)
-#   stricter     states that also forbid what the ticket says was done (a NO_STOPPING curb forbids parking).
-#                Evaluate reports these as a separate rung, not as exact agreement.
+#   expected     the model state the description names, as pipeline/engine.py returns it (NO_STOPPING,
+#                NO_STANDING, NO_PARKING, RESERVED, UNUSABLE, PAID, PERMIT, FREE), or null. Used for the
+#                exact-type rate; agreement itself is decided per family (`agree` below).
+#   kind         rule kind the exact type also needs (RESERVED/UNUSABLE kinds, NO_PARKING "seasonal")
+#   stricter     states stricter than `expected` that also forbid what was done (reported, not exact)
 #   sign         true if the offence requires a posted sign
 #   why          one-line rationale
 #
 # Location forms quoted below come from data/work/validation/profile.md. "AT address" with nothing else
 # (codes 3, 4, 312...) is how off-street lots and private property are written; on-street codes are
 # written "NR/OPP <address>" or "<side> <street> <offset> <cross street>".
+#
+# Decisions taken at checkpoint A:
+#   - UNUSABLE (hydrant / intersection / railway / CafeTO buffer) is NOT agreement for signed_prohibition.
+#     It is a TYPE_MISMATCH, reported on its own line as "protective" (the app still said don't park).
+#   - PAID and PERMIT are NOT agreement for signed_prohibition: TYPE_MISMATCH (the app would have said park).
+#   - Code 16 (9 m from an intersection) stays out of scope.
 
 families:
-  signed_prohibition: A posted no stopping / no standing / no parking sign, or a signed reserved zone (Ch. 950 schedules)
-  paid: Paid parking, machine or mobile (Ch. 910)
-  permit: Permit parking hours (on-street permit areas)
-  time_limit: Parking longer than allowed, by default (3 hours) or by sign
-  hydrant: Statutory fire hydrant clearance, no sign needed
-  out_of_scope: Off-street, not modelled, ambiguous, or about how the car was parked rather than where
+  signed_prohibition:
+    about: A posted no stopping / no standing / no parking sign, or a signed reserved zone (Ch. 950 schedules)
+    agree: [NO_PARKING, NO_STANDING, NO_STOPPING, RESERVED]
+  paid:
+    about: Paid parking, machine or mobile (Ch. 910)
+    agree: [PAID]
+  permit:
+    about: Permit parking hours (on-street permit areas)
+    agree: [PERMIT, PERMIT_POSSIBLE]
+  time_limit:
+    about: Parking longer than allowed, by default (3 hours) or by sign. Parking itself was allowed.
+    agree: [FREE, PAID]
+  hydrant:
+    about: Statutory fire hydrant clearance, no sign needed
+    agree: [UNUSABLE/hydrant]       # a hydrant rule on that curb piece
+  out_of_scope:
+    about: Off-street, not modelled, ambiguous, or about how the car was parked rather than where
+    agree: []
 
 codes:
   # ---------------------------------------------------------------- signed_prohibition
@@ -218,17 +236,17 @@ codes:
     descriptions: [PARK - LONGER THAN 3 HOURS]
     family: time_limit
     expected: FREE
-    stricter: [FREE_LIMIT]
+    stricter: []
     sign: false
     why: Default 3-hour limit on unsigned curbs (Ch. 950); the model shows these as FREE with max 180 min
   - code: "6"
     descriptions: [PARK-SIGNED HWY-EXC PERMT TIME, PARK HWY OVER PERMITTED TIME, PARK HWY EXCESS OF PERM TIME,
                    PARK SIGNED HWY EXCESS OF TIME]
     family: time_limit
-    expected: FREE_LIMIT
+    expected: FREE
     stricter: []
     sign: true
-    why: '"Excess of permitted time" on a signed highway: a posted time limit (Sched. XV), not a permit offence'
+    why: '"Excess of permitted time" on a signed highway: a posted time limit (Sched. XV), not a permit offence. The engine returns FREE with a max for these'
 
   # ---------------------------------------------------------------- hydrant
   - code: "15"
