@@ -169,3 +169,21 @@ def sides_for(geom, compass: str) -> list[str]:
     v = np.array(COMPASS[c])
     l_ = side_normal(geom, "L") @ v
     return ["L"] if l_ >= 0 else ["R"]
+
+
+def load_features(classes=("River", "Creek/Tributary")) -> dict:
+    """Named rivers and creeks from the Centreline file (metres), for by-law references like 'Humber River'.
+    norm name -> one (multi)line geometry. Cached in data/work/features.parquet."""
+    pq = ROOT / "data" / "work" / "features.parquet"
+    if pq.exists():
+        g = gpd.read_parquet(pq)
+    else:
+        g = gpd.read_file(RAW / "centreline.geojson")
+        g = g[g.FEATURE_CODE_DESC.isin(classes) & g.LINEAR_NAME_FULL_LEGAL.notna()].to_crs(CRS_M)
+        g = g[["LINEAR_NAME_FULL_LEGAL", "FEATURE_CODE_DESC", "geometry"]]
+        pq.parent.mkdir(parents=True, exist_ok=True)
+        g.to_parquet(pq)
+    out = {}
+    for name, grp in g.groupby(g.LINEAR_NAME_FULL_LEGAL.map(lambda s: split_suffix(s)[0])):
+        out[name] = grp.geometry.union_all()
+    return out

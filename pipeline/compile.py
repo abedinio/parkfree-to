@@ -55,7 +55,7 @@ def max_minutes(s: str | None) -> int | None:
 class Builder:
     def __init__(self):
         self.net = streets.load()
-        self.loc = Locator(self.net)
+        self.loc = Locator(self.net, features=streets.load_features())
         self.rules: list[dict] = []
         self.intervals = defaultdict(list)   # (eid, side) -> [(a, b, rule_id)]
         self.stats = defaultdict(Counter)

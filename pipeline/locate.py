@@ -23,10 +23,12 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
+from collections import Counter
+
 import networkx as nx
 import numpy as np
 
-from .streets import Network, sides_for, split_suffix
+from .streets import TYPE_ABBR, Network, sides_for, split_suffix
 
 DIRV = {"north": np.array([0.0, 1.0]), "south": np.array([0.0, -1.0]),
         "east": np.array([1.0, 0.0]), "west": np.array([-1.0, 0.0])}
@@ -39,6 +41,22 @@ OFFSET_RE = re.compile(
 OPP_RE = re.compile(r"^(?:a\s+)?point\s+opposite\s+(?:the\s+(?:\w+\s+)?(?:limit|street\s+line|side)\s+of\s+)?(.+)$", re.I)
 END_RE = re.compile(r"^(?:the\s+)?(" + DIRWORD + r")\s+(?:end|limit|terminus)(?:\s+of\s+(.+))?$", re.I)
 QUAL_RE = re.compile(r"\((north|south|east|west)(?:erly)?\s+(?:intersection|leg|limit)\)", re.I)
+# roadway qualifiers on the highway name: the rule is placed on the whole street (all roadways)
+ROADWAY_RE = re.compile(r"\s*\((?:(?:east|west|north|south)[^)]*(?:leg|branch|roadway|portion)|(?:east|west|north|south)bound)\)", re.I)
+DIRSUFFIX = (" west", " east", " north", " south")
+STREET_TYPES = ("street", "avenue", "road", "boulevard", "drive", "crescent", "court", "place", "lane", "terrace",
+                "way", "gardens", "square", "circle", "parkway", "trail", "mews")
+# typos and slips seen in Ch. 950 / 910 location text (docs/free_fallback_diagnosis.md)
+TEXT_FIXES = [
+    (r"\bbetwwen\b", "between"), (r"\bfurhter\b", "further"), (r"\bmtres\b", "metres"), (r"\bsteet\b", "street"),
+    (r"\band\s+and\b", "and"), (r"\ba point\s+and\s+a point\b", "a point"), (r"\band a (\d)", r"and a point \1"),
+    (r"\s*\(private road\)?", ""), (r"\beas$", "east"), (r"(\d)\s+(north|south|east|west)\b", r"\1 metres \2"),
+]
+# a reference that is a river or creek, not a street: the rule ends where the highway crosses it
+FEATURE_CLASSES = ("River", "Creek/Tributary")
+MAX_PATH_M = 25_000      # longest "between" stretch searched (Lake Shore Blvd, Humber River to Ookwemin St, is ~9 km)
+DUAL_M = 70              # the other carriageway of a divided street lies within this distance (Lake Shore under the Gardiner: up to 64 m)
+FEATURE_SNAP_M = 60        # a cross street that ends this close to the highway (a T with a short gap) still counts
 
 
 @dataclass
@@ -70,6 +88,26 @@ def merge_pieces(pieces):
     return out
 
 
+def split_location(loc: str) -> list[str]:
+    """'X and Y' -> [X, Y]. Also 'X to Y' and 'X a point ...' (a missing 'and'). A second part ending in 'further'
+    with no direction gets the first part's direction ('a point 31 metres north of X and a point 27.5 metres further')."""
+    nxt = r"(?=(?:a\s+point|point\s|the\s|[A-Z0-9]))"
+    parts = re.split(r"\s+and\s+" + nxt, loc, maxsplit=1, flags=0)
+    if len(parts) != 2:
+        parts = re.split(r"\s+and\s+(?=(?:a\s+point|point\s))", loc, maxsplit=1, flags=re.I)
+    if len(parts) != 2:
+        parts = re.split(r"\s+to\s+(?:a\s+)?" + r"(?=(?:point\s|the\s|[A-Z0-9]))", loc, maxsplit=1)
+        if len(parts) == 2 and re.match(r"^\d", parts[1]):
+            parts[1] = "a point " + parts[1]
+    if len(parts) != 2:
+        parts = re.split(r"\s+(?=a\s+point\b)", loc, maxsplit=1, flags=re.I)
+    if len(parts) == 2 and re.search(r"\bfurther$", parts[1].strip(), re.I):
+        d = re.search(r"metres\s+(" + DIRWORD + r")\b", parts[0], re.I)
+        if d:
+            parts[1] = parts[1].strip() + " " + d.group(1)
+    return [p.strip() for p in parts]
+
+
 def _dir(words: str) -> np.ndarray:
     v = np.zeros(2)
     for w in re.findall(r"north|south|east|west|wes\b", words.lower()):
@@ -79,8 +117,9 @@ def _dir(words: str) -> np.ndarray:
 
 
 class Locator:
-    def __init__(self, net: Network):
+    def __init__(self, net: Network, features: dict | None = None):
         self.net = net
+        self.features = features if features is not None else {}   # norm name -> shapely geometry (metres)
         self._cur = None
         self.e = net.edges
         self._geom = dict(zip(self.e.index.astype(int), self.e.geometry))
@@ -89,11 +128,13 @@ class Locator:
         self._to = dict(zip(self.e.index.astype(int), self.e.TO_INTERSECTION_ID.astype(int)))
         self._muni = dict(zip(self.e.index.astype(int), self.e.muni))
         self._name = dict(zip(self.e.index.astype(int), self.e.name))
+        ow = self.e.ONEWAY_DIR_CODE if "ONEWAY_DIR_CODE" in self.e else None
+        self._oneway = {int(i) for i, v in zip(self.e.index, ow if ow is not None else []) if v == v and v not in (0, None)}
 
     # ----------------------------------------------------------- street graph
     @lru_cache(maxsize=50_000)
     def street(self, name: str, muni: str | None):
-        ids = self.net.name_index.get(name, [])
+        ids = self.ids_for(name)
         if muni:
             ids2 = [i for i in ids if self._muni[i] == muni]
             ids = ids2 or ids
@@ -120,46 +161,119 @@ class Locator:
             comps = list(nx.connected_components(g))
         return tuple(ids), g
 
+    def ids_for(self, key: str) -> list[int]:
+        """Segment ids for a name key. A name without a direction ('lake shore boulevard', 'king street') that is not
+        a street itself means all its directional parts (West + East), as the by-law uses it."""
+        ids = self.net.name_index.get(key)
+        if ids:
+            return ids
+        out = []
+        for d in DIRSUFFIX:
+            out += self.net.name_index.get(key + d, [])
+        return out
+
+    def name_forms(self, raw: str) -> list[str]:
+        """Exact-name candidates for a by-law name, most literal first."""
+        n = split_suffix(raw)[0]
+        n = re.sub(r"\s*\([^)]*$", "", n).strip()                      # an unclosed '(private road'
+        n = re.sub(r"\s*\((?:east|west|north|south)bound\)", "", n).strip()
+        words = n.split()
+        k = len(words)                                                  # expand trailing abbreviations: 'mitchell ave'
+        while k > 1 and words[k - 1] in TYPE_ABBR:
+            k -= 1
+        expanded = " ".join(words[:k] + [TYPE_ABBR[w] for w in words[k:]])
+        forms = [n, expanded]
+        forms += [f[4:] for f in list(forms) if f.startswith("the ")]
+        out = []
+        for f in forms:
+            if f and f not in out:
+                out.append(f)
+        if not set(expanded.split()) & set(STREET_TYPES):                # 'Spadina', 'Bathurst': no street type
+            out += [f"{expanded} {t}" for t in STREET_TYPES]
+        return out
+
+    def resolve_all(self, raw: str) -> list[tuple[str, bool]]:
+        """All name keys this text can mean: [(key, fuzzy)]. Exact forms first, then one fuzzy match."""
+        out = [(f, False) for f in self.name_forms(raw) if self.ids_for(f)]
+        if not out:
+            m = self.net.match_name(raw)
+            if m:
+                out.append((m, True))
+        return out
+
     def resolve_name(self, raw: str):
         n, muni, qual = split_suffix(raw)
-        if n not in self.net.name_index:
-            m = self.net.match_name(raw)
-            if not m:
-                return None, muni, qual, False
-            return m, muni, qual, True
-        return n, muni, qual, False
+        c = self.resolve_all(raw)
+        if not c:
+            return None, muni, qual, False
+        return c[0][0], muni, qual, c[0][1]
+
+    @staticmethod
+    def _heads_to(last, p) -> bool:
+        """Does a street's last segment (end point, point before it) point at p (within ~45 degrees)?"""
+        (ex, ey), (bx, by) = last
+        u = np.array([ex - bx, ey - by])
+        v = np.array([p[0] - ex, p[1] - ey])
+        nu, nv = np.linalg.norm(u), np.linalg.norm(v)
+        return bool(nu and nv and (u @ v) / (nu * nv) >= 0.7)
+
+    def feature_positions(self, S_graph, raw: str):
+        """Where the highway crosses a river or creek named raw: [('edge', eid, m)]."""
+        geom = self.features.get(split_suffix(raw)[0])
+        if geom is None:
+            return []
+        out = []
+        for _, _, key in S_graph.edges(keys=True):
+            if key < 0:
+                continue
+            g = self._geom[key]
+            x = g.intersection(geom)
+            if x.is_empty:
+                continue
+            pts = [x] if x.geom_type == "Point" else [p for p in getattr(x, "geoms", []) if p.geom_type == "Point"]
+            for p in pts:
+                out.append(("edge", key, float(g.project(p))))
+        return out
 
     # ------------------------------------------------------------- endpoints
     def cross_nodes(self, S_ids, S_graph, xname: str) -> tuple[list[int], bool]:
         """Nodes where the highway meets street xname. Returns (nodes, approximate?)."""
-        xn, xmuni, xqual, fuzzy = self.resolve_name(xname)
-        if xn is None:
+        cands = self.resolve_all(xname)
+        if not cands:
+            feat = self.feature_positions(S_graph, xname)
+            if feat:
+                return feat, False
             # maybe a laneway or descriptive ref; fail
             raise Fail("ref_street_not_found")
-        x_ids = self.net.name_index.get(xn, [])
-        xnodes = set()
-        for i in x_ids:
-            xnodes.add(self._from[i])
-            xnodes.add(self._to[i])
-        nodes = [n for n in S_graph.nodes if n in xnodes]
-        approx = fuzzy
-        if not nodes:
-            # closest approach within 40 m (name changes at intersections, offset T-junctions)
-            best = None
+        best = None
+        for xn, fuzzy in cands:
+            x_ids = self.ids_for(xn)
+            xnodes, xlast = Counter(), {}
+            for i in x_ids:
+                xnodes[self._from[i]] += 1
+                xnodes[self._to[i]] += 1
+                c = self._geom[i].coords
+                xlast[self._from[i]] = (c[0], c[1])        # (end point, the point before it)
+                xlast[self._to[i]] = (c[-1], c[-2])
+            nodes = [n for n in S_graph.nodes if n in xnodes]
+            if nodes:
+                return [("node", n) for n in nodes], fuzzy
+            # closest approach within 40 m (name changes at intersections, offset T-junctions), or within 60 m
+            # when the cross street ends there (it stops short of the highway, e.g. Ookwemin St at Lake Shore)
             for n in S_graph.nodes:
                 p = self.net.node_xy[n]
-                for i in x_ids:
-                    for xn_ in (self._from[i], self._to[i]):
-                        q = self.net.node_xy[xn_]
-                        d = math.hypot(p[0] - q[0], p[1] - q[1])
-                        if best is None or d < best[0]:
-                            best = (d, n)
-            if best and best[0] <= 40:
-                nodes = [best[1]]
-                approx = True
-            else:
-                raise Fail("no_intersection")
-        return nodes, approx
+                for xn_, deg in xnodes.items():
+                    q = self.net.node_xy[xn_]
+                    d = math.hypot(p[0] - q[0], p[1] - q[1])
+                    lim = FEATURE_SNAP_M if deg == 1 and self._heads_to(xlast[xn_], p) else 40
+                    if d <= lim and (best is None or d < best[0]):
+                        best = (d, n)
+        if best:
+            return [("node", best[1])], True
+        feat = self.feature_positions(S_graph, xname)
+        if feat:
+            return feat, False
+        raise Fail("no_intersection")
 
     def end_node(self, S_graph, dirw: str) -> int:
         v = _dir(dirw)
@@ -274,7 +388,7 @@ class Locator:
         for n1, c1 in ((self._from[e1], m1), (self._to[e1], self._len[e1] - m1)):
             for n2, c2 in ((self._from[e2], m2), (self._to[e2], self._len[e2] - m2)):
                 try:
-                    d, path = nx.single_source_dijkstra(S_graph, n1, n2, weight="w", cutoff=5000)
+                    d, path = nx.single_source_dijkstra(S_graph, n1, n2, weight="w", cutoff=MAX_PATH_M)
                 except (nx.NetworkXNoPath, nx.NodeNotFound):
                     continue
                 total = c1 + c2 + d
@@ -293,9 +407,44 @@ class Locator:
         pieces.append((e2, 0.0, m2) if n2 == self._from[e2] else (e2, m2, self._len[e2]))
         return merge_pieces(pieces)
 
+    def dual_carriageway(self, S_ids, pieces):
+        """A divided street is two one-way lines with the same name, and the path between two points follows only
+        one. Add the stretch of the other carriageway that runs alongside the placed pieces: points within DUAL_M
+        whose nearest placed point is not an end of the placed stretch (so it is clipped to the same extent)."""
+        if not any(e in self._oneway for e, _, _ in pieces):
+            return []
+        from shapely.ops import substring
+        done = {e for e, _, _ in pieces}
+        lines = [substring(self._geom[e], a, b) for e, a, b in pieces if b - a > 1]
+        if not lines:
+            return []
+        ends = [p for ln in lines for p in (ln.coords[0], ln.coords[-1])]
+        # stretch ends: placed-line endpoints that are not shared with another placed line
+        free = [p for p in ends if sum(math.hypot(p[0] - q[0], p[1] - q[1]) < 1 for q in ends) == 1]
+        out = []
+        for e in S_ids:
+            if e in done or e not in self._oneway:
+                continue
+            g, L = self._geom[e], self._len[e]
+            if min(g.distance(ln) for ln in lines) > DUAL_M:
+                continue
+            ok = []
+            for m in np.arange(0, L + 0.01, 2.5):
+                pt = g.interpolate(min(m, L))
+                near = min(lines, key=lambda ln: ln.distance(pt))
+                if near.distance(pt) > DUAL_M:
+                    ok.append(False)
+                    continue
+                q = near.interpolate(near.project(pt))
+                ok.append(all(math.hypot(q.x - f[0], q.y - f[1]) > 1.0 for f in free))
+            ms = [min(m, L) for m, k in zip(np.arange(0, L + 0.01, 2.5), ok) if k]
+            if ms and ms[-1] - ms[0] >= 5:
+                out.append((e, float(ms[0]), float(ms[-1]) if ms[-1] < L - 2.5 else float(L)))
+        return out
+
     # ----------------------------------------------------------------- main
     def locate(self, highway: str, location: str | None, side: str | None) -> Located:
-        highway = re.sub(r"\s*\((?:east|west|north|south)[^)]*(?:leg|branch|roadway)\)", "", highway or "", flags=re.I)
+        highway = ROADWAY_RE.sub("", highway or "")
         hn, hmuni, hqual, hfuzzy = self.resolve_name(highway)
         self._cur = hn
         if hn is None:
@@ -306,12 +455,14 @@ class Locator:
         conf = "medium" if hfuzzy else "high"
         loc = (location or "").strip()
         loc = re.sub(r"\(except[^)]*\)", "", loc, flags=re.I).strip()
+        for pat, repl in TEXT_FIXES:
+            loc = re.sub(pat, repl, loc, flags=re.I)
         loc = re.sub(r"^(between|from)\s+", "", loc, flags=re.I).strip().rstrip(".")
         try:
             if not loc or re.match(r"^(entire|full|whole)\s+length", loc, re.I) or loc.lower() in ("all", "entire street"):
                 pieces = [(i, 0.0, self._len[i]) for i in S_ids]
             else:
-                parts = re.split(r"\s+and\s+(?=(?:a\s+point|A\s+point|the\s|The\s|[A-Z0-9]))", loc, maxsplit=1)
+                parts = split_location(loc)
                 if len(parts) != 2:
                     return Located([], "none", "unparsed_location")
                 specs = [self._parse_end(p.strip()) for p in parts]
@@ -340,6 +491,7 @@ class Locator:
                     raise Fail("second_endpoint")
                 approx = approx or best[3]
                 pieces = self.interval(S_graph, best[1], best[2])
+                pieces = merge_pieces(pieces + self.dual_carriageway(S_ids, pieces))
                 if approx:
                     conf = "medium"
         except Fail as f:
@@ -378,7 +530,6 @@ class Locator:
     def _street_nodes(self, S_ids, S_graph, ref: str):
         qual = QUAL_RE.search(ref)
         ref_clean = QUAL_RE.sub("", ref).strip()
-        ref_clean = re.sub(r"^the\s+", "", ref_clean, flags=re.I)
         ref_clean = re.sub(r"\s*\((?:first|second|most|north|south|east|west)[^)]*\)", "", ref_clean, flags=re.I).strip()
         m = END_RE.match(ref_clean)
         if m:  # "the west end of X" / "the easterly limit of Yonge Street"
@@ -386,7 +537,7 @@ class Locator:
             if other and self.resolve_name(other)[0] and self.resolve_name(other)[0] != self._cur:
                 ref_clean = other
             else:
-                return [self.end_node(S_graph, m.group(1))], False
+                return [("node", self.end_node(S_graph, m.group(1)))], False
         last = None
         for alt in [ref_clean] + ([x.strip() for x in ref_clean.split("/")] if "/" in ref_clean else []):
             try:
@@ -398,7 +549,7 @@ class Locator:
             raise last
         if qual and len(nodes) > 1:
             v = _dir(qual.group(1))
-            nodes = [max(nodes, key=lambda n: np.array(self.net.node_xy[n]) @ v)]
+            nodes = [max(nodes, key=lambda p: self.xy(p) @ v)]
         return nodes, approx
 
     def _resolve(self, S_ids, S_graph, spec, prev):
@@ -406,12 +557,12 @@ class Locator:
         kind = spec[0]
         if kind == "street":
             nodes, approx = self._street_nodes(S_ids, S_graph, spec[1])
-            return [(("node", n), ("node", n)) for n in nodes], approx
+            return [(p, p) for p in nodes], approx
         if kind == "end":
             ref = spec[2]
             if ref and self.resolve_name(ref)[0] not in (None, self._cur):
                 nodes, approx = self._street_nodes(S_ids, S_graph, ref)
-                return [(("node", n), ("node", n)) for n in nodes], approx
+                return [(p, p) for p in nodes], approx
             n = self.end_node(S_graph, spec[1])
             return [(("node", n), ("node", n))], False
         _, dist, dirw, further, ref = spec
@@ -419,7 +570,7 @@ class Locator:
         approx = False
         if ref:
             nodes, approx = self._street_nodes(S_ids, S_graph, ref)
-            starts = [("node", n) for n in nodes]
+            starts = nodes
         elif prev is not None:
             # "and a point 61 metres west" / "a point 8 metres further south": from the previous point
             starts = [prev[0]]
