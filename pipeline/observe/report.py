@@ -6,7 +6,6 @@ Writes
   docs/observe_report.md          method, counts per flag and area, control false-alarm rate, top 50
   docs/observe_review.csv         one row per flagged curb piece, with an empty `decision` column
   data/work/observe/review.json   data for the local review page (tools/observe_review/, never deployed)
-  web/data/observe.json           flagged pieces for the hidden ?debug=observe layer (links only, no images)
 With --images: 1024 px thumbnails of the images the review page shows (flagged pieces and the labelling sample)
 into data/work/mapillary_img/ (gitignored, local only). Images are linked, never copied into the repo or site.
 """
@@ -239,11 +238,6 @@ def review_data(P, V, R, cur, seed=7):
             "pieces": pieces, "label_sample": label}
 
 
-def debug_layer(R):
-    return [{"pt": [r.lon, r.lat], "flag": r.flag, "flags": r.all_flags, "street": r.street, "side": r.side,
-             "evidence": r.evidence, "img": r.image_1, "rank": int(r.rank)} for r in R.itertuples()]
-
-
 def fetch_images(ids):
     """1024 px thumbnails into data/work/mapillary_img/ (skips ones already there)."""
     IMG_DIR.mkdir(parents=True, exist_ok=True)
@@ -283,7 +277,6 @@ def main(argv=None):
     (R[cols] if len(R) else pd.DataFrame(columns=cols)).to_csv(ROOT / "docs" / "observe_review.csv", index=False)
     data = review_data(P, V, R, cur)
     (OUT / "review.json").write_text(json.dumps(data))
-    (ROOT / "web" / "data" / "observe.json").write_text(json.dumps(debug_layer(R) if len(R) else []))
     print(f"{len(R)} flagged curb pieces: {dict(Counter(R.flag)) if len(R) else {}}")
     if a.images:
         ids = {im["id"] for p in data["pieces"] for im in p["images"]} | {x["image_id"] for x in data["label_sample"]}
