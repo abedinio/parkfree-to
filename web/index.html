@@ -72,6 +72,7 @@
     <fieldset class="offf">
       <legend>Off-street parking (lots and garages)</legend>
       <label><input type="checkbox" id="fLots" checked> Show off-street parking</label>
+      <label><input type="checkbox" id="fGreenp" checked> Show Green P car parks <small>(current rates, estimated cost)</small></label>
       <label>I'll park for
         <select id="fStay"><option value="60">1 h</option><option value="120" selected>2 h</option><option value="180">3 h</option><option value="240">4 h</option><option value="480">8 h</option><option value="720">12 h</option></select>
       </label>
@@ -101,6 +102,8 @@
     <h2>Best parking near the map centre</h2>
     <p class="muted" id="listMeta"></p>
     <ol id="listItems"></ol>
+    <h3 id="gpHead" hidden>Green P car parks nearby (paid)</h3>
+    <ol id="gpItems"></ol>
     <p class="muted">Curbs per by-law: always obey posted signs. Lot prices and availability can change: always check on-site signs and payment machines.</p>
     <button class="btn" type="button" data-close="listview">Close</button>
   </section>
@@ -117,6 +120,7 @@
       <li>Permit parking: permit-area maps, plus hours estimated from 2024–25 "no permit" parking tickets (low confidence).</li>
       <li>General rules: 3-hour default limit, 3 m from fire hydrants, 9 m from intersections, 15 m from level railway crossings, North York winter overnight ban on Schedule IV streets.</li>
       <li>Date-aware: alternate-side parking (1st–15th / 16th–end of month), winter rules, public holidays, rules with start and end dates.</li>
+      <li>Green P car parks with current rates from the Green P website (Toronto Parking Authority), refreshed with the weekly rebuild. The cost for your stay is an estimate: the half-hour rate per started half hour, capped by a day, night or 24-hour maximum that covers the whole stay, or a flat rate for the arrival time. When the rates can't be read that way, the card says "see rates".</li>
       <li>Off-street lots and garages: Green P car parks and their rate cards from the City's Green P Parking open data, plus public, customer and paid lots from OpenStreetMap. Prices are worked out for the time and length of stay you choose.</li>
     </ul>
     <h3>Limitations</h3>
@@ -126,7 +130,8 @@
       <li>Permit hours are estimates. Paid parking may lag amendments after March 2026.</li>
       <li>Snow-route bans during declared major snowstorms are announced outside open data.</li>
       <li>"Free" doesn't mean "available": there's no open real-time occupancy data.</li>
-      <li>Off-street: Green P rates come from the City's last published snapshot (2019) and are likely lower than today's. Most other lots have no published price or hours. Customer lots are for customers only. <b>Prices and availability can change. Always check on-site signs and payment machines.</b></li>
+      <li>Green P: rates come from the Green P website, which has no published API and may block automated requests. If a refresh fails, the last good copy is kept, so the date on each car park card says how current it is. Rolling "any N hours" maximums, event rates and changing rates are shown as posted but not estimated. A $0.00 half-hour rate is not treated as free.</li>
+      <li>Off-street: where current Green P rates are not available, Green P rates come from the City's last published snapshot (2019) and are likely lower than today's. Most other lots have no published price or hours. Customer lots are for customers only. <b>Prices and availability can change. Always check on-site signs and payment machines.</b></li>
     </ul>
     <h3>Sources</h3>
     <ul id="sources"></ul>

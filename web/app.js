@@ -1,5 +1,6 @@
 import { state, freeUntil, styleClass, LABEL, fmtTime, fmtDur, holidayName, addMin } from './engine.js?v=__BUILD__';
 import { isOpen, isFreeAt, cost, canStay, maxStay, openUntil, nextOpen, lotClass, TYPE_LABEL, FORM_LABEL, money } from './offstreet.js?v=__BUILD__';
+import { estimate as gpEstimate, freeAt as gpFreeAt } from './greenp.js?v=__BUILD__';
 
 const $ = (id) => document.getElementById(id);
 const TZ_NOW = () => new Date();
@@ -16,10 +17,13 @@ const S = {
   bin: 0,
   freeOnly: false, minStay: 0, showPaid: true, permitArea: '', accessible: false, showLive: true,
   // off-street
-  showLots: true, stay: 120, lotPrice: 'any', lotOpen: true, lotUnknown: false,
+  showLots: true, showGreenp: true, stay: 120, lotPrice: 'any', lotOpen: true, lotUnknown: false,
   lotTypes: new Set(['municipal', 'garage', 'surface', 'customer', 'other']),
 };
 const LOTS = { list: [], byId: new Map(), sources: {}, ptiles: new Set(), pzoom: 14, polys: new Map(), loaded: new Set(), built: '' };
+// Green P car parks with current rates (web/data/greenp.json, pipeline/greenp.py)
+const GP = { list: [], byId: new Map(), fetched: null };
+const GP_COLOR = '#00703c';
 const LOT_COLORS = { lfree: '#1b7a3a', lcust: '#1b7a3a', lpaid: '#2166ac', lpaidq: '#2166ac', lclosed: '#8a8a8a', lunk: '#8a8a8a' };
 const LOT_HOLLOW = ['lcust', 'lpaidq', 'lunk'];
 
@@ -144,7 +148,16 @@ map.on('load', async () => {
   if (!STANDALONE) map.addLayer({ id: 'lot-p', type: 'symbol', source: 'lots', minzoom: 15,
     layout: { 'text-field': 'P', 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true },
     paint: { 'text-color': ['case', ['in', ['get', 'k'], ['literal', LOT_HOLLOW]], lotColor, '#ffffff'] } });
-  for (const id of ['lot-pt', 'lot-fill']) {
+  map.addSource('greenp', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
+  map.addLayer({ id: 'gp-sel', type: 'circle', source: 'greenp', minzoom: 12, filter: ['==', ['get', 'id'], ''],
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 11, 17, 17], 'circle-color': '#f5a623', 'circle-opacity': 0.5 } });
+  map.addLayer({ id: 'gp-pt', type: 'circle', source: 'greenp', minzoom: 12,
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 5, 15, 8, 17, 11], 'circle-color': ['case', ['get', 'free'], '#1b7a3a', GP_COLOR],
+      'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
+  if (!STANDALONE) map.addLayer({ id: 'gp-p', type: 'symbol', source: 'greenp', minzoom: 13,
+    layout: { 'text-field': 'P', 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true },
+    paint: { 'text-color': '#ffffff' } });
+  for (const id of ['lot-pt', 'lot-fill', 'gp-pt']) {
     map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
   }
@@ -157,6 +170,8 @@ map.on('load', async () => {
     // generous hit box so thin curb lines are easy to tap
     const r = 10, { x, y } = e.point;
     const box = [[x - r, y - r], [x + r, y + r]];
+    const gpHit = map.getLayer('gp-pt') && map.queryRenderedFeatures(box, { layers: ['gp-pt'] });
+    if (gpHit && gpHit.length) { openGreenp(gpHit[0].properties.id); return; }
     const lotHit = map.getLayer('lot-pt') && map.queryRenderedFeatures(box, { layers: ['lot-pt'] });
     if (lotHit && lotHit.length) { openLot(lotHit[0].properties.id); return; }
     const hits = map.queryRenderedFeatures(box, { layers: CLASSES.map((c) => `curb-${c}`) });
@@ -189,6 +204,7 @@ map.on('load', async () => {
   fillAbout();
   loadLive();
   loadLots();
+  loadGreenp();
   loadVisible();
 });
 map.on('moveend', () => { loadVisible(); writeHash(); if (STANDALONE) drawLabels(); refreshLots(currentTime()); });
@@ -278,6 +294,14 @@ async function loadLotPolys() {
   }
   if (jobs.length) { await Promise.all(jobs); refresh(); }
 }
+async function loadGreenp() {
+  try {
+    const d = await (await fetch('data/greenp.json')).json();
+    GP.list = d.carparks || []; GP.fetched = d.fetched_at;
+    for (const c of GP.list) GP.byId.set(c.id, c);
+  } catch { /* no current Green P rates yet: the 2019 Green P lots stay in the off-street layer */ }
+  fillAbout(); refresh();
+}
 async function loadLots() {
   try {
     const d = await (await fetch('data/offstreet/index.json')).json();
@@ -321,6 +345,7 @@ function doRefresh() {
   refreshLots(t);
   if (!$('sheet').hidden && openId != null) openSheet(openId, true);
   if (!$('sheet').hidden && openLotId != null) openLot(openLotId, true);
+  if (!$('sheet').hidden && openGpId != null) openGreenp(openGpId, true);
   if (!$('listview').hidden) renderList();
 }
 
@@ -329,6 +354,7 @@ const typeGroup = (ty) => ({ municipal: 'municipal', underground: 'garage', mult
   private: 'surface', plaza: 'customer', retail: 'customer', other: 'other' }[ty] || 'other');
 // Does a lot pass the filters at time t? Returns its map class, or null when filtered out.
 function lotPasses(f, t) {
+  if (GP.list.length && f.src && f.src.startsWith('greenp')) return null;   // shown by the current Green P layer
   if (!S.lotTypes.has(typeGroup(f.ty))) return null;
   const k = lotClass(f, t);
   if (k === 'lunk' && !S.lotUnknown) return null;
@@ -364,6 +390,9 @@ function refreshLots(t) {
     }
   }
   map.getSource('lots')?.setData({ type: 'FeatureCollection', features: pts });
+  const gp = S.showGreenp ? GP.list.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
+    properties: { id: c.id, free: gpFreeAt(c, t) } })) : [];
+  map.getSource('greenp')?.setData({ type: 'FeatureCollection', features: gp });
   map.getSource('lotpoly')?.setData({ type: 'FeatureCollection', features: polys });
 }
 const DAYN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -412,8 +441,9 @@ function lotHead(f, t) {
 let openLotId = null;
 function openLot(id, keep) {
   const f = LOTS.byId.get(id); if (!f) return;
-  openLotId = id; openId = null;
+  openLotId = id; openId = null; openGpId = null;
   map.setFilter('curb-sel', ['==', ['get', 'id'], -1]);
+  if (map.getLayer('gp-sel')) map.setFilter('gp-sel', ['==', ['get', 'id'], '']);
   map.setFilter('lot-sel', ['==', ['get', 'id'], id]);
   const t = currentTime();
   const h = lotHead(f, t);
@@ -469,6 +499,58 @@ function openLot(id, keep) {
   if (!keep) $('sheet').querySelector('.close').focus({ preventScroll: true });
 }
 
+// ------------------------------------------------------------------ Green P car park card
+let openGpId = null;
+const dollars = (x) => (x === 0 ? 'free' : `$${x.toFixed(2)}`);
+const gpDate = () => (GP.fetched ? new Date(GP.fetched).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+function gpHead(c, t) {
+  if (gpFreeAt(c, t)) return { k: 'lfree', head: 'FREE at this time', sub: 'The rate card lists free parking now.' };
+  if (c.changing_rates) return { k: 'lpaidq', head: 'PAID: rates vary', sub: 'This car park has changing rates. See the rates below or the Green P page.' };
+  const e = gpEstimate(c, t, S.stay);
+  if (e == null) return { k: 'lpaidq', head: 'PAID: see rates', sub: `No estimate for a ${fmtDur(S.stay)} stay from this rate card.` };
+  return { k: e === 0 ? 'lfree' : 'lpaid', head: `ABOUT ${dollars(e).toUpperCase()} for ${fmtDur(S.stay)} (estimate)`, sub: 'Worked out from the posted rates.' };
+}
+function openGreenp(id, keep) {
+  const c = GP.byId.get(id); if (!c) return;
+  openGpId = id; openId = null; openLotId = null;
+  map.setFilter('curb-sel', ['==', ['get', 'id'], -1]);
+  if (map.getLayer('lot-sel')) map.setFilter('lot-sel', ['==', ['get', 'id'], '']);
+  map.setFilter('gp-sel', ['==', ['get', 'id'], id]);
+  const t = currentTime();
+  const h = gpHead(c, t);
+  const stays = [[60, '1 h'], [120, '2 h'], [180, '3 h'], [480, '8 h'], [1440, '24 h']];
+  const priceCells = stays.map(([m, lbl]) => { const e = gpEstimate(c, t, m); return `<div>${lbl}<b>${e == null ? '?' : dollars(e)}</b></div>`; }).join('');
+  const rows = (c.periods || []).map((p) => `<tr><th colspan="2">${esc(p.title || daysText(p.days))}</th></tr>` +
+    p.items.map((i) => { const k = i.text.lastIndexOf(': '); return k > 0 ? `<tr><td>${esc(i.text.slice(0, k))}</td><td>${esc(i.text.slice(k + 2))}</td></tr>` : `<tr><td colspan="2">${esc(i.text)}</td></tr>`; }).join('')).join('');
+  const other = (c.unparsed || []).length ? `<tr><th colspan="2">Other rates (as posted)</th></tr>` + c.unparsed.map((u) => `<tr><td colspan="2">${esc(u)}</td></tr>`).join('') : '';
+  const ev = (c.ev || []).length ? `<tr><th colspan="2">EV charging</th></tr>` + c.ev.flatMap((e) => e.rates.map((i) => `<tr><td colspan="2">${esc(i.text)}</td></tr>`)).join('') : '';
+  const warn = [];
+  if (c.alert) warn.push(esc(c.alert));
+  if (c.changing_rates) warn.push('Rates at this car park change (for example for events): no estimate.');
+  for (const n of c.notes || []) warn.push(esc(n));
+  if (c.max_height) warn.push(`Height limit ${c.max_height} m.`);
+  const facts = [c.type === 'garage' ? 'Green P garage' : 'Green P surface car park', c.ttc ? 'TTC commuter lot' : '',
+    c.capacity ? `${c.capacity} spaces` : '', c.monthly_permit ? `monthly permit $${c.monthly_permit.toFixed(2)}` : ''].filter(Boolean).join(' · ');
+  const isApple = /iPhone|iPad|Mac/.test(navigator.userAgent);
+  const dir = isApple ? `https://maps.apple.com/?daddr=${c.lat},${c.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}`;
+  $('sheetBody').innerHTML = `
+    <h2 id="sheetTitle">${esc(c.name)}</h2>
+    <div class="sub">${esc(facts)}</div>
+    <div class="status ${h.k}" aria-live="polite">${esc(h.head)}</div>
+    <div>${esc(h.sub)}</div>
+    <div class="muted">At ${t.toLocaleDateString('en-CA', { weekday: 'long', month: 'short', day: 'numeric' })}, ${fmtTime(t)}${holidayName(t) ? ' (' + holidayName(t) + ')' : ''}</div>
+    <h3 style="font-size:14px;margin:10px 0 2px">Estimated price if you arrive at ${fmtTime(t)}</h3>
+    <div class="prices">${priceCells}</div>
+    <div class="muted">${c.half_hour ? `$${c.half_hour.toFixed(2)} per half hour. ` : 'No half-hour rate listed. '}Estimates use the half-hour rate and any maximum or flat rate that covers your whole stay; "?" means see the rates.${(c.payment_methods || []).length ? ' Pay by: ' + esc(c.payment_methods.join(', ')) + '.' : ''}</div>
+    ${warn.length ? `<div class="warnings">${warn.map((w) => '⚠ ' + w).join('<br>')}</div>` : ''}
+    <a class="btn small" href="${dir}" target="_blank" rel="noopener">Directions</a>
+    ${rows || other || ev ? `<h3 style="font-size:14px;margin:12px 0 2px">Rates</h3><table class="card">${rows}${other}${ev}</table>` : ''}
+    <div class="rule gp-foot">Rates from Green P (Toronto Parking Authority), fetched ${esc(gpDate())}. Rates posted at the car park apply.<br>
+      <a href="${esc(c.url)}" target="_blank" rel="noopener">Green P page</a></div>`;
+  $('sheet').hidden = false;
+  if (!keep) $('sheet').querySelector('.close').focus({ preventScroll: true });
+}
+
 // ------------------------------------------------------------------ curb sheet
 let openId = null;
 function sideText(f) { return SIDE_WORD[f.compass] || ''; }
@@ -510,7 +592,8 @@ function nextChange(rules, t) {
 }
 function openSheet(id, keep) {
   const f = byId.get(id); if (!f) return;
-  openId = id; openLotId = null;
+  openId = id; openLotId = null; openGpId = null;
+  if (map.getLayer('gp-sel')) map.setFilter('gp-sel', ['==', ['get', 'id'], '']);
   if (map.getLayer('lot-sel')) map.setFilter('lot-sel', ['==', ['get', 'id'], '']);
   map.setFilter('curb-sel', ['==', ['get', 'id'], id]);
   const t = currentTime();
@@ -603,6 +686,18 @@ function renderList() {
       if (li.dataset.curb) { const f = byId.get(Number(li.dataset.curb)); map.easeTo({ center: f.mid, zoom: Math.max(map.getZoom(), 17) }); openSheet(f.id); }
       else { const f = LOTS.byId.get(li.dataset.lot); map.easeTo({ center: f.ll, zoom: Math.max(map.getZoom(), 17) }); openLot(f.id); }
     };
+    li.onclick = go; li.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  });
+  // Green P car parks with current rates: the 5 closest within 500 m
+  const gp = S.showGreenp ? GP.list.map((g) => ({ g, d: distM([g.lon, g.lat], ctr) })).filter((r) => r.d <= 500).sort((a, b) => a.d - b.d).slice(0, 5) : [];
+  $('gpHead').hidden = !gp.length;
+  $('gpItems').innerHTML = gp.map(({ g, d }) => {
+    const e = gpFreeAt(g, t) ? 0 : gpEstimate(g, t, D);
+    const price = e == null ? 'see rates' : e === 0 ? 'free at this time' : `about ${dollars(e)} for ${fmtDur(D)} (estimate)`;
+    return `<li tabindex="0" data-gp="${esc(g.id)}"><span class="tag lot">Green P</span> <b>${esc(g.name)}</b>: ${price} · ${Math.round(d)} m away</li>`;
+  }).join('');
+  $('gpItems').querySelectorAll('li').forEach((li) => {
+    const go = () => { const g = GP.byId.get(li.dataset.gp); map.easeTo({ center: [g.lon, g.lat], zoom: Math.max(map.getZoom(), 17) }); openGreenp(g.id); };
     li.onclick = go; li.onkeydown = (e) => { if (e.key === 'Enter') go(); };
   });
 }
@@ -732,7 +827,7 @@ function toggle(id, btn) {
 $('filtersBtn').onclick = () => toggle('filters', $('filtersBtn'));
 $('aboutBtn').onclick = () => toggle('about');
 $('listBtn').onclick = () => { toggle('listview'); if (!$('listview').hidden) renderList(); };
-document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { $(b.dataset.close).hidden = true; if (b.dataset.close === 'sheet') { openId = null; openLotId = null; map.setFilter('curb-sel', ['==', ['get', 'id'], -1]); map.setFilter('lot-sel', ['==', ['get', 'id'], '']); } }; });
+document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { $(b.dataset.close).hidden = true; if (b.dataset.close === 'sheet') { openId = null; openLotId = null; openGpId = null; map.setFilter('curb-sel', ['==', ['get', 'id'], -1]); map.setFilter('lot-sel', ['==', ['get', 'id'], '']); if (map.getLayer('gp-sel')) map.setFilter('gp-sel', ['==', ['get', 'id'], '']); } }; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['sheet', 'filters', 'about', 'listview'].forEach((id) => { $(id).hidden = true; }); });
 $('fFree').onchange = (e) => { S.freeOnly = e.target.checked; refresh(); };
 $('fMin').onchange = (e) => { S.minStay = Number(e.target.value); refresh(); };
@@ -741,6 +836,7 @@ $('fPermit').onchange = (e) => { S.permitArea = e.target.value; refresh(); };
 $('fAccess').onchange = (e) => { S.accessible = e.target.checked; refresh(); };
 $('fLive').onchange = (e) => { S.showLive = e.target.checked; drawLive(); refresh(); showBanner(); };
 $('fLots').onchange = (e) => { S.showLots = e.target.checked; refresh(); };
+$('fGreenp').onchange = (e) => { S.showGreenp = e.target.checked; refresh(); };
 $('fStay').onchange = (e) => { S.stay = Number(e.target.value); refresh(); };
 $('fPrice').onchange = (e) => { S.lotPrice = e.target.value; refresh(); };
 $('fOpen').onchange = (e) => { S.lotOpen = e.target.checked; refresh(); };
@@ -785,7 +881,8 @@ function fillAbout() {
   items.push('<li>Municipal Code <a href="https://www.toronto.ca/legdocs/municode/1184_950.pdf">Ch. 950</a> and <a href="https://www.toronto.ca/legdocs/municode/1184_925.pdf">Ch. 925</a> (general rules)</li>');
   items.push('<li>Live: <a href="https://open.toronto.ca/dataset/road-restrictions/">Road Restrictions</a>, <a href="https://open.toronto.ca/dataset/festivals-events/">Festivals &amp; Events</a>, <a href="https://open.toronto.ca/dataset/utility-cut-permits/">Utility Cut Permits</a>' + (live.updated ? ` (updated ${live.updated})` : '') + '</li>');
   const gp = LOTS.sources.greenp, os = LOTS.sources.osm;
-  if (gp) items.push(`<li>Off-street: <a href="${gp.url}">Green P Parking</a> (City of Toronto open data, as of ${gp.as_of}; the City no longer refreshes it) and <a href="${os.url}">OpenStreetMap</a> parking lots (as of ${os.as_of}, ODbL)${LOTS.sources.curated?.count ? `, plus ${LOTS.sources.curated.count} curated corrections` : ''}</li>`);
+  if (GP.list.length) items.push(`<li>Green P car parks and current rates: <a href="https://parking.greenp.com/find-parking/">Green P (Toronto Parking Authority)</a>, fetched ${gpDate()}. Costs shown are estimates; rates posted at the car park apply.</li>`);
+  if (gp) items.push(`<li>Off-street: <a href="${gp.url}">Green P Parking</a> (City of Toronto open data, as of ${gp.as_of}; the City no longer refreshes it${GP.list.length ? '; replaced on the map by the current Green P rates' : ''}) and <a href="${os.url}">OpenStreetMap</a> parking lots (as of ${os.as_of}, ODbL)${LOTS.sources.curated?.count ? `, plus ${LOTS.sources.curated.count} curated corrections` : ''}</li>`);
   $('sources').innerHTML = items.join('') + `<li class="muted">Curb data built ${META.built || ''}${LOTS.built ? ' · off-street data built ' + LOTS.built : ''}</li>`;
   const sel = $('fPermit');
   if (sel.options.length > 1) return;
@@ -802,4 +899,4 @@ if (tParam && /^\d{4}-\d{2}-\d{2}T\d{4}$/.test(tParam)) {
   S.date = new Date(y, m - 1, dd); S.bin = Math.floor((Number(hm.slice(0, 2)) * 60 + Number(hm.slice(2))) / 15);
   syncControls();
 } else setNow();
-window.__pf = { S, byId, state, freeUntil, refresh, map, LOTS, openLot, renderList };
+window.__pf = { S, byId, state, freeUntil, refresh, map, LOTS, openLot, renderList, GP, openGreenp };
