@@ -40,8 +40,8 @@ For the time and length of stay you choose, each lot shows whether it's open, wh
 | Rule time text understood (target ≥ 95%) | **98.3%**; the rest are shown as "Unknown" |
 | Curb pieces | **306,022** across 43,369 street segments |
 | Hydrants snapped to a curb (3 m each side) | 37,469 of 42,536 |
-| QA: sign-based tickets 2024–25 that land where the model says FREE (target < 10%) | **7.6%** block level, 17.9% strict side (see [docs/qa_report.md](docs/qa_report.md)) |
-| Tests | 119 passing, including the six validation cases from the spec and the off-street price engine |
+| Ticket validation: signed no-stopping/standing/parking tickets that land where the model says FREE (permissive error, curb-day weighted, 2025 Q3–Q4) | **4.8%** (95% CI 4.2–5.5%) over 4.4M geocoded 2023–25 tickets. Model vs a random curb in the same ward: 1.20× agreement; vs shuffled ticket times only 1.04× (CI 1.03–1.04), so this checks *where* restrictions are far better than *when*. See [docs/validation_report.md](docs/validation_report.md) |
+| Tests | 136 passing, including the six validation cases from the spec, the off-street price engine and the ticket validation (synthetic, no build needed) plus its regression gate |
 
 ## How it works
 
@@ -57,7 +57,7 @@ open.toronto.ca + Municipal Code PDFs
   │  pipeline/compile.py           priority engine inputs: rules + hydrants + intersections + rail + CaféTO + permits → curb pieces
   │  pipeline/export_tiles.py      static JSON tiles (z14) + address/intersection search index
   │  pipeline/export_standards.py  CurbLR open-data export
-  │  pipeline/qa.py                ticket conflict rate
+  │  pipeline/validation/          ticket validation: geocode 4.4M tickets, outcome ladder, controls, hotspots (make validate)
   │  pipeline/offstreet/           Green P rate cards + OpenStreetMap lots -> web/data/offstreet/ (make offstreet-data offstreet)
   ▼
 web/  (static: MapLibre GL JS, no backend; engine.js evaluates rules for the chosen date and time in the browser)
@@ -81,7 +81,7 @@ So each rule compiles to a small `when` object (day/time windows plus month-day 
 | [Traffic and Parking By-law Schedules (Ch. 950)](https://open.toronto.ca/dataset/traffic-and-parking-by-law-schedules/) | No stopping / standing / parking, reserved zones, time limits, North York winter Schedule IV |
 | Municipal Code Ch. 910 Schedules I and V, replaced in full by [By-law 253-2026](https://www.toronto.ca/legdocs/bylaws/2026/law0253.pdf) (enacted 2026-03-26) | Paid parking: hours, rates, maximum stay |
 | [Ch. 950](https://www.toronto.ca/legdocs/municode/1184_950.pdf) § 950-400 | 3-hour default, hydrant 3 m, intersection 9 m, railway 15 m, North York winter rule |
-| [On-Street Permit Parking Area Maps](https://open.toronto.ca/dataset/on-street-permit-parking-area-maps/) + [Parking Tickets 2024–25](https://open.toronto.ca/dataset/parking-tickets/) | Permit areas, plus approximate permit hours from code-29 tickets |
+| [On-Street Permit Parking Area Maps](https://open.toronto.ca/dataset/on-street-permit-parking-area-maps/) + [Parking Tickets 2023–25](https://open.toronto.ca/dataset/parking-tickets/) | Permit areas, plus approximate permit hours from 2024–25 code-29 tickets; all three years validate the model ([docs/validation_report.md](docs/validation_report.md)) |
 | [Toronto Centreline](https://open.toronto.ca/dataset/toronto-centreline-tcl/), [Intersection File](https://open.toronto.ca/dataset/intersection-file-city-of-toronto/) | Street geometry, cross streets, level railway crossings |
 | [Address Points](https://open.toronto.ca/dataset/address-points-municipal-toronto-one-address-repository/) | Address search, geocoding tickets and live items |
 | [Water Hydrants](https://open.toronto.ca/dataset/water-hydrants/), [Former Municipality Boundaries](https://open.toronto.ca/dataset/former-municipality-boundaries/), [CaféTO](https://open.toronto.ca/dataset/cafeto-curb-lane-parklet-cafe-locations/) | Point rules, by-law name suffixes, seasonal curb cafés |
