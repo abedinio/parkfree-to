@@ -310,3 +310,81 @@ def test_app_card(site):
     assert "No half-hour rate listed" in page.inner_text("#sheetBody")
     assert not errors, errors
     page.close()
+
+
+# ---------------------------------------------------------------- rates CSV collected from the car park pages
+@pytest.fixture(scope="module")
+def from_csv(tmp_path_factory):
+    """tests/fixtures/greenp_rates_sample.csv (10 rows of the Dec 3, 2026 collection) with stand-in coordinate sources."""
+    from pipeline import greenp_csv as C
+    d = tmp_path_factory.mktemp("csv")
+    old = {"carparks": [{"id": i, "lat": "43.65", "lng": "-79.38", "is_ttc": str(i == "801").lower(), "max_height": "2.0"}
+                        for i in ("12", "52", "193", "404", "528", "801")]}
+    (d / "old.json").write_text(json.dumps(old))
+    (d / "addr.csv").write_text(
+        "ADDRESS_NUMBER,LINEAR_NAME_FULL,geometry\n"
+        '35,Hart House Crcl,"{\'coordinates\': [[-79.3953, 43.6638]]}"\n'
+        '353,Beech Ave,"{\'coordinates\': [[-79.2951, 43.6745]]}"\n'
+        '1250,Eglinton Ave W,"{\'coordinates\': [[-79.4271, 43.6990]]}"\n')
+    mp = pytest.MonkeyPatch()
+    mp.setattr(C, "OLD", d / "old.json")
+    mp.setattr(C, "ADDR", d / "addr.csv")
+    payload, when, warn = C.load(FIX / "greenp_rates_sample.csv")
+    mp.undo()
+    old_count = G.COUNT
+    G.COUNT = (1, 400)
+    try:
+        doc, _, _ = G.build(payload, when)
+    finally:
+        G.COUNT = old_count
+    return {c["id"]: c for c in doc["carparks"]}, when, warn
+
+
+def test_csv_load_and_place(from_csv):
+    cps, when, warn = from_csv
+    assert when == "2026-12-03"
+    assert "15" not in cps and any("15 37 Yorkville Avenue: closed" in w for w in warn)
+    assert cps["310"]["lat"] == 43.6638                                   # 'Hart House Circle' = 'Hart House Crcl'
+    assert cps["807"]["lon"] == -79.4271                                  # 'Eglinton West' = 'Eglinton Ave W'
+    assert any("189" in w and "nearest house number" in w for w in warn)  # 355 Beech Ave is not an address point
+    assert cps["801"]["ttc"] and cps["52"]["monthly_permit"] == 520.0
+
+
+def test_csv_rates(from_csv):
+    cps = from_csv[0]
+    c = cps["52"]
+    assert c["half_hour"] == 4.5
+    assert G.estimate(c, T(2026, 12, 8, 9, 0), 480) == 26.00
+    assert G.estimate(c, T(2026, 12, 8, 14, 0), 60) == 9.00
+    assert G.estimate(c, T(2026, 12, 12, 10, 0), 300) == 15.00              # weekend day maximum
+    assert G.estimate(cps["12"], T(2026, 12, 8, 9, 0), 480) is None        # 'Day Maximum until 6 PM ... (Entering ...)'
+    assert G.estimate(cps["404"], T(2026, 12, 8, 9, 0), 480) is None       # attended and unattended rates for the same days
+    assert G.estimate(cps["310"], T(2026, 12, 8, 9, 0), 480) == 22.00      # 'Daily Max (6am - 10pm)'
+
+
+def test_csv_free_claims(from_csv):
+    cps = from_csv[0]
+    assert G.free_at(cps["193"], T(2026, 12, 8, 10, 0))                    # 'FREE PARKING BEFORE 5PM'
+    assert not G.free_at(cps["193"], T(2026, 12, 8, 18, 0))
+    c = cps["528"]                                                          # FREE PARKING heading: after 3pm, weekends
+    assert not G.free_at(c, T(2026, 12, 8, 10, 0)) and G.estimate(c, T(2026, 12, 8, 10, 0), 120) == 4.0
+    assert G.free_at(c, T(2026, 12, 8, 16, 0)) and G.free_at(c, T(2026, 12, 12, 10, 0))
+    assert G.free_at(cps["801"], T(2026, 12, 12, 10, 0)) and not G.free_at(cps["801"], T(2026, 12, 8, 10, 0))
+
+
+@pytest.mark.parametrize("line, when, rate", [
+    ("Night Maximum (6pm – 7am): $8.00", "Night Maximum (6pm – 7am)", "$8.00"),
+    ("Day rate (8:30am – 4am): $4.00 /30mins", "Day rate (8:30am – 4am)", "$4.00 /30mins"),
+    ("24 HOUR ROLLING MAX – $9.00", "24 HOUR ROLLING MAX", "$9.00"),
+    ("Day Maximum (9am – 6pm) – NO MAXIMUM", "Day Maximum (9am – 6pm)", "NO MAXIMUM"),
+])
+def test_csv_split_rate(line, when, rate):
+    from pipeline.greenp_csv import split_rate
+    assert split_rate(line) == (when, rate)
+
+
+def test_csv_default_windows():
+    from pipeline.greenp_csv import default_window
+    assert default_window("Day Maximum ") == "Day Maximum  (7am - 6pm)"
+    assert default_window("Night Maximum") == "Night Maximum (6pm - 7am)"
+    assert default_window("Night Maximum (5pm - 9pm)") == "Night Maximum (5pm - 9pm)"
