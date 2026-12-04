@@ -4,7 +4,7 @@ import { estimate as gpEstimate, freeAt as gpFreeAt } from './greenp.js?v=__BUIL
 
 const $ = (id) => document.getElementById(id);
 const TZ_NOW = () => new Date();
-const CLASSES = ['free', 'free_short', 'short', 'paid', 'permit', 'nopark', 'nostop', 'unusable', 'unknown'];
+const CLASSES = ['free', 'free_short', 'short', 'paid', 'permit', 'nopark', 'nostop', 'unusable', 'unknown', 'notcity'];
 const SIDE_WORD = { north: 'north side', south: 'south side', east: 'east side', west: 'west side' };
 
 let META = { tile_zoom: 14, min_zoom: 13 };
@@ -95,10 +95,10 @@ map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
 const COLORS = {
   free: '#1b7a3a', free_short: '#7cc47f', short: '#b9dcb9', paid: '#2166ac', permit: '#7b3294',
-  nopark: '#e66101', nostop: '#c2185b', unusable: '#8a8a8a', unknown: '#b5b5b5',
+  nopark: '#e66101', nostop: '#c2185b', unusable: '#8a8a8a', unknown: '#b5b5b5', notcity: '#a1887f',
 };
-const DASH = { permit: [3, 1.5], nopark: [1.5, 1], nostop: [0.3, 1.2], unknown: [2, 2] };
-const WIDTH = { unusable: 0.6, unknown: 0.6, short: 0.7 };
+const DASH = { permit: [3, 1.5], nopark: [1.5, 1], nostop: [0.3, 1.2], unknown: [2, 2], notcity: [0.6, 1.4] };
+const WIDTH = { unusable: 0.6, unknown: 0.6, notcity: 0.7, short: 0.7 };
 
 map.on('load', async () => {
   map.addSource('curbs', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
@@ -639,7 +639,11 @@ function openSheet(id, keep) {
       <div class="rule"><b>${esc(r.src)}${activeIds.has(r.id) ? ' · <span style="color:var(--nopark)">in force now</span>' : ''}</b>
       ${esc(r.t || '')}<br><span class="muted">${r.bl ? 'By-law ' + esc(r.bl) + ' · ' : ''}${r.eff ? 'effective ' + r.eff + ' · ' : ''}${r.exp ? 'until ' + r.exp + ' · ' : ''}</span>
       <span class="conf ${r.cf}">${esc(r.cf || '')} confidence</span></div>`).join('')
-    : '<div class="rule"><b>No specific by-law rule found for this curb</b>Toronto\'s default applies: free parking for up to 3 hours, unless signs say otherwise.<span class="conf medium">default</span></div>';
+    : '';
+  const noRule = !f.rules.some((r) => !['hydrant', 'intersection', 'railway', 'cafeto'].includes(r.k));
+  const defaultHtml = noRule
+    ? '<div class="rule"><b>No by-law rule found: default 3-hour limit assumed</b>Toronto\'s default for unsigned City streets applies: free parking for up to 3 hours, unless signs say otherwise.<span class="conf low">default</span></div>'
+    : '';
   const warn = [];
   warn.push('Watch for driveways and laneways (no parking within 60 cm). They aren\'t in the data.');
   if (f.closed && S.showLive) warn.push('<b>Road closure today</b> on or near this block (City road restrictions feed).');
@@ -659,7 +663,7 @@ function openSheet(id, keep) {
     <div class="ticks"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>12 am</span></div>
     <div class="warnings">${warn.map((w) => '⚠ ' + w).join('<br>')}</div>
     <a class="btn small" href="${dir}" target="_blank" rel="noopener">Directions</a>
-    <h3 style="font-size:14px;margin:12px 0 2px">Rules on this curb</h3>${rulesHtml}`;
+    <h3 style="font-size:14px;margin:12px 0 2px">Rules on this curb</h3>${defaultHtml}${rulesHtml}`;
   $('sheet').hidden = false;
   if (!keep) $('sheet').querySelector('.close').focus({ preventScroll: true });
 }

@@ -31,8 +31,23 @@ schedules:
   "15": {code: FREE_LIMIT, label: "Parking for restricted periods (Sched. XV)"}
 # 950_44 is EV charging, not paid parking: paid parking comes from Ch. 910 (By-law 253-2026).
 
+# Curbs with no by-law rule at all (only hydrant / intersection / railway / cafe buffers). Local and Collector
+# streets keep the unsigned 3-hour default (Ch. 950-400D(5)). Arterials with no rule are usually signed and our
+# by-law data has gaps there, so they show as unknown. Campus, private and new roads may not be covered by City
+# by-laws. See docs/free_fallback_diagnosis.md.
+no_rule_ignores: [hydrant, intersection, railway, cafeto]
+no_rule_default:
+  UNKNOWN:
+    classes: ["Major Arterial", "Minor Arterial"]
+    src: "No by-law rule found (main road)"
+    text: "No parking rule for this curb is in the City's by-law data. Main roads are usually signed (rush-hour, no stopping or paid parking), so the app does not assume the 3-hour default here. Check the signs."
+  NOT_CITY:
+    classes: ["Other", "Pending", "Access Road"]
+    src: "No by-law rule found (campus, private or new road)"
+    text: "This road is not in the City's parking by-laws: it may be a campus, provincial, park or private road, or a new street not yet scheduled. The City's 3-hour default may not apply. Check the signs."
+
 # Priority: lower wins (spec section 2)
-priority: {TEMP: 1, NO_STOPPING: 2, NO_STANDING: 3, NO_PARKING: 4, RESERVED: 4, UNUSABLE: 4, UNKNOWN: 5,
+priority: {TEMP: 1, NO_STOPPING: 2, NO_STANDING: 3, NO_PARKING: 4, RESERVED: 4, UNUSABLE: 4, UNKNOWN: 5, NOT_CITY: 5,
            PAID: 6, PERMIT: 7, FREE_LIMIT: 8}
 
 live_refresh_minutes: 15

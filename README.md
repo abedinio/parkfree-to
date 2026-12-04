@@ -70,6 +70,8 @@ web/  (static: MapLibre GL JS, no backend; engine.js evaluates rules for the cho
 
 **Rule priority** (first that applies wins, spec section 2): temporary closure → no stopping → no standing → no parking / reserved zone / hydrant or intersection → *unknown* → paid → permit → signed time limit → default **free for 3 hours**. A time limit combines with paid parking (the shorter maximum wins). Permit holders skip the permit restriction and the time limit on their area, but still obey no parking and no stopping. The accessible-permit option makes machines and mobile-only zones free and never overrides no stopping.
 
+**Curbs with no by-law rule** (`no_rule_default` in `config.yaml`): Local and Collector streets get the 3-hour default. Major and Minor Arterials with no rule show as *Unknown: check signs*, because main roads are usually signed and the by-law data has gaps there. Campus, private and new roads (Centreline class Other, Pending, Access Road) show as *Not in City by-laws: check signs*. See `docs/free_fallback_diagnosis.md`.
+
 **Date-aware, not just weekly.** The spec suggested a 7 × 96 week grid. Toronto's by-laws also have:
 - alternate-side parking that switches on the 16th of each month (April–November);
 - odd/even-month rules;

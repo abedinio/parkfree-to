@@ -29,12 +29,12 @@ City-wide, the share of Ch. 950 / 910 rules placed rose from 87.5% (25,461) to 9
 
 Ticket validation (`make validate`; `scripts/validation_by_area.py`). The figure is the permissive-error rate for signed-prohibition tickets, curb-day weighted, 2025Q3 + 2025Q4:
 
-| area | tickets (primary quarters) | before | after |
-|---|---|---|---|
-| all Toronto | 316,572 | 4.8% | 4.4% (CI 3.8%–5.1%) |
-| U of T / Queen's Park | 805 | 0.2% | 0.2% |
-| West of campus | 589 | 0.9% | 0.9% |
-| Gardiner / waterfront | 30,282 | 3.2% | 2.3% |
+| area | tickets (primary quarters) | before | after locator fixes | after no-rule default |
+|---|---|---|---|---|
+| all Toronto | 316,572 | 4.8% | 4.4% (CI 3.8%–5.1%) | 4.1% (CI 3.6%–4.8%) |
+| U of T / Queen's Park | 805 | 0.2% | 0.2% | 0.2% |
+| West of campus | 589 | 0.9% | 0.9% | 0.9% |
+| Gardiner / waterfront | 30,282 | 3.2% | 2.3% | 1.8% |
 
 ## (a) Locator fixes
 
@@ -126,7 +126,9 @@ City-wide, curb with no by-law rule at all (only hydrant, intersection, railway 
 | Access Road | 12 km | 10 km | 80% |
 | all | 11,022 km | 3,463 km | 31% |
 
-Proposal (not applied, waiting for a decision):
+Applied 2026-12-04 (approved). With the default in place, the only curbs in the two areas still green with no rule are Local and Collector streets: Gardiner / waterfront 4.18 km, U of T 0.04 km, west of campus 0.71 km (`docs/free_fallback_after_default.md`). City-wide it applies to 373 km of arterial curb (Unknown) and 423 km of Other / Pending / Access Road curb (Not in City by-laws), including pieces that are partly hydrant or intersection buffer.
+
+The rule:
 
 - **Arterials** (318 km): "Unknown: check signs" instead of free. Main roads are almost always signed, and the remaining gaps there are mostly holes in our data.
 - **Other / Pending / Access Road** (335 km): a new state, "Not in City by-laws: check signs", because campus, park, private and not-yet-scheduled roads may not follow the City's 3-hour default.
