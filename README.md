@@ -29,7 +29,9 @@ The map also shows about 5,700 off-street facilities:
 - Green P car parks with their rate cards (City open data);
 - public, paid, supermarket, plaza and other customer lots from OpenStreetMap, with outlines and entrances.
 
-For the time and length of stay you choose, each lot shows whether it's open, what the stay costs, and how long you can stay. Filters cover price, type and "open now". The list view ranks curbs and lots together by price and walking distance. Details, data model and limitations: [docs/offstreet.md](docs/offstreet.md). Green P prices are the City's 2019 snapshot (the last published), and most private lots have no published price, so the app says "price not published" rather than guessing.
+For the time and length of stay you choose, each lot shows whether it's open, what the stay costs, and how long you can stay. Filters cover price, type and "open now". The list view ranks curbs and lots together by price and walking distance. Details, data model and limitations: [docs/offstreet.md](docs/offstreet.md). Most private lots have no published price, so the app says "price not published" rather than guessing.
+
+**Green P car parks with current rates** (`make greenp`, [pipeline/greenp.py](pipeline/greenp.py)) are a separate layer: about 240 car parks with today's half-hour rates, maximums, flat rates, EV charging and notices, read from the Green P website once a day at most. Each card shows an *estimated* cost for your stay and the rates as posted. If the site can't be read (it has no published API and may block automated requests), the last good copy is kept and the card's "fetched" date says how old it is. When current rates are present they replace the 2019 Green P lots from the City's open data.
 
 ## Numbers (build of 2026-12-03)
 
@@ -58,6 +60,7 @@ open.toronto.ca + Municipal Code PDFs
   │  pipeline/export_tiles.py      static JSON tiles (z14) + address/intersection search index
   │  pipeline/export_standards.py  CurbLR open-data export
   │  pipeline/validation/          ticket validation: geocode 4.4M tickets, outcome ladder, controls, hotspots (make validate)
+  │  pipeline/greenp.py            Green P car parks + current rates -> web/data/greenp.json (make greenp; FILE=saved.json to skip the fetch)
   │  pipeline/offstreet/           Green P rate cards + OpenStreetMap lots -> web/data/offstreet/ (make offstreet-data offstreet)
   ▼
 web/  (static: MapLibre GL JS, no backend; engine.js evaluates rules for the chosen date and time in the browser)
@@ -86,6 +89,7 @@ So each rule compiles to a small `when` object (day/time windows plus month-day 
 | [Address Points](https://open.toronto.ca/dataset/address-points-municipal-toronto-one-address-repository/) | Address search, geocoding tickets and live items |
 | [Water Hydrants](https://open.toronto.ca/dataset/water-hydrants/), [Former Municipality Boundaries](https://open.toronto.ca/dataset/former-municipality-boundaries/), [CaféTO](https://open.toronto.ca/dataset/cafeto-curb-lane-parklet-cafe-locations/) | Point rules, by-law name suffixes, seasonal curb cafés |
 | [Road Restrictions](https://open.toronto.ca/dataset/road-restrictions/), [Festivals & Events](https://open.toronto.ca/dataset/festivals-events/), [Utility Cut Permits](https://open.toronto.ca/dataset/utility-cut-permits/) | Live overlays every 15 minutes |
+| [Green P (Toronto Parking Authority)](https://parking.greenp.com/find-parking/) website, fetched at most daily | Green P car parks with current rates (only derived fields are published) |
 | [Green P Parking](https://open.toronto.ca/dataset/green-p-parking/) (2019, not refreshed by the City) | Off-street: Green P car parks, rate cards, capacity, height limits |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) parking lots (ODbL) | Off-street: lots, outlines, entrances, access, fees, hours where tagged |
 | Basemap: [OpenFreeMap](https://openfreemap.org) (OpenMapTiles, © OpenStreetMap contributors) | Background map |
@@ -116,7 +120,8 @@ make web        # http://localhost:8000
 - Permit hours are estimates: the common 12:01–7:00 a.m. period plus hours with heavy "no permit" ticketing. Chapter 925 Schedule A (street-by-street permit hours) isn't published in a machine-readable form.
 - Driveways (60 cm), private and customer-only lots, enforcement discretion and snow-route bans aren't modelled. Ticket-based layers show past enforcement, not rules.
 - "Free" doesn't mean "available": there's no open real-time occupancy data for on-street parking.
-- Off-street: Green P rates are from 2019 and likely lower than today's; most other lots have no published price or hours; customer lots are for customers only. Prices and availability can change: always check on-site signs and payment machines.
+- Green P current rates: estimates only. Rolling "any N hours" maximums, event and changing rates are shown as posted but not estimated, and a $0.00 half-hour rate is never read as free. A blocked fetch keeps the last good copy.
+- Off-street: where current Green P rates are missing, Green P rates are from 2019 and likely lower than today's; most other lots have no published price or hours; customer lots are for customers only. Prices and availability can change: always check on-site signs and payment machines.
 
 ## Licences
 
