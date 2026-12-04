@@ -31,6 +31,21 @@ def rate_rows(tb: pd.DataFrame, key: str, top=None, min_n=0):
              pct(r.permissive)] for _, r in tb.iterrows()]
 
 
+CAUSE_NOTE = {
+    "UNEXPLAINED": "no unlocated rule and no near miss: a missing or changed by-law rule, a sign that differs from the "
+                   "by-law, or (for code 29) a street missing from the permit-hours estimate. Needs the Street View review.",
+    "POSITION": "the right state exists within 30 m: offsets, intersection buffers and segment ends are the first suspects",
+    "TIME_WINDOW": "the right state exists within an hour or on another weekday: time text or day parsing",
+    "unlocated: ref_street_not_found": "the locator can't find the street a rule is measured from (often lanes, "
+                                       "renamed or private streets)",
+    "unlocated: second_endpoint": "the rule's second endpoint ('a point 30 m further east') isn't resolved",
+    "unlocated: unparsed_location": "the 'between' text isn't understood",
+    "unlocated: lane_reference": "the rule is measured from a public lane, which the network doesn't carry by name",
+    "unlocated: empty_interval": "both endpoints resolve to the same point",
+    "unlocated: no_intersection": "the named cross street never meets the street",
+    "unlocated: no_path": "no path along the street between the two endpoints",
+    "unlocated: walk_no_edge": "an offset walks off the end of the street",
+}
 RATE_COLS = ["tickets", "agree", "near miss: time", "near miss: position", "type mismatch", "permissive error"]
 
 
@@ -139,12 +154,16 @@ def write(s: dict, tables: dict, path):
               f"**{pct(o['block_level_free'])}** block level and {pct(o['strict_side_free'])} strict side, against "
               f"{pct(o['expected'])} and 17.9% in the old report: {'reproduced' if ok else 'NOT reproduced'} within "
               f"±{o['tolerance_pts']:.0f} point. The old figure came from a 200,000-ticket sample.", "",
-              "Why the new figure differs from 7.6%:",
-              "- PAID, PERMIT, UNUSABLE and UNKNOWN no longer count as agreement for signed prohibitions (TYPE_MISMATCH).",
-              "- Near misses in time (±60 min, other weekdays) and position (+30 m) are separated out instead of counted as conflicts.",
-              "- Coverage: side-of-street and offset forms, fuzzy street names and nearest-number matching place far more tickets, "
-              "and all codes in scope (paid, permit, time limit, hydrant) are used, not four.",
-              "- Default tolerance is 15 m (config) instead of 10 m; see the tolerance curve.", ""]
+              "Why the headline differs from 7.6%:",
+              "- The old 7.6% is a block-level 'FREE on both sides' rate, so it compares with the new *permissive-error* "
+              "rate, not with disagreement. Disagreement is much higher (about 23%) because PAID, PERMIT, UNUSABLE and "
+              "UNKNOWN no longer count as agreement for signed prohibitions; they are TYPE_MISMATCH or MODEL_UNKNOWN.",
+              "- Near misses in time (±60 min, other weekdays) and position (+30 m) are taken out of the error and "
+              "reported on their own.",
+              "- Tolerance is 15 m (config) instead of 10 m; the tolerance curve shows the effect.",
+              "- Coverage: side-of-street and offset forms (about 9% of tickets, with a higher error rate), fuzzy street "
+              "names and nearest-number matching; all in-scope codes, not four; 2023 tickets as well.",
+              ""]
 
     # ------------------------------------------------------------ geocoding
     g = s["geocode"]
@@ -162,8 +181,19 @@ def write(s: dict, tables: dict, path):
           f"- Address-derived side vs the City's `CENTRELINE_SIDE` on {sc.get('points', 0):,} address points: {pct(sc.get('agree'), 2)} agree.",
           f"- Tickets with an explicit side and an address ({ex['tickets']:,}): the stated side matches the address side "
           f"{pct(ex['agree'])} of the time." if ex["agree"] is not None else "- No tickets with both an explicit side and an address.",
-          "- Ticket sides: see the breakdown by `location1` below. If OPP tickets agree on the *address* side about as often "
-          "as on the opposite side, the recorded side is unreliable (the old report's claim).", ""]
+ ""]
+    l1 = tables.get("l1")
+    if l1 is not None and not l1.empty:
+        l1 = l1[l1.tickets >= 1000].sort_values("tickets", ascending=False)
+        L += ["- Recorded sides. Share of tickets agreeing on the stated side (address side, flipped for OPP; explicit "
+              "for N/S, S/S...) and only on the other side:", ""]
+        L += table([[r.l1 if isinstance(r.l1, str) else "(blank)", f"{int(r.tickets):,}", pct(r.agree_same_side),
+                     pct(r.agree - r.agree_same_side)] for r in l1.itertuples()],
+                   ["location1", "tickets", "agree on stated side", "agree only on the other side"])
+        L += ["", "OPP tickets agree on the flipped side about as often as NR tickets agree on the address side, and "
+                  "every group has a similar 9-10% that agree only on the other side. Flipping OPP is therefore no worse "
+                  "than trusting the address side. This is not a clean test of side reliability, because many blocks are "
+                  "restricted on both sides; it does not support treating OPP as noise either.", ""]
 
     # ------------------------------------------------------------ tolerance
     tc = pd.DataFrame(s["tolerance_curve"])
@@ -234,8 +264,9 @@ def write(s: dict, tables: dict, path):
     # ------------------------------------------------------------ fixes
     L += ["## Suggested model fixes (not made here)", "",
           "This task doesn't change compilation, time parsing or locating. The evidence points to:", ""]
-    for c in hs["causes"][:5]:
-        L.append(f"- **{c['cause']}**: {c['tickets']:,} hotspot tickets, {c['curb_days']:,.0f} curb-days.")
+    for c in hs["causes"]:
+        L.append(f"- **{c['cause']}**: {c['tickets']:,} hotspot tickets, {c['curb_days']:,.0f} curb-days. "
+                 f"{CAUSE_NOTE.get(c['cause'], '')}")
     L += ["- **Unusable buffers vs signed prohibitions:** see the TYPE_MISMATCH table. Where `UNUSABLE/intersection` is the "
           "model state, the 14 m intersection buffer (9 m + assumed 5 m half-width) may be hiding the signed rule's own "
           "extent, which matters for the exact-type rate.", ""]

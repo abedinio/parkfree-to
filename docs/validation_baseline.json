@@ -1,0 +1,26 @@
+{
+ "built": "2026-12-03T20:17",
+ "years": [
+  2023,
+  2024,
+  2025
+ ],
+ "family": "signed_prohibition",
+ "weighting": "curb_day",
+ "quarters": [
+  "2025Q3",
+  "2025Q4"
+ ],
+ "primary_permissive": 0.048,
+ "primary_permissive_ci": [
+  0.042,
+  0.055
+ ],
+ "time_lift": 1.0357,
+ "time_lift_ci": [
+  1.0289,
+  1.0441
+ ],
+ "random_curb_lift": 1.2034,
+ "geocoded_share": 0.9803
+}
