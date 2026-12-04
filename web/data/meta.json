@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T13:48",
+ "built": "2026-12-04T15:48",
  "tile_zoom": 14,
  "min_zoom": 13,
  "default_max_min": 180,
@@ -62,6 +62,14 @@
   "parking_tickets_2023.zip": {
    "fetched": "2026-12-03",
    "refreshed": "2026-05-13"
+  },
+  "mapillary/map_features.json": {
+   "fetched": "2026-12-04",
+   "refreshed": ""
+  },
+  "mapillary/images/index.json": {
+   "fetched": "2026-12-04",
+   "refreshed": ""
   }
  },
  "paid_rules_as_of": "2026-03-26 (By-law 253-2026, Ch. 910 Schedules I and V)",
