@@ -176,10 +176,14 @@ map.on('load', async () => {
   map.on('click', 'live-line', livePopup);
   try { META = await (await fetch('data/meta.json')).json(); } catch { /* offline */ }
   if (new URLSearchParams(location.search).get('debug') === '1') {
-    // QA layer: sign-based tickets where the model says FREE (candidates for sign/by-law mismatches)
+    // Validation hotspots: segments where tickets keep disagreeing with the model (docs/validation_report.md)
     const qa = await fetch('data/qa_conflicts.json').then((r) => r.json()).catch(() => []);
-    map.addSource('qa', { type: 'geojson', data: { type: 'FeatureCollection', features: qa.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c.pt }, properties: { title: `Ticket code ${c.code} at ${c.addr}`, desc: c.when } })) } });
-    map.addLayer({ id: 'qa', type: 'circle', source: 'qa', paint: { 'circle-radius': 5, 'circle-color': '#000', 'circle-stroke-color': '#ff0', 'circle-stroke-width': 2 } });
+    const QA_LABEL = { EXPLAINED_UNLOCATED: 'Unlocated by-law rule', TIME_WINDOW: 'Time window', POSITION: 'Position', UNEXPLAINED: 'Unexplained' };
+    map.addSource('qa', { type: 'geojson', data: { type: 'FeatureCollection', features: qa.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c.pt }, properties: {
+      label: c.label || '',
+      title: `Hotspot: ${QA_LABEL[c.label] || c.label || 'ticket conflict'}`,
+      desc: `${c.n_tickets ?? 1} tickets on ${c.n_days ?? 1} days (mostly ${(c.outcome || 'MISSING_RULE').replace(/_/g, ' ').toLowerCase()}). Top code ${c.code}, e.g. ${c.addr}. Latest ${c.when}.` } })) } });
+    map.addLayer({ id: 'qa', type: 'circle', source: 'qa', paint: { 'circle-radius': 6, 'circle-color': ['match', ['get', 'label'], 'EXPLAINED_UNLOCATED', '#7b2cbf', 'TIME_WINDOW', '#e85d04', 'POSITION', '#0077b6', '#000'], 'circle-stroke-color': '#ff0', 'circle-stroke-width': 2 } });
     map.on('click', 'qa', livePopup);
   }
   fillAbout();
