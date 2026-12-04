@@ -28,8 +28,8 @@ FAMILY_STATES = {"signed_prohibition": {"NO_PARKING", "NO_STANDING", "NO_STOPPIN
                  "hydrant": set()}
 
 
-def find(ev: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """ev: evaluated tickets with cid, side, ts, outcome, family, code, descr, l2."""
+def find(ev: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """ev: evaluated tickets with cid, side, ts, outcome, family, code, descr, l2. Returns (hotspots, their tickets)."""
     b = ev[ev.outcome.isin(BAD)].copy()
     b["sidek"] = b.side.astype(str).replace({"nan": "B", "None": "B"})
     b["day"] = b.ts.dt.normalize()
@@ -47,8 +47,7 @@ def find(ev: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     h["example_location"] = ex
     h = h[(h.n_tickets >= cfg["min_tickets"]) & (h.n_days >= cfg["min_days"]) & (h.span_days >= cfg["min_span_days"])]
     h = h.sort_values(["n_days", "n_tickets"], ascending=False).reset_index()
-    h.attrs["tickets"] = b
-    return h
+    return h, b
 
 
 def _cross_names(edges, cid: int) -> set[str]:
@@ -68,8 +67,7 @@ def _street_key(s: str) -> str:
     return canon(str(s).split("(")[0])
 
 
-def label(h: pd.DataFrame, edges, unlocated: pd.DataFrame) -> pd.DataFrame:
-    b = h.attrs["tickets"]
+def label(h: pd.DataFrame, b: pd.DataFrame, edges, unlocated: pd.DataFrame) -> pd.DataFrame:
     un = unlocated.copy()
     un["street"] = un.highway.map(_street_key)
     by_street = {k: g for k, g in un.groupby("street")}

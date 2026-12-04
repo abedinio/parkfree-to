@@ -266,3 +266,17 @@ def test_permute_within_keeps_groups():
     g = np.array([0, 0, 1, 1, 1, 2])
     p = controls.permute_within(g, np.random.default_rng(1))
     assert (g[p] == g).all() and sorted(p) == list(range(6))
+
+
+def test_offset_window_ignores_sliver_of_intersection_buffer():
+    """A 10-50 m offset window overlaps the 14 m intersection buffer by 4 m: less than a car, so it doesn't count."""
+    rules = [{"c": "UNUSABLE", "k": "intersection", "w": ALWAYS, "id": 0}]
+    cur = pd.DataFrame([(20, "L", 0, 14, "0"), (20, "L", 14, 100, ""), (20, "R", 0, 14, "0"), (20, "R", 14, 100, "")],
+                       columns=["cid", "side", "a", "b", "r"])
+    m = E.Model.from_frame(cur, rules)
+    t = tickets([(SIGN, 20, "R", 30.0, TUE.replace(hour=10)), (SIGN, 20, "R", 12.0, TUE.replace(hour=10))])
+    t["form"] = ["side_offset", "address"]
+    t["pos_precision_m"] = [20.0, 0.0]
+    fa, en = E.fam_agree_and_entries()
+    out = E.evaluate(E.ticket_arrays(t, m), m, E.Settings(tol=15), fa, en)["outcome"]
+    assert [E.OUTCOMES[o] for o in out] == ["MISSING_RULE", "TYPE_MISMATCH"]

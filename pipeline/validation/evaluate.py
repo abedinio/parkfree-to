@@ -100,7 +100,8 @@ class Model:
             cls[k] = inv.reshape(-1)
             rep.append(list(first))
         self.cls, self.rep = cls, rep
-        self.row_of: dict[int, int] = {}
+        self.keys = np.zeros(0, np.int64)        # sorted (rule set, day class) keys with a profile
+        self.key_rows = np.zeros(0, np.int64)
         self.P = np.zeros((4096, SLOTS), dtype=np.int16)
         self.n_prof = 0
         self.label_id: dict[str, int] = {}
@@ -149,18 +150,23 @@ class Model:
         """Label id of rule sets rs at (day index, 15-minute slot)."""
         didx = np.clip(didx, 0, self.nd - 1)
         key = rs.astype(np.int64) * 4096 + self.cls[rs, didx]
-        uniq, inv = np.unique(key, return_inverse=True)
-        rows = np.empty(len(uniq), np.int64)
-        for i, k in enumerate(uniq.tolist()):
-            r = self.row_of.get(k)
-            if r is None:
+        pos = np.searchsorted(self.keys, key)
+        pos_c = np.minimum(pos, len(self.keys) - 1)
+        miss = (len(self.keys) == 0) | (self.keys[pos_c] != key) if len(self.keys) else np.ones(len(key), bool)
+        if miss.any():
+            new = np.unique(key[miss])
+            rows = np.empty(len(new), np.int64)
+            for i, k in enumerate(new.tolist()):
                 if self.n_prof >= len(self.P):
                     self.P = np.vstack([self.P, np.zeros_like(self.P)])
                 self.P[self.n_prof] = self._profile(k // 4096, k % 4096)
-                r = self.row_of[k] = self.n_prof
+                rows[i] = self.n_prof
                 self.n_prof += 1
-            rows[i] = r
-        return self.P[rows[inv], slot]
+            keys = np.concatenate([self.keys, new])
+            order = np.argsort(keys, kind="stable")
+            self.keys, self.key_rows = keys[order], np.concatenate([self.key_rows, rows])[order]
+            pos = np.searchsorted(self.keys, key)
+        return self.P[self.key_rows[pos], slot]
 
     def tables(self, entries: list[dict], fam_agree: dict, agree_any_nonfree=False):
         """Boolean tables over labels: agree[fam, label], exact[entry, label], restricted, unknown."""
@@ -197,20 +203,23 @@ def ticket_arrays(t: pd.DataFrame, m: Model) -> dict:
     return dict(idx=t.index.values, cid=t.cid.values.astype(np.int64),
                 side=np.select([t.side.values == "L", t.side.values == "R"], [0, 1], -1).astype(np.int8),
                 lo=mm - pr, hi=mm + pr, didx=days, slot=mins // 15,
+                # windowed forms (offset, intersection) already carry their uncertainty: no extra tolerance
+                tolx=np.where(window, 0.0, 1.0),
                 fam=t.family.astype(str).map(FAM).values.astype(np.int8), entry=t.entry.values.astype(np.int64))
 
 
-def pairs(T: dict, m: Model, sel: np.ndarray, reach: float) -> pd.DataFrame:
+def pairs(T: dict, m: Model, sel: np.ndarray, reach: float, reach_tol: float = 0.0) -> pd.DataFrame:
     """Ticket x curb-piece pairs on the same centreline edge within `reach` metres."""
     tk = pd.DataFrame({"t": sel, "cid": T["cid"][sel]})
     pc = pd.DataFrame({"p": np.arange(len(m.cid)), "cid": m.cid})
     j = tk.merge(pc, on="cid", how="inner")
     t, p = j.t.values, j.p.values
     dist = np.maximum.reduce([np.zeros(len(t)), m.a[p] - T["hi"][t], T["lo"][t] - m.b[p]])
-    keep = dist <= reach
+    keep = dist <= reach - (1 - T["tolx"][t]) * reach_tol
     t, p, dist = t[keep], p[keep], dist[keep]
     same = (T["side"][t] == -1) | (m.side[p] == T["side"][t])
-    return pd.DataFrame({"t": t, "p": p, "dist": dist, "same": same})
+    overlap = np.minimum(T["hi"][t], m.b[p]) - np.maximum(T["lo"][t], m.a[p])
+    return pd.DataFrame({"t": t, "p": p, "dist": dist, "same": same, "overlap": overlap})
 
 
 @dataclass
@@ -219,6 +228,7 @@ class Settings:
     near_time_min: int = 60
     near_pos_m: float = 30.0
     near_miss: bool = True
+    window_min_overlap_m: float = 5.0     # windowed tickets: a piece must overlap the window by a car length
     agree_any_nonfree: bool = False
 
 
@@ -232,7 +242,8 @@ def ladder(T, m: Model, P: pd.DataFrame, s: Settings, fam_agree, entries, didx=N
     agree, exact, stricter, restricted, unknown = m.tables(entries, fam_agree, s.agree_any_nonfree)
     fam = T["fam"][t]
     ag = agree[fam, s0] | ((fam == FAM["hydrant"]) & m.hyd[p] & (not s.agree_any_nonfree))
-    in_tol = P.dist.values <= s.tol
+    tol_t = s.tol * T["tolx"][t]
+    in_tol = np.where(T["tolx"][t] > 0, P.dist.values <= tol_t, P.overlap.values >= s.window_min_overlap_m)
     same = P.same.values
 
     def any_by(mask):
@@ -250,7 +261,7 @@ def ladder(T, m: Model, P: pd.DataFrame, s: Settings, fam_agree, entries, didx=N
     out[has & unk] = O["MODEL_UNKNOWN"]
     out[has & res] = O["TYPE_MISMATCH"]
     if s.near_miss:
-        npos = any_by(ag & ~in_tol & (P.dist.values <= s.tol + s.near_pos_m))
+        npos = any_by(ag & ~in_tol & (P.dist.values <= tol_t + s.near_pos_m))
         out[has & npos] = O["NEAR_MISS_POSITION"]
         # time: +-60 min on the same day, and the same time on the 6 other weekdays
         open_ = has & ~a1 & ~a2
@@ -297,7 +308,7 @@ def evaluate(T, m: Model, s: Settings, fam_agree, entries, chunk=400_000, reach=
     reach = (s.tol + s.near_pos_m) if reach is None else reach
     for lo in range(0, n, chunk):
         sel = np.arange(lo, min(n, lo + chunk))
-        P = pairs(T, m, sel, reach)
+        P = pairs(T, m, sel, reach, s.tol)
         r = ladder(T, m, P, s, fam_agree, entries, didx, slot)
         parts.append({k: v[sel] for k, v in r.items()})
     for k in res:

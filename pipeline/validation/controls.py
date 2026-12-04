@@ -58,6 +58,7 @@ def random_curb(Ts: dict, ward: np.ndarray, piece_ward: np.ndarray, m: E.Model, 
         cid[idx], side[idx] = m.cid[pk], m.side[pk]
         pos[idx] = m.a[pk] + rng.random(len(idx)) * L[pk]
     Tl["cid"], Tl["side"], Tl["lo"], Tl["hi"] = cid, side, pos, pos.copy()
+    Tl["tolx"] = np.ones(len(cid))
     return Tl
 
 
@@ -94,7 +95,7 @@ def run(T: dict, groups: np.ndarray, m: E.Model, s: E.Settings, fam_agree, entri
         runs["time"].append(E.evaluate(Ts, m, s, fam_agree, entries, didx=Ts["didx"][p], slot=Ts["slot"][p])["outcome"])
         q = permute_within(gs, rng)
         Tl = dict(Ts)
-        for k in ("cid", "side", "lo", "hi"):
+        for k in ("cid", "side", "lo", "hi", "tolx"):
             Tl[k] = Ts[k][q]
         runs["location"].append(E.evaluate(Tl, m, s, fam_agree, entries)["outcome"])
         if ward is not None:

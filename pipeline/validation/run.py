@@ -178,7 +178,8 @@ def main(sample: int | None = None, years=None, skip_controls=False):
     m = E.load_model()
     log("model ready")
     T = E.ticket_arrays(x, m)
-    s = E.Settings(tol=CFG["position_tolerance_m"], near_time_min=V["near_miss_time_min"], near_pos_m=V["near_miss_position_m"])
+    s = E.Settings(tol=CFG["position_tolerance_m"], near_time_min=V["near_miss_time_min"], near_pos_m=V["near_miss_position_m"],
+                   window_min_overlap_m=V["window_min_overlap_m"])
     res = E.evaluate(T, m, s, fa, en)
     ev = attach(x, T, res, m)
     ev["w_ticket"] = 1.0
@@ -193,7 +194,8 @@ def main(sample: int | None = None, years=None, skip_controls=False):
 
     curve = []
     for tol in V["tolerance_curve_m"]:
-        r = E.evaluate(T, m, E.Settings(tol=tol, near_time_min=V["near_miss_time_min"], near_pos_m=V["near_miss_position_m"]), fa, en)["outcome"]
+        r = E.evaluate(T, m, E.Settings(tol=tol, near_time_min=V["near_miss_time_min"], near_pos_m=V["near_miss_position_m"],
+                                        window_min_overlap_m=V["window_min_overlap_m"]), fa, en)["outcome"]
         for f in E.FAMS:
             sel = (T["fam"] == E.FAM[f]) & (r != E.O["NO_CURB"])
             n = max(sel.sum(), 1)
@@ -240,16 +242,14 @@ def main(sample: int | None = None, years=None, skip_controls=False):
     hold = permit_holdout(x, m, fa, en) if {2023, 2024, 2025} <= set(map(int, years)) else None
     log("permit holdout done")
 
-    import pathlib
     unl_path = data.WORK / "unlocated_rules.parquet"
     if not unl_path.exists():
         from ..compile import unlocated_only
         unlocated_only()
     unl = pd.read_parquet(unl_path)
     hc = V["hotspot"]
-    h = hotspots.find(ev, hc)
-    h = hotspots.label(h, g.edges, unl)
-    tk = h.attrs.get("tickets")
+    h, hot_tickets = hotspots.find(ev, hc)
+    h = hotspots.label(h, hot_tickets, g.edges, unl)
     log(f"{len(h):,} hotspots")
 
     # what fixing each cause would clear (hotspot tickets and curb-days)

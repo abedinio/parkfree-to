@@ -47,6 +47,8 @@ validation:
   tolerance_curve_m: [5, 10, 15, 25, 40]   # the main run uses position_tolerance_m above
   near_miss_time_min: 60                    # NEAR_MISS_TIME: agreeing state within +-60 min, or same time other weekdays
   near_miss_position_m: 30                  # NEAR_MISS_POSITION: agreeing state within 30 m beyond the tolerance
+  window_min_overlap_m: 5                   # offset/intersection tickets (10-50 m windows, no extra tolerance): a curb
+                                            # piece counts only if it overlaps the window by a car length
   bootstrap_resamples: 1000                 # 95% CIs, clustered by centreline segment
   primary_family: signed_prohibition
   primary_weighting: curb_day               # one vote per curb piece x day
