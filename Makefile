@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: all setup data rules paid compile tiles offstreet offstreet-data greenp operator-rates qa validate live test web clean
+.PHONY: all setup data rules paid compile tiles offstreet offstreet-data greenp operator-rates signs qa validate live test web clean
 
 all: data rules paid compile greenp tiles offstreet-data offstreet qa test
 
@@ -33,6 +33,9 @@ greenp:           ## Green P car parks + current rates -> web/data/greenp.json (
 
 operator-rates:   ## Rates for named-operator lots (Impark, Indigo, GO...) collected from operator sites: RATES=file.json -> web/data/operator_rates.json
 	$(PY) -m pipeline.operator_rates "$(RATES)"
+
+signs:            ## Mapillary map features in config signs.areas -> data/raw/mapillary/ (needs MAPILLARY_TOKEN in .env; not part of all)
+	$(PY) -m pipeline.signs.fetch
 
 offstreet-data:   ## Off-street sources: Green P open data + OpenStreetMap parking (Overpass, with retries)
 	$(PY) -m pipeline.offstreet.fetch

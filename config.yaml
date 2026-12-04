@@ -79,3 +79,13 @@ validation:
   # regression gate (tests/test_validation_gate.py, weekly rebuild): loose enough for normal by-law updates
   tolerance_pts: 3.0                        # fail if the primary permissive-error rate rises by more than this
   min_lift: 1.0                             # fail if the time-control agreement lift falls to 1 (timing no better than chance); observed ~1.03
+
+# Street-level sign check (make signs; docs/sign_check_report.md). Mapillary token: MAPILLARY_TOKEN in .env, never here.
+signs:
+  areas:                                   # [min_lat, max_lat, min_lon, max_lon]
+    uoft_queens_park: [43.6585, 43.6670, -79.3990, -79.3885]
+    uoft_west_nearby: [43.6585, 43.6670, -79.4040, -79.3990]
+    gardiner_waterfront: [43.6330, 43.6480, -79.4060, -79.3600]
+  chunk_deg: 0.005                         # bbox chunks; the API requires < 0.01 square degrees per call
+  min_last_seen: 2022                      # drop signs not seen since this year
+  snap_m: 15                               # sign -> nearest parkable centreline edge
