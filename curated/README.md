@@ -23,23 +23,26 @@ Curated rows get **high** confidence in the app, so only add what you have check
 If the correction is about the lot itself (it closed, access changed, wrong outline), please also fix it in
 OpenStreetMap so everyone benefits; the app's "Report a correction" link opens an OSM note at the lot.
 
-## Curb rules
+## Curb rules from street signs
 
-`curb_overrides.csv` collects curb rules a person has checked against the signs, usually after reviewing a row
-of `docs/observe_review.csv` (the curb observation check, `make observe`) and marking it Accept. **It is not
-read by the build yet**: nothing changes on the map until wiring it in is approved, and even then only rows
-that are in this file. The observe check itself never writes here.
+`curb_overrides.csv` holds parking signs read from Mapillary street photos and **confirmed by a person** on the
+local sign review page (`make sign-review`, see `pipeline/signread`). The build (`pipeline/compile.py`) uses a row
+**only on curbs that have no by-law rule** (today shown as the 3-hour default, "Unknown: check signs" or "Not in
+City by-laws"). Where the City's by-laws have a rule, the by-law wins and the row is ignored (counted in
+`docs/data_notes.md`). Computer vision only pre-fills the review page; nothing reaches this file unconfirmed.
 
 | Column | Meaning |
 |---|---|
-| `cid`, `side` | Centreline id and side (`L`/`R`), as in the review CSV |
-| `a`, `b` | Optional: metres along the centreline the rule covers; empty = the whole side |
-| `code` | `NO_STOPPING`, `NO_STANDING`, `NO_PARKING`, `PAID`, `FREE_LIMIT`, `PERMIT` or `FREE` |
-| `days`, `start`, `end` | e.g. `Mo-Fr`, `07:00`, `09:00`; empty = at all times |
-| `text` | The sign as read, e.g. `No Stopping 7-9 am Mon-Fri` |
-| `source` | Link to the photo that shows the sign (`https://www.mapillary.com/app/?pKey=<image_id>`) or a site visit |
-| `source_date` | Date of the photo or visit |
-| `observe_flag` | The flag that led here, e.g. `FREE_BUT_NEVER_PARKED` |
+| `cid`, `side` | Centreline id and side (`L`/`R`) |
+| `a`, `b` | Optional: metres along the centreline the sign covers; empty = the whole curb piece side |
+| `code` | `NO_STOPPING`, `NO_STANDING`, `NO_PARKING`, `FREE_LIMIT`, `PAID` or `PERMIT` |
+| `times` | As on the sign, e.g. `7:30AM - 6:30PM MON - FRI`; `Anytime` or empty = at all times |
+| `max_hours` | Time limit for `FREE_LIMIT` / `PAID`, e.g. `2` |
+| `text` | The sign as read |
+| `source` | Link to the photo: `https://www.mapillary.com/app/?pKey=<image_id>` |
+| `source_date` | Date of the photo |
+| `credit` | Mapillary username of the photographer (shown in the app with the CC BY-SA 4.0 credit) |
+| `sign_id` | Id from the review page (keeps re-reviews from adding duplicates) |
 | `note` | Anything else the reviewer saw |
 
 Link to photos; never copy them into the repo. Mapillary images are CC BY-SA 4.0 by their contributors.

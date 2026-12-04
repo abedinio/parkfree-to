@@ -165,3 +165,24 @@ observe:
   rank_hotspot_bonus: 0.5
   timezone: America/Toronto
   travel_lane_min_share: 0.6               # lane use = travel if >= this share of curbside vehicles are moving
+
+# Reading parking signs from Mapillary photos for curbs with no by-law rule (python -m pipeline.signread; not part of
+# make all). Computer vision only pre-fills; every sign is confirmed on the local review page before it reaches
+# curated/curb_overrides.csv, and the build uses those rows only on curbs with no by-law rule.
+signread:
+  areas: [map1_uoft, map2_waterfront]      # observe.areas to search (photos come from the observe image cache)
+  near_m: 30                               # photos taken within this of a no-rule curb piece
+  max_images_per_piece: 12                 # nearest first, at most this many per piece
+  sign_classes: [object--traffic-sign--front, object--traffic-sign--information-parking, regulatory--no-parking,
+                 regulatory--no-stopping, regulatory--no-standing, complementary--]
+  min_sign_px: 36                          # sign outline at least this tall in the 2048 px photo (smaller is unreadable)
+  crop_pad: 0.15                           # padding around the sign, share of its size
+  ocr_upscale: 4                           # enlarge crops before text recognition
+  sign_height_m: 0.45                      # Ontario parking sign plate (30 x 45 cm): distance from its apparent height
+  max_sign_m: 20                           # ignore signs estimated further away
+  snap_m: 12                               # sign ground point -> curb piece (sign posts stand just behind the curb)
+  long_piece_m: 150                        # on curb pieces longer than this the review pre-fills a stretch of
+  sign_reach_m: 60                         # ...this many metres either side of the sign instead of the whole piece
+  cluster_m: 8                             # sightings of one curb side within this and of the same type = one sign
+  red_min: 0.06                            # share of red pixels for a prohibition sign (red ring / slash)
+  green_min: 0.04                          # share of green pixels for a permissive parking sign (green P)
