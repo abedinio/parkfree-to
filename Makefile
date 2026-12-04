@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: all setup data rules paid compile tiles offstreet offstreet-data greenp qa validate live test web clean
+.PHONY: all setup data rules paid compile tiles offstreet offstreet-data greenp operator-rates qa validate live test web clean
 
 all: data rules paid compile greenp tiles offstreet-data offstreet qa test
 
@@ -30,6 +30,9 @@ tiles:            ## Step 7: static JSON tiles, search index, meta
 
 greenp:           ## Green P car parks + current rates -> web/data/greenp.json (FILE=saved.json or CSV=rates.csv to skip the fetch; a failure keeps the last good file)
 	-$(PY) -m pipeline.greenp $(if $(FILE),--from-file $(FILE),) $(if $(CSV),--from-csv "$(CSV)",)
+
+operator-rates:   ## Rates for named-operator lots (Impark, Indigo, GO...) collected from operator sites: RATES=file.json -> web/data/operator_rates.json
+	$(PY) -m pipeline.operator_rates "$(RATES)"
 
 offstreet-data:   ## Off-street sources: Green P open data + OpenStreetMap parking (Overpass, with retries)
 	$(PY) -m pipeline.offstreet.fetch
