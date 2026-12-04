@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign review (local)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root { --fg:#1d1d1b; --mut:#6b6b66; --line:#ddd; --acc:#0b6e4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; color:var(--fg); background:#fafaf8; display:grid;
+         grid-template-columns:320px 1fr; grid-template-rows:auto 1fr; height:100vh; }
+  header { grid-column:1/3; display:flex; gap:12px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:15px; margin:0 8px 0 0; }
+  button, select, input, textarea { font:inherit; }
+  button { padding:5px 12px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
+  button.acc { background:var(--acc); color:#fff; border-color:var(--acc); }
+  #list { overflow:auto; border-right:1px solid var(--line); }
+  .it { padding:7px 12px; border-bottom:1px solid #eee; cursor:pointer; }
+  .it.sel { background:#e8f3ee; }
+  .it .c { font-size:11px; font-weight:600; color:var(--mut); }
+  .tag { float:right; font-size:11px; padding:1px 6px; border-radius:8px; background:#eee; }
+  .tag.accept { background:#cdebd9; } .tag.reject { background:#f6d3cf; } .tag.skip { background:#f4e7c2; }
+  main { overflow:auto; padding:12px 16px; display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:16px; align-content:start; }
+  h2 { font-size:16px; margin:0 0 4px; }
+  .meta { color:var(--mut); margin:2px 0; }
+  .shots { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+  .shot { width:300px; }
+  .shot img.sign { max-width:300px; max-height:220px; display:block; background:#ddd; }
+  .shot img.ctx { width:300px; display:block; margin-top:4px; }
+  .cap { font-size:12px; color:var(--mut); }
+  #map { height:260px; border:1px solid var(--line); }
+  form label { display:block; margin-top:8px; font-size:12px; color:var(--mut); }
+  form input, form select, form textarea { width:100%; padding:4px 6px; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .acts { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  #err { color:#b00020; margin-top:6px; }
+  .credit { font-size:11px; color:var(--mut); margin-top:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Parking sign review</h1>
+  <select id="filt"><option value="">All</option><option value="open">Not reviewed</option><option>accept</option><option>reject</option><option>skip</option></select>
+  <span id="prog" class="meta"></span>
+  <span class="meta" style="margin-left:auto">Keys: A accept · R not a parking sign · S skip · J/K next/previous</span>
+</header>
+<div id="list"></div>
+<main>
+  <div id="left"><p class="meta">Pick a sign on the left.</p></div>
+  <div>
+    <div id="map"></div>
+    <form id="f" onsubmit="return false">
+      <label>Sign type</label>
+      <select name="code"><option value="">-</option><option>NO_STOPPING</option><option>NO_STANDING</option><option>NO_PARKING</option><option>FREE_LIMIT</option><option>PAID</option><option>PERMIT</option></select>
+      <label>Times (as on the sign; empty = at all times)</label><input name="times" placeholder="e.g. 7:30AM - 6:30PM MON - FRI  (empty = at all times)">
+      <div class="row"><div><label>Max hours</label><input name="max_hours" placeholder="e.g. 2"></div>
+        <div><label>From m (empty = piece start)</label><input name="a"></div><div><label>To m (empty = piece end)</label><input name="b"></div></div>
+      <label>Sign text</label><input name="text">
+      <label>Note</label><textarea name="note" rows="2"></textarea>
+      <div class="acts"><button class="acc" data-d="accept">Accept (A)</button><button data-d="reject">Not a parking sign (R)</button><button data-d="skip">Skip (S)</button></div>
+      <div id="err"></div>
+    </form>
+  </div>
+</main>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+let D, cur = -1, shown = [];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/positron', center: [-79.39, 43.65], zoom: 14 });
+const empty = { type: 'FeatureCollection', features: [] };
+map.on('load', () => {
+  map.addSource('c', { type: 'geojson', data: empty }); map.addSource('s', { type: 'geojson', data: empty });
+  map.addLayer({ id: 'c', type: 'line', source: 'c', paint: { 'line-width': 6, 'line-color': '#d7263d' } });
+  map.addLayer({ id: 's', type: 'circle', source: 's', paint: { 'circle-radius': 6, 'circle-color': '#0b6e4f', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+});
+async function load() { D = await (await fetch('signs.json')).json(); list(); if (cur < 0 && shown.length) show(shown[0]); }
+function status(s) { return D.decisions[s.id]?.decision || ''; }
+function list() {
+  const f = $('#filt').value;
+  shown = D.signs.map((s, i) => i).filter((i) => { const st = status(D.signs[i]); return !f || (f === 'open' ? !st : st === f); });
+  $('#list').innerHTML = shown.map((i) => { const s = D.signs[i], st = status(s);
+    return `<div class="it${i === cur ? ' sel' : ''}" data-i="${i}">${st ? `<span class="tag ${st}">${st}</span>` : ''}<div class="c">${s.code.replace(/_/g, ' ')} · ${s.conf}</div>${esc(s.street)} (${s.side})<div class="meta">${esc(s.cross.filter(Boolean).join(' to '))}</div></div>`; }).join('');
+  document.querySelectorAll('.it').forEach((el) => el.onclick = () => show(+el.dataset.i));
+  $('#prog').textContent = `${Object.keys(D.decisions).length}/${D.signs.length} reviewed · ${Object.values(D.decisions).filter((d) => d.decision === 'accept').length} accepted`;
+}
+function show(i) {
+  cur = i; const s = D.signs[i], d = D.decisions[s.id] || {};
+  $('#left').innerHTML = `<h2>${esc(s.street)}, ${s.side} side</h2>
+    <div class="meta">${esc(s.cross.filter(Boolean).join(' to '))} · cid ${s.cid} · piece ${Math.round(s.a)}–${Math.round(s.b)} m · sign at ~${Math.round(s.m)} m</div>
+    <div class="meta"><b>App today:</b> ${esc(s.rules_now.join(', '))} (no by-law rule)</div>
+    <div class="meta"><b>Read as:</b> ${s.code} (${s.conf}: ${esc(s.why)}) · times ${s.times_read ? esc(s.times) : 'not read'}${s.max_hours ? ` · max ${s.max_hours} h` : ''}</div>
+    <div class="meta"><b>Text:</b> ${esc(s.text) || '(none)'}</div>
+    <div class="shots">${s.sightings.map((g) => `<div class="shot"><img class="sign" src="crop/${g.image_id}_${g.k}.png"><img class="ctx" src="crop/${g.image_id}_${g.k}_ctx.jpg">
+      <div class="cap">${new Date(g.when).toISOString().slice(0, 10)} · ${g.px}px · ~${g.dist} m · <a href="https://www.mapillary.com/app/?pKey=${g.image_id}" target="_blank" rel="noopener">open on Mapillary</a></div></div>`).join('')}</div>
+    <p class="credit">Photos: Mapillary contributors (${esc([...new Set(s.sightings.map((g) => g.creator))].join(', '))}), CC BY-SA 4.0.</p>`;
+  const F = $('#f');
+  F.code.value = d.code ?? s.code; F.times.value = d.times ?? (s.times_read ? s.times : '');
+  F.max_hours.value = d.max_hours ?? (s.max_hours || ''); F.text.value = d.text ?? s.text; F.a.value = d.a ?? s.extent[0]; F.b.value = d.b ?? s.extent[1]; F.note.value = d.note ?? '';
+  $('#err').textContent = '';
+  const go = () => { map.getSource('c').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: s.coords } });
+    map.getSource('s').setData({ type: 'Feature', geometry: { type: 'Point', coordinates: s.sign_pt } });
+    map.fitBounds(s.coords.concat([s.sign_pt]).reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(s.sign_pt, s.sign_pt)), { padding: 50, maxZoom: 18 }); };
+  map.loaded() ? go() : map.once('load', go);
+  list();
+}
+async function decide(decision) {
+  if (cur < 0) return; const s = D.signs[cur], F = $('#f');
+  const body = { id: s.id, decision, code: F.code.value, times: F.times.value, max_hours: F.max_hours.value, text: F.text.value, a: F.a.value, b: F.b.value, note: F.note.value };
+  const r = await (await fetch('decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+  if (r.error) { $('#err').textContent = r.error; return; }
+  D.decisions[s.id] = body; step(1);
+}
+function step(n) { const j = shown.indexOf(cur); list(); if (shown.length) show(shown[Math.max(0, Math.min(shown.length - 1, (j < 0 ? 0 : j + n)))]); }
+document.querySelectorAll('.acts button').forEach((b) => b.onclick = () => decide(b.dataset.d));
+document.addEventListener('keydown', (e) => { if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  ({ a: () => decide('accept'), r: () => decide('reject'), s: () => decide('skip'), j: () => step(1), k: () => step(-1) })[e.key]?.(); });
+$('#filt').onchange = list;
+load();
+</script>
+</body>
+</html>

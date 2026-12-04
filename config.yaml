@@ -79,3 +79,110 @@ validation:
   # regression gate (tests/test_validation_gate.py, weekly rebuild): loose enough for normal by-law updates
   tolerance_pts: 3.0                        # fail if the primary permissive-error rate rises by more than this
   min_lift: 1.0                             # fail if the time-control agreement lift falls to 1 (timing no better than chance); observed ~1.03
+
+# Street-level sign check (make signs; docs/sign_check_report.md). Mapillary token: MAPILLARY_TOKEN in .env, never here.
+signs:
+  areas:                                   # [min_lat, max_lat, min_lon, max_lon]
+    uoft_queens_park: [43.6585, 43.6670, -79.3990, -79.3885]
+    uoft_west_nearby: [43.6585, 43.6670, -79.4040, -79.3990]
+    gardiner_waterfront: [43.6330, 43.6480, -79.4060, -79.3600]
+  chunk_deg: 0.005                         # bbox chunks; the API requires < 0.01 square degrees per call
+  min_last_seen: 2022                      # drop signs not seen since this year
+  snap_m: 15                               # sign -> nearest parkable centreline edge
+
+# Curb observation check from Mapillary street photos (make observe; docs/observe_report.md). Not part of make all.
+observe:
+  areas:                                   # [min_lat, max_lat, min_lon, max_lon]
+    map1_uoft: [43.6585, 43.6670, -79.3990, -79.3885]
+    map2_waterfront: [43.6330, 43.6480, -79.4060, -79.3600]
+    control_little_italy: [43.6520, 43.6605, -79.4250, -79.4145]   # control: app probably right here
+  control_areas: [control_little_italy]
+  chunk_deg: 0.005
+  min_year: 2022                           # images captured since Jan 1 of this year
+  min_quality: 0.3                         # drop images with quality_score below this (dark, blurry); null = keep
+  workers: 4                               # parallel API requests
+  cap_per_side_month: 20                   # max images per curb side per calendar month (one long sequence can't dominate)
+  keep_classes:                            # detection values kept from each image (prefix match)
+    - object--vehicle--
+    - construction--barrier--curb
+    - construction--flat--sidewalk
+    - construction--flat--bike-lane
+    - construction--flat--road
+    - construction--flat--parking
+    - construction--flat--curb-cut
+    - marking--discrete--crosswalk
+    - marking--discrete--symbol--bicycle
+    - construction--barrier--temporary
+    - object--traffic-cone
+    - object--fire-hydrant
+    - object--parking-meter
+  vehicle_classes: [object--vehicle--car, object--vehicle--truck, object--vehicle--caravan, object--vehicle--trailer,
+                    object--vehicle--other-vehicle]
+  ignore_vehicles: [object--vehicle--bus, object--vehicle--on-rails, object--vehicle--boat, object--vehicle--bicycle,
+                    object--vehicle--motorcycle, object--vehicle--wheeled-slow]
+  delivery_classes: [object--vehicle--truck, object--vehicle--caravan, object--vehicle--trailer]
+  # geometry
+  camera_height_m: 2.5                     # camera height for distance from a box's bottom edge; calibrated on 294 City
+                                           # hydrants seen in panoramas (2.0 m gave 0.78x the true distance)
+  perspective_distance_scale: 2.3          # phone/dashcam images: estimates were 0.43x true on 31 hydrants (camera tilt)
+  pano_center_bearing_offset_deg: 0        # bearing of the panorama's centre column relative to computed_compass_angle
+  max_vehicle_distance_m: 25
+  ego_bottom_y: {pano: 0.78, perspective: 0.9}   # boxes reaching below this (normalised y) are the capture car's own
+                                           # hood (spherical cameras on a roof see it all round the bottom)
+  skip_camera_on: [Expressway, Expressway Ramp]  # photos whose nearest centreline is one of these (the Gardiner)
+  skip_camera_m: 10                        # ...within this distance look down on the streets below: skip them
+  min_box_px: 12                           # ignore tiny boxes (normalised to a 1024 px wide image)
+  max_lateral_m: 14                        # vehicle ground point -> nearest parkable centreline within this (road half-width + lane)
+  observe_radius_m: 15                     # a photo 'sees' curb pieces within this distance of the camera
+  intersection_clear_m: 12                 # vehicles this close to an intersection node are not scored as parked
+  # parked score: weights of the reasons (sum to 1)
+  parked_weights: {beside_curb: 0.35, side_on: 0.2, static: 0.35, away_from_intersection: 0.1}
+  side_on_deg: [55, 125]                   # relative bearing (abs) where a curbside car is seen side-on
+  static_tol_move_frac: 0.45               # same car in a later frame: ground positions within this share of the camera's
+                                           # move (a car keeping pace moves as far as the camera; a parked one not at all;
+                                           # single-frame position errors are 3-5 m, frames are ~10 m apart)
+  static_tol_m: 3.0                        # ...but at least this
+  static_tol_max_m: 6.0                    # ...and at most this
+  curb_gap_full_m: 3.0                     # beside_curb = 1 when visible curb/sidewalk edge is within this of the
+  curb_gap_zero_m: 6.0                     # ...vehicle's ground point (a car's width), falling to 0 at this
+  static_min_camera_move_m: 4.0            # ...while the camera moved at least this much
+  static_frames: 3                         # look this many frames ahead in the sequence
+  parked_min_score: 0.6                    # a detection counts as a parked car at or above this
+  # flags
+  min_photos: 3                            # K
+  min_days: 2                              # D
+  never_parked_max_share: 0.0              # FREE_BUT_NEVER_PARKED: share of photos with a parked car <= this
+  often_parked_min_share: 0.5              # PROHIBITED_BUT_OFTEN_PARKED: share of photos with a parked car >= this
+  often_parked_min_days: 2
+  paid_meter_radius_m: 50
+  paid_evidence: [object--parking-meter, object--traffic-sign--information-parking, regulatory--parking-restrictions--g1]
+  bike_min_photos: 2                       # BIKE_OR_BUS_LANE: bike-lane pixels at the curb in at least this many photos
+  bike_max_parked_share: 0.1               # ...and parked cars in at most this share (a bike lane beside parked cars is fine)
+  min_piece_m: 15                          # photo-based flags only on curb pieces at least this long (shorter ones are
+                                           # corners and driveway gaps)
+  paid_image_detection_m: 50               # PAID_NO_METER: a parking meter detected in a photo taken within this of the
+                                           # piece also counts as evidence (Mapillary maps few pay machines)
+  rank_hotspot_bonus: 0.5
+  timezone: America/Toronto
+  travel_lane_min_share: 0.6               # lane use = travel if >= this share of curbside vehicles are moving
+
+# Reading parking signs from Mapillary photos for curbs with no by-law rule (python -m pipeline.signread; not part of
+# make all). Computer vision only pre-fills; every sign is confirmed on the local review page before it reaches
+# curated/curb_overrides.csv, and the build uses those rows only on curbs with no by-law rule.
+signread:
+  areas: [map1_uoft, map2_waterfront]      # observe.areas to search (photos come from the observe image cache)
+  near_m: 30                               # photos taken within this of a no-rule curb piece
+  max_images_per_piece: 12                 # nearest first, at most this many per piece
+  sign_classes: [object--traffic-sign--front, object--traffic-sign--information-parking, regulatory--no-parking,
+                 regulatory--no-stopping, regulatory--no-standing, complementary--]
+  min_sign_px: 36                          # sign outline at least this tall in the 2048 px photo (smaller is unreadable)
+  crop_pad: 0.15                           # padding around the sign, share of its size
+  ocr_upscale: 4                           # enlarge crops before text recognition
+  sign_height_m: 0.45                      # Ontario parking sign plate (30 x 45 cm): distance from its apparent height
+  max_sign_m: 20                           # ignore signs estimated further away
+  snap_m: 12                               # sign ground point -> curb piece (sign posts stand just behind the curb)
+  long_piece_m: 150                        # on curb pieces longer than this the review pre-fills a stretch of
+  sign_reach_m: 60                         # ...this many metres either side of the sign instead of the whole piece
+  cluster_m: 8                             # sightings of one curb side within this and of the same type = one sign
+  red_min: 0.06                            # share of red pixels for a prohibition sign (red ring / slash)
+  green_min: 0.04                          # share of green pixels for a permissive parking sign (green P)

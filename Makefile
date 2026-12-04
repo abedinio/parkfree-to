@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: all setup data rules paid compile tiles offstreet offstreet-data greenp operator-rates qa validate live test web clean
+.PHONY: all setup data rules paid compile tiles offstreet offstreet-data greenp operator-rates signs observe observe-review signread sign-review qa validate live test web clean
 
 all: data rules paid compile greenp tiles offstreet-data offstreet qa test
 
@@ -33,6 +33,24 @@ greenp:           ## Green P car parks + current rates -> web/data/greenp.json (
 
 operator-rates:   ## Rates for named-operator lots (Impark, Indigo, GO...) collected from operator sites: RATES=file.json -> web/data/operator_rates.json
 	$(PY) -m pipeline.operator_rates "$(RATES)"
+
+signs:            ## Mapillary map features in config signs.areas -> data/raw/mapillary/ (needs MAPILLARY_TOKEN in .env; not part of all)
+	$(PY) -m pipeline.signs.fetch
+
+observe:          ## Curb observation check from Mapillary photos (config observe:; needs MAPILLARY_TOKEN; not part of all) -> docs/observe_report.md + docs/observe_review.csv
+	$(PY) -m pipeline.observe.fetch
+	$(PY) -m pipeline.observe.compare
+	$(PY) -m pipeline.observe.report --images
+
+observe-review:   ## Local-only review page for the observe flags at http://127.0.0.1:8765/
+	$(PY) -m pipeline.observe.review
+
+signread:         ## Parking signs from Mapillary photos near curbs with no by-law rule (config signread:; needs MAPILLARY_TOKEN and macOS for text recognition; not part of all)
+	$(PY) -m pipeline.signread.candidates
+	$(PY) -m pipeline.signread.read
+
+sign-review:      ## Local-only page to confirm signs at http://127.0.0.1:8766/ -> curated/curb_overrides.csv (then make compile)
+	$(PY) -m pipeline.signread.review
 
 offstreet-data:   ## Off-street sources: Green P open data + OpenStreetMap parking (Overpass, with retries)
 	$(PY) -m pipeline.offstreet.fetch
