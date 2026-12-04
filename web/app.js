@@ -23,7 +23,7 @@ const S = {
 const LOTS = { list: [], byId: new Map(), sources: {}, ptiles: new Set(), pzoom: 14, polys: new Map(), loaded: new Set(), built: '' };
 // Green P car parks with current rates (web/data/greenp.json, pipeline/greenp.py)
 const GP = { list: [], byId: new Map(), fetched: null };
-const GP_COLOR = '#00703c';
+const GP_COLOR = '#2166ac';   // paid blue, as in the legend; green only when free at the chosen time
 const LOT_COLORS = { lfree: '#1b7a3a', lcust: '#1b7a3a', lpaid: '#2166ac', lpaidq: '#2166ac', lclosed: '#8a8a8a', lunk: '#8a8a8a' };
 const LOT_HOLLOW = ['lcust', 'lpaidq', 'lunk'];
 
@@ -520,7 +520,8 @@ function openGreenp(id, keep) {
   const h = gpHead(c, t);
   const stays = [[60, '1 h'], [120, '2 h'], [180, '3 h'], [480, '8 h'], [1440, '24 h']];
   const priceCells = stays.map(([m, lbl]) => { const e = gpEstimate(c, t, m); return `<div>${lbl}<b>${e == null ? '?' : dollars(e)}</b></div>`; }).join('');
-  const rows = (c.periods || []).map((p) => `<tr><th colspan="2">${esc(p.title || daysText(p.days))}</th></tr>` +
+  const head = (p) => (p.free ? 'Free parking' : (p.days ? daysText(p.days) : '') + (p.hol ? (p.days ? ' and holidays' : 'Holidays') : ''));
+  const rows = (c.periods || []).map((p) => `<tr><th colspan="2">${esc(head(p))}</th></tr>` +
     p.items.map((i) => { const k = i.text.lastIndexOf(': '); return k > 0 ? `<tr><td>${esc(i.text.slice(0, k))}</td><td>${esc(i.text.slice(k + 2))}</td></tr>` : `<tr><td colspan="2">${esc(i.text)}</td></tr>`; }).join('')).join('');
   const other = (c.unparsed || []).length ? `<tr><th colspan="2">Other rates (as posted)</th></tr>` + c.unparsed.map((u) => `<tr><td colspan="2">${esc(u)}</td></tr>`).join('') : '';
   const ev = (c.ev || []).length ? `<tr><th colspan="2">EV charging</th></tr>` + c.ev.flatMap((e) => e.rates.map((i) => `<tr><td colspan="2">${esc(i.text)}</td></tr>`)).join('') : '';
