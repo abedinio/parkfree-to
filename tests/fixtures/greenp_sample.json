@@ -1,0 +1,637 @@
+{
+ "_comment": "Car parks from the City Green P open data (2019, OGL-Toronto) in the shape of the Green P API. Car park 52 is changed to the current rates in the task description ($4.50 per half hour, $26 day maximum); car park 1 has a synthetic EV period and HTML alert; 9001 is a synthetic on-street EV charger.",
+ "carparks": [
+  {
+   "id": "52",
+   "address": "40 York Street",
+   "lat": "43.6455358",
+   "lng": "-79.38272369999999",
+   "rate_half_hour": "4.50",
+   "carpark_type": "garage",
+   "carpark_type_str": "Garage",
+   "is_ttc": false,
+   "capacity": "312",
+   "max_height": "1.90",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Friday",
+      "rates": [
+       {
+        "when": "Day Maximum (7am - 7pm)",
+        "rate": "$26.00"
+       },
+       {
+        "when": "Night Maximum (5pm - 7am)",
+        "rate": "$9.00"
+       }
+      ],
+      "notes": []
+     },
+     {
+      "title": "Saturday - Sunday",
+      "rates": [
+       {
+        "when": "Maximum per 12 hour period (Sat 7am - Mon 7am)",
+        "rate": "$9.00"
+       },
+       {
+        "when": "PLEASE BE ADVISED",
+        "rate": ""
+       }
+      ],
+      "notes": [
+       "THERE IS NO ELEVATOR AT THIS PARKING FACILITY - Not handicap accessible."
+      ]
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "520.00",
+   "monthly_permit_status": "available",
+   "payment_methods": [
+    "Bills",
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)",
+    "GreenP Express (Fast Track Card)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/52_40-york-street-concrete-repair-reduced-parking/"
+  },
+  {
+   "id": "801",
+   "address": "Kipling South Lot - 400 Munster Avenue",
+   "lat": "43.636572",
+   "lng": "-79.534117",
+   "rate_half_hour": "0.00",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": true,
+   "capacity": "1200",
+   "max_height": "",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Friday",
+      "rates": [
+       {
+        "when": "Flat Rate (5am - 3pm)",
+        "rate": "$6.00"
+       },
+       {
+        "when": "Flat Rate (3pm - 2am)",
+        "rate": "$2.00"
+       }
+      ],
+      "notes": []
+     },
+     {
+      "title": "Saturday - Sunday & Holidays",
+      "rates": [
+       {
+        "when": "(5am - 3pm)",
+        "rate": "FREE"
+       },
+       {
+        "when": "(3pm - 2am)",
+        "rate": "FREE"
+       }
+      ],
+      "notes": []
+     }
+    ],
+    "addenda": [
+     "NO PARKING FROM 2AM - 5AM EVERY NIGHT"
+    ]
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "GreenP Express (Fast Track Card)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/801_kipling-south-lot-400-munster-avenue/"
+  },
+  {
+   "id": "528",
+   "address": "5 Colonel Samuel Smith Park Drive",
+   "lat": "43.59788642956978",
+   "lng": "-79.52111938092321",
+   "rate_half_hour": "1.00",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": false,
+   "capacity": "52",
+   "max_height": "0.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Friday ",
+      "rates": [
+       {
+        "when": "Day Maximum (7am - 3pm)",
+        "rate": "NO MAXIMUM"
+       }
+      ],
+      "notes": []
+     },
+     {
+      "title": "FREE PARKING",
+      "rates": [
+       {
+        "when": "Monday - Friday",
+        "rate": "AFTER 3pm"
+       },
+       {
+        "when": "Saturday & Sunday",
+        "rate": "ALL DAY"
+       }
+      ],
+      "notes": []
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)",
+    "GreenP Express (Fast Track Card)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/528_5-colonel-samuel-smith-park-drive/"
+  },
+  {
+   "id": "230",
+   "address": "31A Parliament Street",
+   "lat": "43.649553",
+   "lng": "-79.361694",
+   "rate_half_hour": "2.25",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": false,
+   "capacity": "230",
+   "max_height": "0.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Sunday & Holidays",
+      "rates": [
+       {
+        "when": "Maximum (Any 10 hour Period)",
+        "rate": "$18.00"
+       }
+      ],
+      "notes": []
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)",
+    "GreenP Express (Fast Track Card)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/230_31a-parliament-street/"
+  },
+  {
+   "id": "116",
+   "address": "255 Kennedy Avenue",
+   "lat": "43.651680",
+   "lng": "-79.475119",
+   "rate_half_hour": "1.50",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": false,
+   "capacity": "56",
+   "max_height": "0.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "No Day Maximum",
+      "rates": [
+       {
+        "when": "Night Maximum (6pm - 7am)",
+        "rate": "$4.00"
+       }
+      ],
+      "notes": []
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/116_255-kennedy-avenue/"
+  },
+  {
+   "id": "225",
+   "address": "80 Clinton Street",
+   "lat": "43.656346",
+   "lng": "-79.414555",
+   "rate_half_hour": "1.50",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": false,
+   "capacity": "25",
+   "max_height": "0.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Thursday",
+      "rates": [
+       {
+        "when": "Day Maximum (2am - 6pm)",
+        "rate": "CLOSED"
+       },
+       {
+        "when": "Night Maximum (6pm - 2am)",
+        "rate": "$8.00"
+       }
+      ],
+      "notes": []
+     },
+     {
+      "title": "Friday",
+      "rates": [
+       {
+        "when": "Day Maximum (2am - 6pm)",
+        "rate": "CLOSED"
+       },
+       {
+        "when": "Night Maximum (6pm -7am)",
+        "rate": "$8.00"
+       }
+      ],
+      "notes": []
+     },
+     {
+      "title": "Saturday",
+      "rates": [
+       {
+        "when": "Day Maximum (7am - 6pm)",
+        "rate": "$6.00"
+       },
+       {
+        "when": "Night Maximum (6pm - 7am)",
+        "rate": "$8.00"
+       }
+      ],
+      "notes": []
+     },
+     {
+      "title": "Sunday ",
+      "rates": [
+       {
+        "when": "Day Maximum (7am - 6pm)",
+        "rate": "$6.00"
+       },
+       {
+        "when": "Night Maximum (6pm - 2am)",
+        "rate": "$8.00"
+       }
+      ],
+      "notes": []
+     },
+     {
+      "title": "Holidays",
+      "rates": [
+       {
+        "when": "Day Maximum (7am - 6pm)",
+        "rate": "$6.00"
+       },
+       {
+        "when": "Night Maximum (6pm - 2am)",
+        "rate": "$8.00"
+       }
+      ],
+      "notes": []
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)",
+    "GreenP Express (Fast Track Card)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/225_80-clinton-street/"
+  },
+  {
+   "id": "1",
+   "address": "20 Charles Street East",
+   "lat": "43.669282202140174",
+   "lng": "-79.3852894625656",
+   "rate_half_hour": "2.50 ",
+   "carpark_type": "garage",
+   "carpark_type_str": "Garage",
+   "is_ttc": false,
+   "capacity": "641",
+   "max_height": "2.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Sunday & Holidays",
+      "rates": [
+       {
+        "when": "Day Maximum (7am - 6pm)",
+        "rate": "$14.00"
+       },
+       {
+        "when": "Night Maximum (6pm - 7am)",
+        "rate": "$6.00"
+       }
+      ],
+      "notes": [
+       "Monthly Permits are no longer offered at this location."
+      ]
+     },
+     {
+      "title": "Electric Vehicle Charging",
+      "rates": [
+       {
+        "when": "Level 2 charging, per hour",
+        "rate": "$2.00"
+       }
+      ]
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Bills",
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)",
+    "GreenP Express (Fast Track Card)"
+   ],
+   "changing_rates": false,
+   "alert_box": "<p>Elevator <b>out of service</b> until Dec 15.</p>",
+   "slug": "https://parking.greenp.com/carpark/1_20-charles-street-east/"
+  },
+  {
+   "id": "133",
+   "address": "20 Prescott Avenue ",
+   "lat": "43.675143",
+   "lng": "-79.457513",
+   "rate_half_hour": "1.00",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": false,
+   "capacity": "7",
+   "max_height": "0.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Sunday",
+      "rates": [
+       {
+        "when": "Maximum (Any 24 hr Period)",
+        "rate": "$5.00"
+       }
+      ],
+      "notes": []
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/133_20-prescott-avenue-closed-until-may-30-for-construction/"
+  },
+  {
+   "id": "181",
+   "address": "1155 King Street West",
+   "lat": "43.637863",
+   "lng": "-79.424011",
+   "rate_half_hour": "2.00",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": false,
+   "capacity": "269",
+   "max_height": "0.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Sunday & Holidays",
+      "rates": [
+       {
+        "when": "Day Maximum (7am - 6pm)",
+        "rate": "$14.00"
+       },
+       {
+        "when": "Night Maximum (6pm - 7am)",
+        "rate": "$6.00"
+       },
+       {
+        "when": "Event Rate",
+        "rate": "$15"
+       }
+      ],
+      "notes": []
+     }
+    ],
+    "addenda": [
+     "Event Rate in effect when attended by a Cashier"
+    ]
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)",
+    "GreenP Express (Fast Track Card)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/181_1155-king-street-west/"
+  },
+  {
+   "id": "79",
+   "address": "405 Sherbourne Street",
+   "lat": "43.664520",
+   "lng": "-79.373502",
+   "rate_half_hour": "1.75",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": false,
+   "capacity": "110",
+   "max_height": "0.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Sunday",
+      "rates": [
+       {
+        "when": "Day Maximum (7 am - 7 pm)",
+        "rate": "$9.0"
+       }
+      ],
+      "notes": [
+       "0"
+      ]
+     },
+     {
+      "title": "Monday - Thursday",
+      "rates": [
+       {
+        "when": "Night Maximum (7 pm - 7 am)",
+        "rate": "$5.00"
+       }
+      ],
+      "notes": []
+     },
+     {
+      "title": "Friday - Sunday",
+      "rates": [
+       {
+        "when": "Night Maximum (7 pm - 7 am)",
+        "rate": "$10.00"
+       }
+      ],
+      "notes": []
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)"
+   ],
+   "changing_rates": true,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/79_405-sherbourne-street/"
+  },
+  {
+   "id": "106",
+   "address": "15 Denison Avenue",
+   "lat": "43.648412",
+   "lng": "-79.400307",
+   "rate_half_hour": "2.00",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": false,
+   "capacity": "120",
+   "max_height": "0.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "Monday - Sunday & Holidays",
+      "rates": [
+       {
+        "when": "Day Maximum (7am - 6pm)",
+        "rate": "NO MAXIMUM"
+       },
+       {
+        "when": "Night Maximum (6pm - 7am)",
+        "rate": "$8.00"
+       }
+      ],
+      "notes": [
+       "Carparks"
+      ]
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/106_15-denison-avenue/"
+  },
+  {
+   "id": "110",
+   "address": "1612 Danforth Avenue",
+   "lat": "43.683577",
+   "lng": "-79.322995",
+   "rate_half_hour": "1.50",
+   "carpark_type": "surface",
+   "carpark_type_str": "Surface",
+   "is_ttc": false,
+   "capacity": "25",
+   "max_height": "0.00",
+   "rate_details": {
+    "periods": [
+     {
+      "title": "nday - Sunday & Holidays",
+      "rates": [
+       {
+        "when": "Day Maximum (7am - 6pm)",
+        "rate": "$9.00"
+       },
+       {
+        "when": "Night Maximum (6pm - 7am)",
+        "rate": "$4.00"
+       }
+      ],
+      "notes": []
+     }
+    ],
+    "addenda": []
+   },
+   "monthly_permit_price": "",
+   "monthly_permit_status": "not_available",
+   "payment_methods": [
+    "Coins",
+    "Charge (Visa / Mastercard / American Express Only)"
+   ],
+   "changing_rates": false,
+   "alert_box": "",
+   "slug": "https://parking.greenp.com/carpark/110_1612-danforth-avenue/"
+  },
+  {
+   "id": "9001",
+   "address": "On-street EV charger - Synthetic Ave",
+   "lat": "43.65",
+   "lng": "-79.38",
+   "rate_half_hour": "",
+   "carpark_type": "onstreet_ev",
+   "carpark_type_str": "On-Street EV Charger",
+   "is_ttc": false,
+   "capacity": null,
+   "max_height": null,
+   "rate_details": {
+    "periods": []
+   },
+   "monthly_permit_price": null,
+   "monthly_permit_status": null,
+   "payment_methods": null,
+   "changing_rates": null,
+   "alert_box": null,
+   "slug": null
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+title	when	rate	expected	n
+Day Maximum (7am-6pm) for $8.00	Please Note	Garage Entrance via Shank Street.	note	1
+"Day Maximum until 6 PM - $25.00 (Entering 6 AM - 10 AM). 
+Day Maximum until 6 PM - $22.00 (Entering 10 AM - 6 PM)."	Night Maximum (6pm - 6am)	$6.00	night_max|1080-360|6.0	1
+"Day Maximum until 6 PM - $30.00 (Entering 7 AM - 10 AM). 
+Day Maximum until 6 PM - $20.00 (Entering 10 AM - 6 PM)."	Night Maximum (6 pm - 7 am)	$7.00	night_max|1080-420|7.0	1
+FREE PARKING	Monday - Friday	AFTER 3pm	free|900-1440|0.0	2
+FREE PARKING	Monday - Friday	AFTER 5pm	free|1020-1440|0.0	2
+FREE PARKING	Saturday & Sunday	ALL DAY	free|0-1440|0.0	4
+Friday	Day Maximum (2am - 6pm)	CLOSED	unparsed	1
+Friday	Night Maximum (6pm -7am)	$8.00	night_max|1080-420|8.0	1
+Friday - Saturday	Day Maximum (7am - 6pm)	$8.00	day_max|420-1080|8.0	1
+Friday - Saturday	Night Maximum (6pm - 7am)	$10.00	night_max|1080-420|10.0	1
+Friday - Sunday	Night Maximum (7 pm - 7 am)	$10.00	night_max|1140-420|10.0	1
+Holidays	Day Maximum (7am - 6pm)	$6.00	day_max|420-1080|6.0	1
+Holidays	Night Maximum (6pm - 2am)	$8.00	night_max|1080-120|8.0	1
+Monday - Friday	Day Maximum (7am - 3pm)	NO MAXIMUM	day_max|420-900	2
+Monday - Friday	Day Maximum (7am - 5pm)	NO MAXIMUM	day_max|420-1020	1
+Monday - Friday	Day Maximum (7am - 6pm)	$12.00	day_max|420-1080|12.0	1
+Monday - Friday	Day Maximum (7am - 6pm)	$20.00	day_max|420-1080|20.0	2
+Monday - Friday	Day Maximum (7am - 6pm)	$4.00	day_max|420-1080|4.0	1
+Monday - Friday	Day Maximum (7am - 6pm)	$6.00	day_max|420-1080|6.0	1
+Monday - Friday	Day Maximum (7am - 6pm)	NO MAXIMUM	day_max|420-1080	1
+Monday - Friday	Day Maximum (7am - 6pm)	Parking Permit Only	unparsed	1
+Monday - Friday	Day Maximum (7am - 7pm)	$25.00	day_max|420-1140|25.0	1
+Monday - Friday	Evening Rate (3pm - 2am)	$2.00	flat|900-120|2.0	2
+Monday - Friday	Flat Rate (3pm - 2am)	$2.00	flat|900-120|2.0	12
+Monday - Friday	Flat Rate (3pm -2am)	$2.00	flat|900-120|2.0	1
+Monday - Friday	Flat Rate (5am - 2am)	$7.00	flat|300-120|7.0	2
+Monday - Friday	Flat Rate (5am - 3pm)	$3.00	flat|300-900|3.0	2
+Monday - Friday	Flat Rate (5am - 3pm)	$4.00	flat|300-900|4.0	2
+Monday - Friday	Flat Rate (5am - 3pm)	$5.00	flat|300-900|5.0	7
+Monday - Friday	Flat Rate (5am - 3pm)	$6.00	flat|300-900|6.0	2
+Monday - Friday	Flat Rate (5am - 9:30am)	$7.00	flat|300-570|7.0	1
+Monday - Friday	If entering between 3 PM and 2 AM	$2.00	flat|900-120|2.0	1
+Monday - Friday	If entering between 3 PM to 2 AM	$2.00	flat|900-120|2.0	2
+Monday - Friday	If entering between 5 AM and 3 PM	$5.00	flat|300-900|5.0	1
+Monday - Friday	If entering between 5 AM to 3 PM	$5.00	flat|300-900|5.0	1
+Monday - Friday	Maximum (5am - 5pm)	$9.00	day_max|300-1020|9.0	2
+Monday - Friday	Night Maximum (5pm - 7am)	$3.00	night_max|1020-420|3.0	1
+Monday - Friday	Night Maximum (5pm - 7am)	$9.00	night_max|1020-420|9.0	1
+Monday - Friday	Night Maximum (5pm - 9pm)	$5.00	night_max|1020-1260|5.0	12
+Monday - Friday	Night Maximum (5pm - 9pm)	$6.00	night_max|1020-1260|6.0	3
+Monday - Friday	Night Maximum (6pm - 7am)	$4.00	night_max|1080-420|4.0	3
+Monday - Friday	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	3
+Monday - Friday	Night Maximum (6pm - 7am)	$9.00	night_max|1080-420|9.0	1
+Monday - Friday	entering between 5 AM to 3 PM	$5.00	flat|300-900|5.0	1
+Monday - Friday & Holidays	Flat Rate (5am - 2am)	$5.00	flat|300-120|5.0	1
+Monday - Friday (Unattended)	Day Maximum (7am - 6pm)	NO MAXIMUM	day_max|420-1080	1
+Monday - Friday (Unattended)	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	1
+Monday - Saturday	Day Maximum (7am - 6pm)	$20.00	day_max|420-1080|20.0	1
+Monday - Saturday	Day Maximum (7am - 6pm)	NO MAXIMUM	day_max|420-1080	1
+Monday - Saturday	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	2
+Monday - Sunday	Day Maximum (7 am - 7 pm)	$9.0	day_max|420-1140|9.0	1
+Monday - Sunday	Day Maximum (7am - 6pm)	$10.00	day_max|420-1080|10.0	1
+Monday - Sunday	Day Maximum (7am - 6pm)	$14.00	day_max|420-1080|14.0	1
+Monday - Sunday	Day Maximum (7am - 6pm)	$16.00	day_max|420-1080|16.0	1
+Monday - Sunday	Day Maximum (7am - 6pm)	$17.00	day_max|420-1080|17.0	1
+Monday - Sunday	Day Maximum (7am - 6pm)	$18.00	day_max|420-1080|18.0	1
+Monday - Sunday	Day Maximum (7am - 6pm)	$22.00	day_max|420-1080|22.0	1
+Monday - Sunday	Day Maximum (7am - 6pm)	$8.00	day_max|420-1080|8.0	1
+Monday - Sunday	Day Maximum (7am - 6pm)	NO MAXIMUM	day_max|420-1080	1
+Monday - Sunday	Day Maximum (7am - 6pm)	No Day Max	day_max|420-1080	1
+Monday - Sunday	Maximum (Any 24 hr Period)	$5.00	max_24h|5.0	2
+Monday - Sunday	Night Maximum (6pm - 7am)	$10.00	night_max|1080-420|10.0	1
+Monday - Sunday	Night Maximum (6pm - 7am)	$3.00	night_max|1080-420|3.0	3
+Monday - Sunday	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	1
+Monday - Sunday	Night Maximum (6pm - 7am)	$8.00	night_max|1080-420|8.0	1
+Monday - Sunday	Night Maximum (6pm - 7am)	$9.00	night_max|1080-420|9.0	1
+Monday - Sunday	Night Maximum 6pm - 7am)	$5.00	night_max|1080-420|5.0	1
+Monday - Sunday	Night Maximum 6pm - 7am)	$6.00	night_max|1080-420|6.0	1
+Monday - Sunday	Please Note	Non-gated portion of garage is for Electrical Vehicle parking	note	1
+Monday - Sunday & Holidays	(9 am - 6 pm)	NO MAXIMUM	day_max|540-1080	1
+Monday - Sunday & Holidays	24 Hour Rolling Maximum	$4.00	max_24h|4.0	1
+Monday - Sunday & Holidays	Any 8 Hour period	$9.00	unparsed	1
+Monday - Sunday & Holidays	Day Maximum (6:00 am - 11:59 pm)	$9.00	day_max|360-1440|9.0	1
+Monday - Sunday & Holidays	Day Maximum (7 am - 6 pm)	$8.00	day_max|420-1080|8.0	1
+Monday - Sunday & Holidays	Day Maximum (7 am - 6 pm)	$9.00	day_max|420-1080|9.0	1
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$10.00	day_max|420-1080|10.0	7
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$12.00	day_max|420-1080|12.0	6
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$13.00	day_max|420-1080|13.0	1
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$14.00	day_max|420-1080|14.0	9
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$15.00	day_max|420-1080|15.0	3
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$16.00	day_max|420-1080|16.0	2
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$17.00	day_max|420-1080|17.0	1
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$18.00	day_max|420-1080|18.0	2
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$20.00	day_max|420-1080|20.0	1
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$22.00	day_max|420-1080|22.0	1
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$4.00	day_max|420-1080|4.0	10
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$4.50	day_max|420-1080|4.5	1
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$5.00	day_max|420-1080|5.0	9
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$6.00	day_max|420-1080|6.0	9
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$7.00	day_max|420-1080|7.0	6
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$8.00	day_max|420-1080|8.0	13
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	$9.00	day_max|420-1080|9.0	8
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	NO DAY MAXIMUM	day_max|420-1080	2
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	NO MAXIMUM	day_max|420-1080	27
+Monday - Sunday & Holidays	Day Maximum (7am - 6pm)	No Day Maximum	day_max|420-1080	1
+Monday - Sunday & Holidays	Day Maximum (7am -6pm)	$8.00	day_max|420-1080|8.0	1
+Monday - Sunday & Holidays	Day Maximum (7am 6pm)	$12.00	day_max|420-1080|12.0	1
+Monday - Sunday & Holidays	Day Maximum (8am - 4pm)	NO MAXIMUM	day_max|480-960	1
+Monday - Sunday & Holidays	Day Maximum (9am - 6pm)	$7.00	day_max|540-1080|7.0	1
+Monday - Sunday & Holidays	Day Maximum (9am - 6pm)	$8.00	day_max|540-1080|8.0	1
+Monday - Sunday & Holidays	Day Maximum (9am - 6pm)	NO DAY MAXIMUM	day_max|540-1080	2
+Monday - Sunday & Holidays	Day Maximum (9am - 6pm)	NO MAXIMUM	day_max|540-1080	6
+Monday - Sunday & Holidays	Day Maximum (9am - 6pm)	No Maximum	day_max|540-1080	1
+Monday - Sunday & Holidays	Day Maximum (9am - 6pm)	No Maximum - half hour rates apply	day_max|540-1080	1
+Monday - Sunday & Holidays	Day Maximum (9am - 9pm)	NO MAXIMUM	day_max|540-1260	1
+Monday - Sunday & Holidays	Evening Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	1
+Monday - Sunday & Holidays	Event Rate	$15	event|15.0	1
+Monday - Sunday & Holidays	Flat Rate (3pm - 2am)	$4.00	flat|900-120|4.0	1
+Monday - Sunday & Holidays	Flat Rate (5am - 3pm)	$7.00	flat|300-900|7.0	1
+Monday - Sunday & Holidays	Friday		note	1
+Monday - Sunday & Holidays	Maximum (24 hour rolling max)	$6.00	max_24h|6.0	1
+Monday - Sunday & Holidays	Maximum (5am - 2am)	$7.00	day_max|300-120|7.0	1
+Monday - Sunday & Holidays	Maximum (6 am - 11:59 pm)	$9.00	day_max|360-1440|9.0	1
+Monday - Sunday & Holidays	Maximum (7am - 7am)	NO MAXIMUM	day_max|420-420	1
+Monday - Sunday & Holidays	Maximum (Any 10 hour Period)	$18.00	unparsed	2
+Monday - Sunday & Holidays	Maximum (Any 12 hour Period)	$14.00	unparsed	1
+Monday - Sunday & Holidays	Maximum (Any 12 hour Period)	$24.00	unparsed	1
+Monday - Sunday & Holidays	Maximum (Any 12 hr Period)	$7.50	unparsed	1
+Monday - Sunday & Holidays	Maximum (Any 24 hour Period)	$6.00	max_24h|6.0	1
+Monday - Sunday & Holidays	Maximum (Any 24 hr Period)	$4.00	max_24h|4.0	3
+Monday - Sunday & Holidays	Maximum (Any 24 hr Period)	$5.00	max_24h|5.0	5
+Monday - Sunday & Holidays	Maximum (Any 24 hr Period)	$7.00	max_24h|7.0	1
+Monday - Sunday & Holidays	Maximum (Any 24 hr Period)	$9.00	max_24h|9.0	1
+Monday - Sunday & Holidays	Maximum (Any 4 hour Period)	$12.00	unparsed	1
+Monday - Sunday & Holidays	Maximum (Any 6 hour Period)	$8.00	unparsed	1
+Monday - Sunday & Holidays	Maximum (Rolling 12 hour )	$5.00	unparsed	1
+Monday - Sunday & Holidays	Maximum - Any 6 hour Period (6 am - 11 pm)	$6.00	unparsed	1
+Monday - Sunday & Holidays	Monday to Sunday		note	1
+Monday - Sunday & Holidays	Night Maximum (4pm - 8am)	$4.00	night_max|960-480|4.0	1
+Monday - Sunday & Holidays	Night Maximum (6 pm - 7 am)	$4.00	night_max|1080-420|4.0	1
+Monday - Sunday & Holidays	Night Maximum (6 pm - 7 am)	$5.00	night_max|1080-420|5.0	1
+Monday - Sunday & Holidays	Night Maximum (6pm - 7 am)	$8.00	night_max|1080-420|8.0	1
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)		unparsed	1
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$10.00	night_max|1080-420|10.0	6
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$2.00	night_max|1080-420|2.0	5
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$2.50	night_max|1080-420|2.5	2
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$3.00	night_max|1080-420|3.0	21
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$4.00	night_max|1080-420|4.0	24
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$5.00	night_max|1080-420|5.0	22
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	23
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$7.00	night_max|1080-420|7.0	4
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$8.00	night_max|1080-420|8.0	4
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	$9.00	night_max|1080-420|9.0	4
+Monday - Sunday & Holidays	Night Maximum (6pm - 7am)	NO MAXIMUM	night_max|1080-420	2
+Monday - Sunday & Holidays	Night Maximum (6pm - 9am)	$3.00	night_max|1080-540|3.0	2
+Monday - Sunday & Holidays	Night Maximum (6pm - 9am)	$4.00	night_max|1080-540|4.0	3
+Monday - Sunday & Holidays	Night Maximum (6pm - 9am)	$5.00	night_max|1080-540|5.0	6
+Monday - Sunday & Holidays	Night Maximum (6pm - 9am)	$6.00	night_max|1080-540|6.0	2
+Monday - Sunday & Holidays	Night Maximum (6pm -7am)	$5.00	night_max|1080-420|5.0	1
+Monday - Sunday & Holidays	Night Maximum (9pm - 9am)	$3.00	night_max|1260-540|3.0	1
+Monday - Sunday & Holidays	Please Note		note	2
+Monday - Sunday & Holidays	Saturday - Sunday & Holidays		note	1
+Monday - Sunday & Holidays	The monthly permit at this location is only valid for overnight parking during weekdays. The permitted hours are		note	1
+Monday - Sunday & Holidays (Attended)	Day Maximum (7am - 6pm)	$13.00	day_max|420-1080|13.0	1
+Monday - Sunday & Holidays (Attended)	Day Maximum (7am - 6pm)	$15.00	day_max|420-1080|15.0	1
+Monday - Sunday & Holidays (Attended)	Day Maximum (7am - 6pm)	No Maximum	day_max|420-1080	1
+Monday - Sunday & Holidays (Attended)	MAIN LEVEL - PAY AND DISPLAY SECTION		note	2
+Monday - Sunday & Holidays (Attended)	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	3
+Monday - Sunday, Holidays	Day Maximum (7am - 6pm)	$13.00	day_max|420-1080|13.0	1
+Monday - Sunday, Holidays	Night Maximum (6pm - 7am)	$3.00	night_max|1080-420|3.0	1
+Monday - Sundays & Holidays	Day Maximum (7am - 6pm)	$12.00	day_max|420-1080|12.0	1
+Monday - Sundays & Holidays	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	1
+Monday - Thursday	Day Maximum (2am - 6pm)	CLOSED	unparsed	1
+Monday - Thursday	Night Maximum (6pm - 2am)	$8.00	night_max|1080-120|8.0	1
+Monday - Thursday	Night Maximum (7 pm - 7 am)	$5.00	night_max|1140-420|5.0	1
+Monday - Wednesday	Day Maximum (7am - 7pm)	$10.00	day_max|420-1140|10.0	1
+Monday - Wednesday	Night Maximum (7pm - 7am)	$6.00	night_max|1140-420|6.0	1
+Monday to Sunday & Holidays	Maximum (6am - 11:59pm)	$9.00	day_max|360-1440|9.0	1
+No Day Maximum	Night Maximum (6pm - 7am)	$4.00	night_max|1080-420|4.0	1
+Sat/Sun/Holidays	Maximum (7am - 7am)	$8.00	day_max|420-420|8.0	1
+Saturday	Day Maximum (7am - 6pm)	$6.00	day_max|420-1080|6.0	1
+Saturday	Night Maximum (6pm - 7am)	$8.00	night_max|1080-420|8.0	1
+Saturday & Sunday	Day Maximum (7am - 5pm)	$5.00	day_max|420-1020|5.0	1
+Saturday & Sunday	Night Maximum (5pm - 7am)	$3.00	night_max|1020-420|3.0	1
+Saturday - Sunday	Day Maximum (7am - 6pm)	NO MAXIMUM	day_max|420-1080	5
+Saturday - Sunday	Flat Rate (5am - 2am)	$2.00	flat|300-120|2.0	1
+Saturday - Sunday	Maximum per 12 hour period (Sat 7am - Mon 7am)	$9.00	unparsed	1
+Saturday - Sunday	Night Maximum (6pm - 7am)	$4.00	night_max|1080-420|4.0	3
+Saturday - Sunday	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	2
+Saturday - Sunday	PLEASE BE ADVISED		note	1
+Saturday - Sunday & Holiday	(3pm - 2am)	FREE	free|900-120|0.0	1
+Saturday - Sunday & Holiday	(5am - 3pm)	FREE	free|300-900|0.0	1
+Saturday - Sunday & Holidays	(3pm - 2am)	FREE	free|900-120|0.0	14
+Saturday - Sunday & Holidays	(5am - 3pm)	FREE	free|300-900|0.0	14
+Saturday - Sunday & Holidays	Day Maximum (7am - 6pm)	$10.00	day_max|420-1080|10.0	1
+Saturday - Sunday & Holidays	Day Maximum (7am - 6pm)	$7.00	day_max|420-1080|7.0	1
+Saturday - Sunday & Holidays	Night Maximum (6pm - 7am)	$7.00	night_max|1080-420|7.0	1
+Saturday - Sunday & Holidays	Night Maximum (6pm - 7am)	$9.00	night_max|1080-420|9.0	1
+Saturday - Sunday & Holidays	The monthly permit at this location is only valid for overnight parking during weekdays. The permitted hours are		note	1
+Saturday - Sunday (Unattended)	Day Maximum (7am - 6pm)	NO MAXIMUM	day_max|420-1080	1
+Saturday - Sunday (Unattended)	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	1
+Saturday/Sundat/Holidays	Maximum (9am - 11:59pm)	$9.00	day_max|540-1440|9.0	1
+Saturday/Sunday/Holidays	Maximum (6am - 11:59pm)	$9.00	day_max|360-1440|9.0	4
+Saturday/Sunday/Holidays	Maximum (9am - 11:59pm)	$9.00	day_max|540-1440|9.0	7
+Saturday/Sunday/Holidays	Maximum (9am - 8pm)	$12.00	day_max|540-1200|12.0	3
+Saturday/Sunday/Holidays	Please Note		note	13
+Sunday	Day Maximum (7am - 6pm)	$6.00	day_max|420-1080|6.0	1
+Sunday	Day Maximum (7am - 6pm)	NO MAXIMUM	day_max|420-1080	1
+Sunday	Night Maximum (6pm - 2am)	$8.00	night_max|1080-120|8.0	1
+Sunday	Night Maximum (6pm - 7am)	$6.00	night_max|1080-420|6.0	1
+Sunday - Thursday	Day Maximum (7am - 6pm)	$8.00	day_max|420-1080|8.0	1
+Sunday - Thursday	Night Maximum (6pm - 7am)	$8.00	night_max|1080-420|8.0	1
+Thursday - Sunday	Day Maximum (7am - 7pm)	$10.00	day_max|420-1140|10.0	1
+Thursday - Sunday	Night Maximum (7pm - 7am)	$12.00	night_max|1140-420|12.0	1
+Weekend and Statutory Holidays	Weekend and Statutory Holidays	Free	free|0-1440|0.0	1
+Weekends and Statutory Holidays	Weekend and Statutory Holidays	Free	free|0-1440|0.0	1
+nday - Sunday & Holidays	Day Maximum (7am - 6pm)	$9.00	day_max|420-1080|9.0	1
+nday - Sunday & Holidays	Night Maximum (6pm - 7am)	$4.00	night_max|1080-420|4.0	1
