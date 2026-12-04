@@ -116,6 +116,12 @@ def fetch() -> bytes:
 
 
 # ---------------------------------------------------------------- validate
+def is_onstreet_ev(c: dict) -> bool:
+    """On-street EV chargers are listed with the car parks; they are not car parks and are left out."""
+    t = f"{c.get('carpark_type', '')} {c.get('carpark_type_str', '')}".lower()
+    return bool(re.search(r"on[- ]?street|\bev\b|charg", t))
+
+
 def validate(payload) -> tuple[list[dict], list[str]]:
     """-> (car parks that pass, warnings). Raises ValidationError when the payload as a whole is unusable."""
     if not isinstance(payload, dict) or not isinstance(payload.get("carparks"), list):
@@ -128,27 +134,32 @@ def validate(payload) -> tuple[list[dict], list[str]]:
         raise ValidationError(f"required keys missing: {', '.join(sorted(missing))}")
     ok, warn = [], []
     for c in cps:
+        if is_onstreet_ev(c):
+            continue
         try:
             lat, lon = float(c["lat"]), float(c["lng"])
         except (TypeError, ValueError):
-            warn.append(f"car park {c.get('id')}: bad coordinates {c.get('lat')!r}, {c.get('lng')!r}")
+            warn.append(f"dropped car park {c.get('id')}: bad coordinates {c.get('lat')!r}, {c.get('lng')!r}")
             continue
         if not (BBOX[0] <= lat <= BBOX[1] and BBOX[2] <= lon <= BBOX[3]):
-            warn.append(f"car park {c.get('id')}: outside Toronto ({lat}, {lon})")
+            warn.append(f"dropped car park {c.get('id')}: outside Toronto ({lat}, {lon})")
             continue
         hh = str(c.get("rate_half_hour") or "").strip()
         if hh:
             try:
                 v = float(hh)
             except ValueError:
-                warn.append(f"car park {c.get('id')}: half-hour rate {hh!r} is not a number")
+                warn.append(f"dropped car park {c.get('id')}: half-hour rate {hh!r} is not a number")
                 continue
             if not 0 <= v <= 20:
-                warn.append(f"car park {c.get('id')}: half-hour rate {v} outside 0-20")
+                warn.append(f"dropped car park {c.get('id')}: half-hour rate {v} outside 0-20")
                 continue
         ok.append(c)
-    if len(ok) < 0.9 * len(cps):
-        raise ValidationError(f"only {len(ok)} of {len(cps)} car parks passed: " + "; ".join(warn[:5]))
+    n_ev = sum(map(is_onstreet_ev, cps))
+    if n_ev:
+        warn.append(f"left out {n_ev} on-street EV chargers")
+    if len(ok) < 0.9 * (len(cps) - n_ev):
+        raise ValidationError(f"only {len(ok)} of {len(cps) - n_ev} car parks passed: " + "; ".join(warn[:5]))
     return ok, warn
 
 
@@ -167,7 +178,7 @@ DAY_RE = re.compile(r"\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b")
 
 def norm_title(t: str) -> str:
     s = plain(t).lower().replace("–", "-").replace("—", "-")
-    s = re.sub(r"^n?onday\b", "monday", s)                    # 'nday - Sunday', 'onday - Sunday'
+    s = re.sub(r"^(?:n|on)day\b", "monday", s)                    # 'nday - Sunday', 'onday - Sunday'
     s = re.sub(r"\bsundat\b", "sunday", s)
     s = re.sub(r"-\s*&", "-", s)                               # 'Monday - & Friday'
     s = re.sub(r"\bholiday\b", "holidays", s)
@@ -298,7 +309,7 @@ def parse_item(when: str, rate: str, period_kind: str | None = None) -> dict:
         item["kind"], item["amount"] = "free", 0.0
     if NOMAX_RE.search(rate):
         item["no_max"] = True
-        if k == "other" and s is not None:
+        if k in ("other", "bare") and s is not None:
             item["kind"] = "day_max"
     if k == "days":
         d, hol = day_mask(when)
@@ -313,6 +324,8 @@ def parse_item(when: str, rate: str, period_kind: str | None = None) -> dict:
         item["kind"] = "other"
     if period_kind == "free" and item["kind"] in ("bare", "other") and item["amount"] is None and not item.get("closed"):
         item["kind"], item["amount"] = "free", 0.0
+    if item["kind"] == "free" and item["start_min"] is None and item["end_min"] is None:
+        item["start_min"], item["end_min"] = 0, 1440                # 'Free' with no hours: all day
     return item
 
 
@@ -338,12 +351,21 @@ def parse_carpark(c: dict) -> dict:
             continue
         days, hol = day_mask(title)
         pk = "free" if re.search(r"\bfree\b", title, re.I) else None
-        title_item = None
+        title_item, title_partial = None, False
         if days is None and pk is None:
             # a title that is itself a rate ('Day Maximum (7am-6pm) for $8.00', 'No Day Maximum')
             ti = parse_item(title, title)
-            if ti["kind"] not in ("other", "bare", "days"):
+            ti["text"] = title
+            whole = ti.get("no_max") or (ti["start_min"] is not None and ti["end_min"] is not None
+                                         and len(re.findall(r"\$\s*\d", title)) <= 1)
+            if ti["kind"] not in ("other", "bare", "days") and whole:
                 title_item, days, hol = ti, 127, False
+            elif ti["kind"] not in ("other", "bare", "days") or amount(title) is not None:
+                # several rates in one title ('Day Maximum until 6 PM - $25.00 (Entering 6 AM - 10 AM). ...'):
+                # shown as posted, and no estimate for this period
+                unparsed.append(title)
+                stats["items"].append((title, "unparsed"))
+                days, hol, title_partial = 127, False, True
         if days is None and pk == "free":
             days, hol = 127, False                              # FREE PARKING: days come from its lines
         stats["titles"].append((title, "parsed" if days is not None else "unparsed"))
@@ -369,7 +391,7 @@ def parse_carpark(c: dict) -> dict:
             unparsed.extend(f"{title}: {i['text']}" for i in items if i["kind"] != "other")
             continue
         periods.append({"title": title, "days": days, "hol": hol, "free": pk == "free",
-                        "partial": any(i["kind"] == "other" for i in items),
+                        "partial": title_partial or any(i["kind"] == "other" for i in items),
                         "items": [i for i in items if i["kind"] != "other"]})
     for a in rd.get("addenda") or []:
         if plain(a):
@@ -592,7 +614,7 @@ def main(argv=None) -> int:
         print(f"ERROR greenp: validation failed, kept the previous {a.out.name}: {e}", file=sys.stderr)
         return 1
     for w_ in warn:
-        print("greenp: dropped", w_)
+        print("greenp:", w_)
     old = None
     if a.out.exists():
         try:
