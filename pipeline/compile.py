@@ -4,9 +4,7 @@ For each curb side (centreline segment x L/R) we collect intervals from:
   Ch. 950 schedules (No Stopping/Standing/Parking, reserved zones, restricted periods,
   North York winter Schedule IV), Ch. 910 Schedule I/V paid parking (By-law 253-2026),
   permit areas (polygons + ticket-derived hours), hydrants (3 m), intersections (9 m),
-  level railway crossings (15 m), CaféTO curb-lane cafés (seasonal);
-  and, on curbs with no by-law rule only, parking signs read from street photos and confirmed by a person
-  (curated/curb_overrides.csv, pipeline/signread).
+  level railway crossings (15 m), CaféTO curb-lane cafés (seasonal).
 then cut the side at every interval boundary. Each piece carries the ids of the
 rules that cover it; the state at a given date/time is evaluated by the client
 (web/app.js) and by pipeline/engine.py with the same priority logic.
@@ -274,43 +272,11 @@ class Builder:
                 out[cls] = rid
         return out
 
-    # ------------------------------------------------------------ confirmed street signs
-    def sign_overrides(self, path: Path | None = None) -> dict:
-        """Confirmed sign rows (curated/curb_overrides.csv) -> {(eid, side): [(a, b, rule id)]}. Used by assemble only
-        where a curb piece has no by-law rule, so they never override the City's data."""
-        path = path or ROOT / "curated" / "curb_overrides.csv"
-        out = defaultdict(list)
-        if not path.exists():
-            return out
-        df = pd.read_csv(path, dtype=str).fillna("")
-        lengths = self.net.edges.length_m
-        for r in df.itertuples():
-            if r.code not in CFG["priority"] or not r.cid or r.side not in ("L", "R") or int(r.cid) not in lengths.index:
-                self.stats["sign_override"]["skipped: bad code, cid or side"] += 1
-                continue
-            when, ok = parse(r.times or "Anytime")
-            if not ok:
-                self.stats["sign_override"]["skipped: times not understood"] += 1
-                continue
-            L = float(lengths.loc[int(r.cid)])
-            a = float(r.a) if r.a else 0.0
-            b = float(r.b) if r.b else L
-            mx = int(float(r.max_hours) * 60) if r.max_hours else None
-            src = f"Street sign, photo {r.source_date}" + (f" by {r.credit}" if r.credit else "") + \
-                " (Mapillary, CC BY-SA 4.0), confirmed by hand"
-            rid = self.add_rule({"c": r.code, "k": "sign_photo", "src": src, "url": r.source,
-                                 "t": (r.text or r.code.replace("_", " ").title()) + (f" {r.times}" if r.times else ""),
-                                 "w": when, "mx": mx, "cf": "medium"}, [])
-            out[(int(r.cid), r.side)].append((a, b, rid))
-            self.stats["sign_override"]["rows"] += 1
-        return out
-
     # ------------------------------------------------------------ assemble
     def assemble(self) -> gpd.GeoDataFrame:
         e = self.net.edges
         park = e[e.parkable]
         defaults = self.no_rule_defaults()
-        signs = self.sign_overrides()
         point_kinds = set(CFG["no_rule_ignores"])
         is_point = {r["id"] for r in self.rules if r.get("k") in point_kinds}
         rows = []
@@ -319,9 +285,8 @@ class Builder:
                                                       park.FEATURE_CODE_DESC):
             for side in ("L", "R"):
                 ivs = self.intervals.get((eid, side), [])
-                sivs = signs.get((eid, side), [])
                 cuts = {0.0, float(L)}
-                for a, b, _ in ivs + sivs:
+                for a, b, _ in ivs:
                     cuts.add(min(max(a, 0.0), L))
                     cuts.add(min(max(b, 0.0), L))
                 cuts = sorted(cuts)
@@ -331,12 +296,6 @@ class Builder:
                         continue
                     midp = (a + b) / 2
                     rids = sorted({rid for x, y, rid in ivs if x <= midp <= y})
-                    srids = sorted({rid for x, y, rid in sivs if x <= midp <= y})
-                    if srids and all(r in is_point for r in rids):        # no by-law rule: a confirmed sign fills it
-                        rids += srids
-                        self.stats["sign_override"]["metres"] += round(b - a)
-                    elif srids:
-                        self.stats["sign_override"]["metres not used (by-law rule present)"] += round(b - a)
                     if cls in defaults and all(r in is_point for r in rids):
                         rids.append(defaults[cls])
                         self.stats["no_rule_default"][cls] += round(b - a)
@@ -407,8 +366,6 @@ def write_notes(b: Builder, g):
     lines += ["", "## Point rules", ""] + [f"- {k}: {v}" for k, v in s["points"].items()]
     lines += ["", "## Curbs with no by-law rule (config no_rule_default)", ""] + \
         [f"- {k}: {v / 1000:,.1f} km of curb" for k, v in sorted(s["no_rule_default"].items())]
-    lines += ["", "## Street signs confirmed from photos (curated/curb_overrides.csv, no-rule curbs only)", ""] + \
-        [f"- {k}: {v}" for k, v in sorted(s["sign_override"].items())]
     lines += ["", "## Permit parking", ""] + [f"- {k}: {v} segments" for k, v in s["permit"].items()]
     lines += ["", f"## Output", "", f"- {len(g):,} curb pieces, {len(b.rules):,} rules", ""]
     (ROOT / "docs").mkdir(exist_ok=True)

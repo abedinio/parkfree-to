@@ -72,8 +72,6 @@ web/  (static: MapLibre GL JS, no backend; engine.js evaluates rules for the cho
 
 **Curbs with no by-law rule** (`no_rule_default` in `config.yaml`): Local and Collector streets get the 3-hour default. Major and Minor Arterials with no rule show as *Unknown: check signs*, because main roads are usually signed and the by-law data has gaps there. Campus, private and new roads (Centreline class Other, Pending, Access Road) show as *Not in City by-laws: check signs*. See `docs/free_fallback_diagnosis.md`.
 
-**Signs from street photos** (`make signread`, then `make sign-review`, `pipeline/signread`): on curbs with no by-law rule, Mapillary photos taken nearby are searched for sign outlines; each sign is cropped and read on-device (Apple Vision text recognition plus colour checks; signs that are clearly something else are dropped), placed on a curb side and merged across photos. A person confirms or corrects every sign on a local review page; only confirmed signs go to `curated/curb_overrides.csv`, and the build uses them only where the City's by-laws have no rule. The app names the photo, its date and the photographer (Mapillary, CC BY-SA 4.0). Photos are linked, never copied into the repo or site.
-
 **Date-aware, not just weekly.** The spec suggested a 7 × 96 week grid. Toronto's by-laws also have:
 - alternate-side parking that switches on the 16th of each month (April–November);
 - odd/even-month rules;
