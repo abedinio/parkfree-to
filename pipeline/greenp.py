@@ -3,6 +3,7 @@
 Usage:
   python -m pipeline.greenp                     fetch (at most once a day), validate, parse, write web/data/greenp.json
   python -m pipeline.greenp --from-file F.json  use an API response saved from a browser instead of fetching
+  python -m pipeline.greenp --from-csv F.csv    use rates collected from the car park pages (no coordinates; see greenp_csv.py)
   python -m pipeline.greenp --out X.json        write somewhere else (e.g. a dry run on another snapshot)
 
 Source: https://parking.greenp.com/find-parking/ loads every car park with one request to an undocumented
@@ -234,7 +235,13 @@ def _mins(m) -> int:
 
 def window(text: str) -> tuple[int | None, int | None]:
     t = text.lower()
+    for g in re.findall(r"\(([^()]*)\)", t):                     # hours in brackets win: 'After 4 pm Maximum (4pm - 6am)'
+        if len(list(TIME_RE.finditer(g))) == 2 and "entering" not in t:
+            t = g
+            break
     ts = list(TIME_RE.finditer(t))
+    if re.search(r"\bbefore\b", t) and len(ts) == 1:
+        return 0, _mins(ts[0])
     if re.search(r"\buntil\b", t) and ts:
         return None, _mins(ts[0])
     if re.search(r"\bafter\b", t) and len(ts) == 1:
@@ -303,6 +310,8 @@ def parse_item(when: str, rate: str, period_kind: str | None = None) -> dict:
     when, rate = plain(when), plain(rate)
     k = kind_of(when, rate)
     s, e = window(when)
+    if s is None and e is None and k != "days":
+        s, e = window(rate)                                     # 'FREE PARKING: 6am - 5pm'
     item = {"kind": k, "start_min": s, "end_min": e, "amount": amount(rate), "text": f"{when}: {rate}".strip(": ").strip()}
     r = rate.lower()
     if r.strip() in ("free",) or r.startswith("free"):
@@ -324,7 +333,8 @@ def parse_item(when: str, rate: str, period_kind: str | None = None) -> dict:
         item["kind"] = "other"
     if period_kind == "free" and item["kind"] in ("bare", "other") and item["amount"] is None and not item.get("closed"):
         item["kind"], item["amount"] = "free", 0.0
-    if item["kind"] == "free" and item["start_min"] is None and item["end_min"] is None:
+    if (item["kind"] == "free" and item["start_min"] is None and item["end_min"] is None
+            and not TIME_RE.search(f"{when} {rate}")):
         item["start_min"], item["end_min"] = 0, 1440                # 'Free' with no hours: all day
     return item
 
@@ -383,6 +393,9 @@ def parse_carpark(c: dict) -> dict:
                 ev.append({"title": title, "rates": [i], "notes": []})
                 continue
             ok = i["kind"] != "other" and (i["amount"] is not None or i["kind"] == "free" or i.get("no_max"))
+            if i["kind"] in ("day_max", "night_max", "flat", "free") and not i.get("no_max") \
+                    and (i["start_min"] is None or i["end_min"] is None):
+                ok = False                                      # a maximum, flat rate or free time with no usable hours
             stats["items"].append((i["text"].split(":")[0], i["kind"] if ok else "unparsed"))
             if not ok:
                 unparsed.append(f"{title}: {i['text']}" if title else i["text"])
@@ -393,6 +406,14 @@ def parse_carpark(c: dict) -> dict:
         periods.append({"title": title, "days": days, "hol": hol, "free": pk == "free",
                         "partial": title_partial or any(i["kind"] == "other" for i in items),
                         "items": [i for i in items if i["kind"] != "other"]})
+    # two rate sets for the same day (e.g. ATTENDED and UNATTENDED sections): which applies is unknown, no estimate
+    caps = ("day_max", "night_max", "flat", "max_24h")
+    for x in range(len(periods)):
+        for y in range(x + 1, len(periods)):
+            a_, b_ = periods[x], periods[y]
+            if (a_["days"] & b_["days"] or (a_["hol"] and b_["hol"])) and \
+                    {i["kind"] for i in a_["items"]} & {i["kind"] for i in b_["items"]} & set(caps):
+                a_["partial"] = b_["partial"] = True
     for a in rd.get("addenda") or []:
         if plain(a):
             notes.append(plain(a))
@@ -584,6 +605,7 @@ def write_atomic(path: Path, doc: dict):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--from-file", type=Path, help="API response saved from a browser")
+    ap.add_argument("--from-csv", type=Path, help="rates collected from the Green P car park pages (pipeline/greenp_csv.py)")
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--force", action="store_true", help="fetch even if today's snapshot exists")
     a = ap.parse_args(argv)
@@ -591,7 +613,14 @@ def main(argv=None) -> int:
     now = dt.datetime.now(dt.timezone.utc)
     snap = RAW / f"carparks-{now:%Y-%m-%d}.json"
     try:
-        if a.from_file:
+        if a.from_csv:
+            from .greenp_csv import load
+            payload, fetched_at, cwarn = load(a.from_csv)
+            body = json.dumps(payload).encode()
+            for w_ in cwarn:
+                print("greenp csv:", w_)
+            print(f"greenp: using {a.from_csv} (collected {fetched_at})")
+        elif a.from_file:
             body = a.from_file.read_bytes()
             fetched_at = dt.datetime.fromtimestamp(a.from_file.stat().st_mtime, dt.timezone.utc).isoformat(timespec="seconds")
             print(f"greenp: using {a.from_file}")

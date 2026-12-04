@@ -28,8 +28,8 @@ tiles:            ## Step 7: static JSON tiles, search index, meta
 	$(PY) -m pipeline.export_tiles
 	$(PY) -m pipeline.export_standards
 
-greenp:           ## Green P car parks + current rates -> web/data/greenp.json (FILE=saved.json to skip the fetch; a failure keeps the last good file)
-	-$(PY) -m pipeline.greenp $(if $(FILE),--from-file $(FILE),)
+greenp:           ## Green P car parks + current rates -> web/data/greenp.json (FILE=saved.json or CSV=rates.csv to skip the fetch; a failure keeps the last good file)
+	-$(PY) -m pipeline.greenp $(if $(FILE),--from-file $(FILE),) $(if $(CSV),--from-csv "$(CSV)",)
 
 offstreet-data:   ## Off-street sources: Green P open data + OpenStreetMap parking (Overpass, with retries)
 	$(PY) -m pipeline.offstreet.fetch
