@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Curb observation review (local)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --mut:#6b6b66; --line:#ddd; --acc:#0b6e4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; color:var(--fg); background:var(--bg); display:grid;
+         grid-template-columns: 340px 1fr; grid-template-rows: auto 1fr; height:100vh; }
+  header { grid-column:1/3; display:flex; gap:12px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:15px; margin:0 12px 0 0; }
+  header .sp { flex:1; }
+  button, select { font:inherit; padding:4px 10px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
+  button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  #list { overflow:auto; border-right:1px solid var(--line); }
+  .item { padding:8px 12px; border-bottom:1px solid #eee; cursor:pointer; }
+  .item.sel { background:#e8f3ee; }
+  .item .f { font-size:11px; font-weight:600; color:var(--mut); letter-spacing:.02em; }
+  .item .d { float:right; font-size:11px; padding:1px 6px; border-radius:8px; background:#eee; }
+  .d.accept { background:#cdebd9; } .d.reject { background:#f6d3cf; } .d.unsure { background:#f4e7c2; }
+  main { display:grid; grid-template-rows: 260px 1fr; overflow:hidden; }
+  #map { border-bottom:1px solid var(--line); }
+  #detail { overflow:auto; padding:12px 16px; }
+  #detail h2 { font-size:16px; margin:0 0 4px; }
+  .meta { color:var(--mut); margin:2px 0; }
+  .photos { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .ph { position:relative; width:min(100%, 520px); }
+  .ph img { width:100%; display:block; background:#ccc; min-height:120px; }
+  .ph .box { position:absolute; border:2px solid #ffd400; pointer-events:none; }
+  .ph .box.park { border-color:#00e0a0; }
+  .ph .box.other { border-style:dashed; opacity:.55; }
+  .ph .cap { font-size:12px; color:var(--mut); }
+  .acts { margin:10px 0; display:flex; gap:8px; align-items:center; }
+  textarea { width:100%; font:inherit; min-height:40px; }
+  .credit { font-size:11px; color:var(--mut); }
+  #labelbox { padding:12px 16px; overflow:auto; }
+  .stats td { padding:2px 10px 2px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Curb observation review</h1>
+  <button id="mReview" class="on">Review flags</button>
+  <button id="mLabel">Label 100 detections</button>
+  <select id="filt"><option value="">All flags</option></select>
+  <span id="prog" class="meta"></span>
+  <span class="sp"></span>
+  <button id="export">Export CSV</button>
+</header>
+<div id="list"></div>
+<main id="reviewPane">
+  <div id="map"></div>
+  <div id="detail"><p class="meta">Pick a curb on the left. Keys: A accept, R reject, U unsure, J/K next/previous.</p></div>
+</main>
+<main id="labelPane" style="display:none; grid-template-rows:1fr;"><div id="labelbox"></div></main>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+// Local-only page: decisions stay in this browser (localStorage) until exported.
+const KEY = 'observe-review-v1', LKEY = 'observe-label-v1';
+let D, cur = 0, shown = [], dec = JSON.parse(localStorage.getItem(KEY) || '{}'), lab = JSON.parse(localStorage.getItem(LKEY) || '{}');
+const save = () => { localStorage.setItem(KEY, JSON.stringify(dec)); localStorage.setItem(LKEY, JSON.stringify(lab)); };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const link = (id) => `https://www.mapillary.com/app/?pKey=${id}`;
+
+const map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/positron', center: [-79.4, 43.655], zoom: 13 });
+
+fetch('review.json').then((r) => r.json()).then((d) => {
+  D = d;
+  for (const f of [...new Set(D.pieces.map((p) => p.flag))]) $('#filt').insertAdjacentHTML('beforeend', `<option>${f}</option>`);
+  map.on('load', () => {
+    map.addSource('p', { type: 'geojson', data: { type: 'FeatureCollection', features: D.pieces.map((p, i) => ({ type: 'Feature', id: i, properties: { i, flag: p.flag }, geometry: { type: 'LineString', coordinates: p.coords } })) } });
+    map.addLayer({ id: 'p', type: 'line', source: 'p', paint: { 'line-width': ['case', ['boolean', ['feature-state', 'sel'], false], 8, 4], 'line-color': ['match', ['get', 'flag'], 'FREE_BUT_NEVER_PARKED', '#d7263d', 'PROHIBITED_BUT_OFTEN_PARKED', '#1b998b', 'PAID_NO_METER', '#f49d37', 'BIKE_OR_BUS_LANE', '#3f88c5', '#7b6d8d'] } });
+    map.on('click', 'p', (e) => show(e.features[0].properties.i));
+    list();
+  });
+});
+
+function list() {
+  const f = $('#filt').value;
+  shown = D.pieces.map((p, i) => i).filter((i) => !f || D.pieces[i].flag === f);
+  $('#list').innerHTML = shown.map((i) => { const p = D.pieces[i], d = dec[p.piece]?.decision || '';
+    return `<div class="item${i === cur ? ' sel' : ''}" data-i="${i}">${d ? `<span class="d ${d}">${d}</span>` : ''}<div class="f">#${p.rank} ${p.flag.replace(/_/g, ' ')}</div>${esc(p.street)} (${p.side})<div class="meta">${esc(p.cross.filter(Boolean).join(' to '))}</div></div>`; }).join('');
+  $('#prog').textContent = `${Object.keys(dec).length}/${D.pieces.length} reviewed`;
+  document.querySelectorAll('.item').forEach((el) => el.onclick = () => show(+el.dataset.i));
+}
+
+function boxes(v, piece) {
+  return v.map((x) => { const [x0, y0, x1, y1] = x.box, own = x.piece === piece, park = x.score >= D.parked_min_score;
+    return `<div class="box ${park ? 'park' : ''} ${own ? '' : 'other'}" title="${x.group}, score ${x.score.toFixed(2)}" style="left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%"></div>`; }).join('');
+}
+
+function show(i) {
+  if (map.getSource('p')) { map.removeFeatureState({ source: 'p' }); map.setFeatureState({ source: 'p', id: i }, { sel: true }); }
+  cur = i; const p = D.pieces[i], d = dec[p.piece] || {};
+  map.fitBounds(p.coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(p.coords[0], p.coords[0])), { padding: 80, maxZoom: 18 });
+  $('#detail').innerHTML = `<h2>#${p.rank} ${esc(p.street)}, ${p.side} side</h2>
+    <div class="meta">${esc(p.cross.filter(Boolean).join(' to '))} · cid ${p.cid} · ${p.area}</div>
+    <div class="meta"><b>Flags:</b> ${esc(p.all_flags)} · <b>App at capture:</b> ${esc(p.state)}</div>
+    <div class="meta"><b>Evidence:</b> ${esc(p.evidence)}</div>
+    <div class="meta"><b>Suggested:</b> ${esc(p.action)}</div>
+    <div class="acts">${['accept', 'reject', 'unsure'].map((k) => `<button data-k="${k}" class="${d.decision === k ? 'on' : ''}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <textarea id="note" placeholder="Note (what the signs say, the rule to add)">${esc(d.note || '')}</textarea>
+    <div class="photos">${p.images.map((im) => `<div class="ph"><div style="position:relative"><img src="img/${im.id}.jpg" alt="" onerror="this.style.minHeight='40px';this.alt='thumbnail not downloaded (run report --images)'">${boxes(im.vehicles, p.piece)}</div>
+      <div class="cap">${esc(im.when)} · <a href="${link(im.id)}" target="_blank" rel="noopener">open on Mapillary</a> · green box = parked score ≥ ${D.parked_min_score}, dashed = other curb</div></div>`).join('')}</div>
+    <p class="credit">Photos: Mapillary contributors (${esc(p.creators)}), CC BY-SA 4.0.</p>`;
+  document.querySelectorAll('.acts button').forEach((b) => b.onclick = () => decide(b.dataset.k));
+  $('#note').oninput = (e) => { dec[p.piece] = { ...(dec[p.piece] || {}), note: e.target.value }; save(); };
+  list();
+}
+
+function decide(k) { const p = D.pieces[cur]; dec[p.piece] = { ...(dec[p.piece] || {}), decision: k }; save(); show(cur); }
+function step(n) { const j = shown.indexOf(cur); if (shown.length) show(shown[Math.max(0, Math.min(shown.length - 1, (j < 0 ? 0 : j + n)))]); }
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  if ($('#labelPane').style.display !== 'none') { if ('pnu'.includes(e.key)) label({ p: 'parked', n: 'not_parked', u: 'unsure' }[e.key]); return; }
+  if (e.key === 'a') decide('accept'); if (e.key === 'r') decide('reject'); if (e.key === 'u') decide('unsure');
+  if (e.key === 'j') step(1); if (e.key === 'k') step(-1);
+});
+$('#filt').onchange = list;
+
+function csvCell(v) { v = String(v ?? ''); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }
+function dl(name, rows) { const b = new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n'], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); }
+$('#export').onclick = () => {
+  if ($('#labelPane').style.display !== 'none') {
+    dl('observe_labels.csv', [['image_id', 'piece', 'score', 'predicted_parked', 'label'], ...D.label_sample.map((x, i) => [x.image_id, x.piece, x.score, x.predicted_parked, lab[i] || ''])]);
+  } else {
+    dl('observe_review_decisions.csv', [['rank', 'flag', 'cid', 'side', 'street', 'cross_from', 'cross_to', 'decision', 'note'],
+      ...D.pieces.map((p) => [p.rank, p.flag, p.cid, p.side, p.street, p.cross[0], p.cross[1], dec[p.piece]?.decision || '', dec[p.piece]?.note || ''])]);
+  }
+};
+
+// ---- labelling mode: 100 random vehicle detections, label parked / not parked to measure precision and recall
+let li = 0;
+$('#mReview').onclick = () => mode(false); $('#mLabel').onclick = () => mode(true);
+function mode(l) { $('#reviewPane').style.display = l ? 'none' : 'grid'; $('#labelPane').style.display = l ? 'grid' : 'none';
+  $('#list').style.display = l ? 'none' : 'block'; $('#mReview').classList.toggle('on', !l); $('#mLabel').classList.toggle('on', l);
+  document.body.style.gridTemplateColumns = l ? '1fr' : '340px 1fr'; if (l) { li = D.label_sample.findIndex((_, i) => !lab[i]); if (li < 0) li = 0; drawLabel(); } }
+function label(v) { lab[li] = v; save(); if (li < D.label_sample.length - 1) li++; drawLabel(); }
+function drawLabel() {
+  const x = D.label_sample[li], [x0, y0, x1, y1] = x.box;
+  const L = D.label_sample.map((s, i) => ({ pred: s.predicted_parked, lab: lab[i] })).filter((r) => r.lab && r.lab !== 'unsure');
+  const tp = L.filter((r) => r.pred && r.lab === 'parked').length, fp = L.filter((r) => r.pred && r.lab === 'not_parked').length,
+        fn = L.filter((r) => !r.pred && r.lab === 'parked').length, tn = L.filter((r) => !r.pred && r.lab === 'not_parked').length;
+  const pr = tp + fp ? (tp / (tp + fp) * 100).toFixed(0) + '%' : '-', rc = tp + fn ? (tp / (tp + fn) * 100).toFixed(0) + '%' : '-';
+  $('#prog').textContent = `${Object.keys(lab).length}/${D.label_sample.length} labelled`;
+  $('#labelbox').innerHTML = `<p><b>Detection ${li + 1} of ${D.label_sample.length}.</b> Is the vehicle in the yellow box parked at the curb? Keys: P parked, N not parked (moving, stopped in traffic, in a driveway), U unsure. The model's guess is hidden until you answer.</p>
+    <div class="acts"><button onclick="li=Math.max(0,li-1);drawLabel()">◀ Prev</button>${['parked', 'not_parked', 'unsure'].map((k) => `<button class="${lab[li] === k ? 'on' : ''}" onclick="label('${k}')">${k.replace('_', ' ')}</button>`).join('')}<button onclick="li=Math.min(D.label_sample.length-1,li+1);drawLabel()">Next ▶</button>
+    ${lab[li] ? `<span class="meta">model: ${x.predicted_parked ? 'parked' : 'not parked'} (score ${x.score.toFixed(2)})</span>` : ''}</div>
+    <div class="ph" style="width:min(100%,900px)"><div style="position:relative"><img src="img/${x.image_id}.jpg" alt="thumbnail not downloaded"><div class="box" style="left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%"></div></div>
+    <div class="cap"><a href="${link(x.image_id)}" target="_blank" rel="noopener">open on Mapillary</a> · Photo: Mapillary contributor, CC BY-SA 4.0</div></div>
+    <table class="stats"><tr><td>Labelled (excl. unsure)</td><td>${L.length}</td></tr><tr><td>True / false positives</td><td>${tp} / ${fp}</td></tr><tr><td>False / true negatives</td><td>${fn} / ${tn}</td></tr>
+    <tr><td><b>Precision</b> (parked when the model says parked)</td><td><b>${pr}</b></td></tr><tr><td><b>Recall</b> (parked cars the model finds)</td><td><b>${rc}</b></td></tr></table>`;
+}
+</script>
+</body>
+</html>

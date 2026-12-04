@@ -204,6 +204,15 @@ map.on('load', async () => {
     map.addLayer({ id: 'qa', type: 'circle', source: 'qa', paint: { 'circle-radius': 6, 'circle-color': ['match', ['get', 'label'], 'EXPLAINED_UNLOCATED', '#7b2cbf', 'TIME_WINDOW', '#e85d04', 'POSITION', '#0077b6', '#000'], 'circle-stroke-color': '#ff0', 'circle-stroke-width': 2 } });
     map.on('click', 'qa', livePopup);
   }
+  if (new URLSearchParams(location.search).get('debug') === 'observe') {
+    // Curb observation flags (docs/observe_report.md): suggestions for review only, built from Mapillary photos
+    const ob = await fetch('data/observe.json').then((r) => r.json()).catch(() => []);
+    map.addSource('observe', { type: 'geojson', data: { type: 'FeatureCollection', features: ob.map((o) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: o.pt }, properties: {
+      flag: o.flag, title: `#${o.rank} ${o.flags.replace(/_/g, ' ').toLowerCase()}`,
+      desc: `${o.street} (${o.side} side). ${o.evidence}. Photo: ${o.img} (Mapillary, CC BY-SA).` } })) } });
+    map.addLayer({ id: 'observe', type: 'circle', source: 'observe', paint: { 'circle-radius': 6, 'circle-color': ['match', ['get', 'flag'], 'FREE_BUT_NEVER_PARKED', '#d7263d', 'PROHIBITED_BUT_OFTEN_PARKED', '#1b998b', 'PAID_NO_METER', '#f49d37', 'BIKE_OR_BUS_LANE', '#3f88c5', '#7b6d8d'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+    map.on('click', 'observe', livePopup);
+  }
   fillAbout();
   loadLive();
   loadLots();
