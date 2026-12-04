@@ -55,7 +55,7 @@ def max_minutes(s: str | None) -> int | None:
 class Builder:
     def __init__(self):
         self.net = streets.load()
-        self.loc = Locator(self.net)
+        self.loc = Locator(self.net, features=streets.load_features())
         self.rules: list[dict] = []
         self.intervals = defaultdict(list)   # (eid, side) -> [(a, b, rule_id)]
         self.stats = defaultdict(Counter)
@@ -259,13 +259,30 @@ class Builder:
                 self.intervals[(eid, s)].append((0.0, float(L), rid))
             self.stats["permit"]["tickets" if h else "polygon_only"] += 1
 
+    # ------------------------------------------------------------ no-rule default
+    def no_rule_defaults(self) -> dict[str, int]:
+        """Rules for curbs with no by-law rule (config no_rule_default), by road class. Unsigned Local and Collector
+        curbs keep the 3-hour default (no rule = FREE); arterials with no rule are UNKNOWN; campus, private and new
+        roads (class Other, Pending, Access Road) are NOT_CITY. Returns {road class: rule id}."""
+        out = {}
+        for code, d in CFG["no_rule_default"].items():
+            rid = self.add_rule({"c": code, "k": "no_rule", "src": d["src"], "t": d["text"], "w": ALWAYS,
+                                 "cf": "low"}, [])
+            for cls in d["classes"]:
+                out[cls] = rid
+        return out
+
     # ------------------------------------------------------------ assemble
     def assemble(self) -> gpd.GeoDataFrame:
         e = self.net.edges
         park = e[e.parkable]
+        defaults = self.no_rule_defaults()
+        point_kinds = set(CFG["no_rule_ignores"])
+        is_point = {r["id"] for r in self.rules if r.get("k") in point_kinds}
         rows = []
-        for eid, geom, L, nm, short, muni in zip(park.index.astype(int), park.geometry, park.length_m,
-                                                 park.LINEAR_NAME_FULL_LEGAL, park.LINEAR_NAME_FULL, park.muni):
+        for eid, geom, L, nm, short, muni, cls in zip(park.index.astype(int), park.geometry, park.length_m,
+                                                      park.LINEAR_NAME_FULL_LEGAL, park.LINEAR_NAME_FULL, park.muni,
+                                                      park.FEATURE_CODE_DESC):
             for side in ("L", "R"):
                 ivs = self.intervals.get((eid, side), [])
                 cuts = {0.0, float(L)}
@@ -279,6 +296,9 @@ class Builder:
                         continue
                     midp = (a + b) / 2
                     rids = sorted({rid for x, y, rid in ivs if x <= midp <= y})
+                    if cls in defaults and all(r in is_point for r in rids):
+                        rids.append(defaults[cls])
+                        self.stats["no_rule_default"][cls] += round(b - a)
                     rows.append((eid, side, compass, round(a, 1), round(b, 1), nm or short, ",".join(map(str, rids)),
                                  substring(geom, a, b), muni))
         g = gpd.GeoDataFrame(rows, columns=["cid", "side", "compass", "a", "b", "street", "r", "geometry", "muni"],
@@ -344,6 +364,8 @@ def write_notes(b: Builder, g):
     lines += ["## Locate failures by reason", ""] + [f"- {k}: {v}" for k, v in s["locate_fail_reason"].most_common()]
     lines += ["", "## Sample of unlocated rules", ""] + [f"- {k}" for k, _ in list(s["locate_fail_examples"].most_common())[:60]]
     lines += ["", "## Point rules", ""] + [f"- {k}: {v}" for k, v in s["points"].items()]
+    lines += ["", "## Curbs with no by-law rule (config no_rule_default)", ""] + \
+        [f"- {k}: {v / 1000:,.1f} km of curb" for k, v in sorted(s["no_rule_default"].items())]
     lines += ["", "## Permit parking", ""] + [f"- {k}: {v} segments" for k, v in s["permit"].items()]
     lines += ["", f"## Output", "", f"- {len(g):,} curb pieces, {len(b.rules):,} rules", ""]
     (ROOT / "docs").mkdir(exist_ok=True)

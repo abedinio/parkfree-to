@@ -56,7 +56,7 @@ def time_spans(w: dict) -> list[dict]:
 
 def regulation(r: dict) -> dict | None:
     c = r["c"]
-    if c == "UNKNOWN":
+    if c in ("UNKNOWN", "NOT_CITY") or r.get("k") == "no_rule":   # no regulation known: not exported
         return None
     act = {"NO_STOPPING": "no stopping", "NO_STANDING": "no standing", "NO_PARKING": "no parking",
            "UNUSABLE": "no parking"}.get(c, "parking")

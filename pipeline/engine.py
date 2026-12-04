@@ -13,7 +13,7 @@ from .timeparse import active as when_active
 
 DEFAULT_MAX = 180
 PRI = {"TEMP": 1, "NO_STOPPING": 2, "NO_STANDING": 3, "NO_PARKING": 4, "RESERVED": 4, "UNUSABLE": 4,
-       "UNKNOWN": 5, "PAID": 6, "PERMIT": 7, "PERMIT_POSSIBLE": 7, "FREE_LIMIT": 8}
+       "UNKNOWN": 5, "NOT_CITY": 5, "PAID": 6, "PERMIT": 7, "PERMIT_POSSIBLE": 7, "FREE_LIMIT": 8}
 
 
 @lru_cache(maxsize=None)

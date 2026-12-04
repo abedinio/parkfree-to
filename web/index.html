@@ -48,7 +48,8 @@
     <div><i class="sw nopark"></i>No parking / reserved</div>
     <div><i class="sw nostop"></i>No stopping / standing</div>
     <div><i class="sw unusable"></i>Hydrant / intersection</div>
-    <div><i class="sw unknown"></i>Unknown</div>
+    <div><i class="sw unknown"></i>Unknown: check signs</div>
+    <div><i class="sw notcity"></i>Not in City by-laws (campus, private, new road)</div>
     <div class="lots-legend"><i class="dot lfree"></i>Lot: free
       <i class="dot lcust"></i>Customers
       <i class="dot lpaid"></i>Paid
@@ -128,6 +129,7 @@
     <ul>
       <li>Driveways (no parking within 60 cm), private and customer-only lots, and enforcement discretion are not modelled.</li>
       <li>Some rules could not be placed on the map (<span id="locRate"></span> were) or their time text could not be read (shown as Unknown).</li>
+      <li>Where we have no by-law rule for a curb, only quiet streets (local and collector) get the City's default of free for 3 hours. Main roads with no rule show as <em>Unknown: check signs</em>, and campus, private and new roads that aren't in the City's by-laws show as <em>Not in City by-laws</em>.</li>
       <li>Permit hours are estimates. Paid parking may lag amendments after March 2026.</li>
       <li>Snow-route bans during declared major snowstorms are announced outside open data.</li>
       <li>"Free" doesn't mean "available": there's no open real-time occupancy data.</li>
