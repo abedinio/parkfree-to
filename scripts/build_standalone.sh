@@ -4,9 +4,10 @@
 set -e
 cd "$(dirname "$0")/.."
 rm -rf dist/standalone && mkdir -p dist/standalone
-cp -R web/index.html web/app.js web/engine.js web/offstreet.js web/style.css web/live dist/standalone/
+cp -R web/index.html web/app.js web/engine.js web/offstreet.js web/greenp.js web/style.css web/live dist/standalone/
 mkdir -p dist/standalone/data
 cp -R web/data/tiles web/data/search web/data/offstreet web/data/meta.json web/data/qa_conflicts.json dist/standalone/data/
+[ -f web/data/greenp.json ] && cp web/data/greenp.json dist/standalone/data/
 curl -sfL https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css -o dist/standalone/maplibre-gl.css
 cd dist/standalone
 sed -i.bak \

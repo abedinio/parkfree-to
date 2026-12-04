@@ -12,6 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
       - run: uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
+      # Green P current rates: a blocked or failed fetch keeps the last good web/data/greenp.json and never fails the rebuild
+      - name: Green P rates
+        run: make greenp
+        continue-on-error: true
       - run: make data rules paid compile tiles offstreet-data offstreet qa test
       - name: Commit rebuilt site data
         run: |
@@ -22,7 +26,7 @@ jobs:
           git push
       # pushes made with GITHUB_TOKEN don't trigger deploy.yml, so deploy here
       - name: Give app files a new URL on every deploy (browsers cache them for 10 minutes)
-        run: sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" web/index.html web/app.js web/offstreet.js
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" web/index.html web/app.js web/offstreet.js web/greenp.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }
