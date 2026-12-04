@@ -1,0 +1,483 @@
+area,cid,side,compass,street,class,a,b,from,to,has_any_rule,lon,lat
+uoft_queens_park,1143099,L,south,Hoskin Avenue,Minor Arterial,85,89,Tower Rd,Devonshire Pl,0,-79.396738,43.664472
+uoft_queens_park,8128835,L,south,Hoskin Avenue,Minor Arterial,30,40,,Tower Rd,0,-79.394633,43.664917
+uoft_queens_park,1143436,L,west,Queen's Park Crescent West,Major Arterial,14,63,Wellesley Queens Pr S Ramp,Wellesley St W,0,-79.393024,43.662635
+uoft_queens_park,1143436,R,east,Queen's Park Crescent West,Major Arterial,14,63,Wellesley Queens Pr S Ramp,Wellesley St W,0,-79.393024,43.662635
+uoft_queens_park,30058424,L,west,Queen's Park Crescent West,Major Arterial,0,70,Queen's Park Trl,Queen's Park Trl,0,-79.392091,43.661168
+uoft_queens_park,30058424,R,east,Queen's Park Crescent West,Major Arterial,0,70,Queen's Park Trl,Queen's Park Trl,0,-79.392091,43.661168
+uoft_queens_park,30058423,L,south,Queen's Park Crescent West,Major Arterial,14,64,Queen's Park / Queen's Park Trl,Queen's Park Trl,0,-79.391542,43.660773
+uoft_queens_park,30058423,R,north,Queen's Park Crescent West,Major Arterial,14,64,Queen's Park / Queen's Park Trl,Queen's Park Trl,0,-79.391542,43.660773
+uoft_queens_park,8128862,L,west,Queen's Park Crescent West,Major Arterial,14,36,Queens Pr S Wellesley Ramp,,0,-79.393701,43.664397
+uoft_queens_park,8128862,L,west,Queen's Park Crescent West,Major Arterial,42,72,Queens Pr S Wellesley Ramp,,0,-79.393808,43.664676
+uoft_queens_park,8128862,R,east,Queen's Park Crescent West,Major Arterial,14,72,Queens Pr S Wellesley Ramp,,0,-79.39376,43.664553
+uoft_queens_park,6341247,R,east,Queen's Park,Major Arterial,14,56,Queen's Park Cres W,,0,-79.393155,43.666121
+uoft_queens_park,6341041,L,south,Queen's Park,Major Arterial,14,76,Queen's Park Cres E,,0,-79.39281,43.666096
+uoft_queens_park,30021550,L,west,Queen's Park Crescent West,Major Arterial,0,10,,Hoskin Ave / Queen's Park Trl,0,-79.393872,43.664851
+uoft_queens_park,30021550,R,east,Queen's Park Crescent West,Major Arterial,0,10,,Hoskin Ave / Queen's Park Trl,0,-79.393872,43.664851
+uoft_queens_park,1143324,L,west,Queen's Park Crescent West,Major Arterial,14,112,Wellesley St W,Queens Pr S Wellesley Ramp,0,-79.393409,43.663632
+uoft_queens_park,1143324,R,east,Queen's Park Crescent West,Major Arterial,14,112,Wellesley St W,Queens Pr S Wellesley Ramp,0,-79.393409,43.663632
+uoft_queens_park,6341291,L,north,Queen's Park,Major Arterial,14,86,Queen's Park Cres W,Queen's Park Cres E,0,-79.392901,43.665987
+uoft_queens_park,6341291,R,south,Queen's Park,Major Arterial,14,86,Queen's Park Cres W,Queen's Park Cres E,0,-79.392901,43.665987
+uoft_queens_park,6345324,L,north,Queen's Park,Major Arterial,14,41,Queen's Park Cres W / Queen's Park Trl,Queen's Park Cres E / Queen's Park Trl,0,-79.390832,43.660588
+uoft_queens_park,6345324,R,south,Queen's Park,Major Arterial,14,41,Queen's Park Cres W / Queen's Park Trl,Queen's Park Cres E / Queen's Park Trl,0,-79.390832,43.660588
+uoft_queens_park,8128875,R,north,Wellesley Street West,Minor Arterial,150,188,Bay St,Queen's Park Cres E / Queen's Park Trl,0,-79.389179,43.663918
+uoft_queens_park,8128860,L,south,Hart House Circle,Other,14,249,Wellesley St W,King's College Crcl,0,-79.395025,43.663369
+uoft_queens_park,8128860,R,north,Hart House Circle,Other,14,249,Wellesley St W,King's College Crcl,0,-79.395025,43.663369
+uoft_queens_park,30109179,L,west,King's College Road,Other,14,46,Discovery Lane,Galbraith Rd,0,-79.394657,43.660509
+uoft_queens_park,30109179,R,east,King's College Road,Other,14,46,Discovery Lane,Galbraith Rd,0,-79.394657,43.660509
+uoft_queens_park,30109183,L,north,Discovery Lane,Other,14,95,King's College Rd,,0,-79.393902,43.660376
+uoft_queens_park,30109183,R,south,Discovery Lane,Other,14,95,King's College Rd,,0,-79.393902,43.660376
+uoft_queens_park,30109148,L,west,King's College Road,Other,14,23,Galbraith Rd,King's College Crcl,0,-79.394823,43.660926
+uoft_queens_park,30109148,R,east,King's College Road,Other,14,23,Galbraith Rd,King's College Crcl,0,-79.394823,43.660926
+uoft_queens_park,30153606,L,west,Queen's Park Crescent West,Major Arterial,14,84,Hoskin Ave / Queen's Park Trl,Queen's Park,0,-79.393757,43.665468
+uoft_queens_park,30153606,R,east,Queen's Park Crescent West,Major Arterial,14,84,Hoskin Ave / Queen's Park Trl,Queen's Park,0,-79.393757,43.665468
+uoft_queens_park,1143422,L,north,Hart House Circle,Other,14,97,King's College Crcl,Wellesley St W,0,-79.393942,43.662738
+uoft_queens_park,1143422,R,south,Hart House Circle,Other,14,97,King's College Crcl,Wellesley St W,0,-79.393942,43.662738
+uoft_queens_park,1143231,L,east,Tower Road,Other,14,116,Hoskin Ave,,0,-79.39548,43.664132
+uoft_queens_park,1143231,R,west,Tower Road,Other,14,116,Hoskin Ave,,0,-79.39548,43.664132
+uoft_queens_park,7793196,L,west,King's College Circle,Other,14,312,King's College Rd,,0,-79.395955,43.662158
+uoft_queens_park,7793196,R,east,King's College Circle,Other,14,312,King's College Rd,,0,-79.395955,43.662158
+uoft_queens_park,14037010,L,west,Queen's Park Crescent West,Major Arterial,0,107,Queen's Park Trl,Wellesley Queens Pr S Ramp,0,-79.392436,43.661829
+uoft_queens_park,14037010,R,east,Queen's Park Crescent West,Major Arterial,0,56,Queen's Park Trl,Wellesley Queens Pr S Ramp,0,-79.392436,43.661829
+uoft_queens_park,14037010,R,east,Queen's Park Crescent West,Major Arterial,62,107,Queen's Park Trl,Wellesley Queens Pr S Ramp,0,-79.392684,43.66214
+uoft_queens_park,7793199,L,east,King's College Circle,Other,14,194,,King's College Rd,0,-79.394072,43.661416
+uoft_queens_park,7793199,R,west,King's College Circle,Other,14,194,,King's College Rd,0,-79.394072,43.661416
+uoft_queens_park,6345323,L,south,Queen's Park,Major Arterial,14,36,,Queen's Park Cres W / Queen's Park Trl,0,-79.390926,43.660463
+uoft_queens_park,6345323,R,north,Queen's Park,Major Arterial,14,36,,Queen's Park Cres W / Queen's Park Trl,0,-79.390926,43.660463
+uoft_queens_park,30109169,L,north,Galbraith Road,Other,14,170,St George St,King's College Rd,0,-79.395192,43.660547
+uoft_queens_park,30109169,R,south,Galbraith Road,Other,14,170,St George St,King's College Rd,0,-79.395192,43.660547
+uoft_queens_park,30109178,L,west,King's College Road,Other,14,122,College St,Discovery Lane,0,-79.394311,43.659665
+uoft_queens_park,30109178,R,east,King's College Road,Other,14,122,College St,Discovery Lane,0,-79.394311,43.659665
+uoft_queens_park,14023255,L,west,Henry Street,Local,0,37,Ln 1 S College W Mc Caul,College St,1,-79.394561,43.658638
+gardiner_waterfront,14036040,L,west,Blue Jays Way,Collector,0,20,Ln N Wellington E Blue Jays Way,Mercer St,0,-79.391958,43.645171
+gardiner_waterfront,30134871,L,south,Waterloo Terrace,Other,14,91,King St W,,1,-79.400982,43.644698
+gardiner_waterfront,30134871,R,north,Waterloo Terrace,Other,14,91,King St W,,1,-79.400982,43.644698
+gardiner_waterfront,14036039,L,west,Blue Jays Way,Collector,31,42,Wellington St W,Ln N Wellington E Blue Jays Way,0,-79.391901,43.645038
+gardiner_waterfront,8031925,R,east,Portland Street,Collector,14,15,Richmond St W,Rush Lane,1,-79.401161,43.647102
+gardiner_waterfront,8031925,R,east,Portland Street,Collector,36,43,Richmond St W,Rush Lane,1,-79.401252,43.647318
+gardiner_waterfront,8031928,R,east,Portland Street,Collector,0,21,Rush Lane,Queen St W,1,-79.401304,43.647441
+gardiner_waterfront,8031928,R,east,Portland Street,Collector,27,28,Rush Lane,Queen St W,1,-79.401365,43.647588
+gardiner_waterfront,11631542,R,east,Tecumseth Street,Local,17,60,Adelaide St W,Mitchell Ave,1,-79.405918,43.645009
+gardiner_waterfront,1146504,L,south,Michener Court,Local,25,28,,Whitaker Ave / Tecumseth St,1,-79.405159,43.644106
+gardiner_waterfront,14671591,L,south,Richmond Street West,Local,0,42,Gershon Iskowitz Lane,Tecumseth St,1,-79.405884,43.646045
+gardiner_waterfront,1145871,L,south,Wolseley Street,Local,14,78,Bathurst St,Markham St,1,-79.404851,43.647951
+gardiner_waterfront,1145871,L,south,Wolseley Street,Local,84,90,Bathurst St,Markham St,1,-79.405342,43.647853
+gardiner_waterfront,30059743,L,south,Mercer Street,Local,0,30,Ln E John S Mercer,Ln S King W John,0,-79.39023,43.645768
+gardiner_waterfront,14671590,L,south,Richmond Street West,Local,14,15,Bathurst St,Gershon Iskowitz Lane,1,-79.403893,43.646428
+gardiner_waterfront,14671590,L,south,Richmond Street West,Local,72,122,Bathurst St,Gershon Iskowitz Lane,1,-79.404882,43.646239
+gardiner_waterfront,14671590,L,south,Richmond Street West,Local,122,159,Bathurst St,Gershon Iskowitz Lane,1,-79.405406,43.646139
+gardiner_waterfront,14025400,R,east,Peter Street,Collector,22,24,Ln N King E Peter,Adelaide St W,0,-79.39259,43.646704
+gardiner_waterfront,14025400,R,east,Peter Street,Collector,30,49,Ln N King E Peter,Adelaide St W,0,-79.392642,43.646846
+gardiner_waterfront,14025646,L,west,Morrison Street,Local,0,33,,Ln S Adelaide E Morrison / Ln S Adelaide W Morrison,1,-79.398792,43.645567
+gardiner_waterfront,14025646,R,east,Morrison Street,Local,4,19,,Ln S Adelaide E Morrison / Ln S Adelaide W Morrison,1,-79.398774,43.645522
+gardiner_waterfront,7929516,L,south,Pearl Street,Local,64,136,Simcoe St,Duncan St / Ed Mirvish Way,0,-79.387558,43.647754
+gardiner_waterfront,60084209,L,south,Mercer Street,Local,2,3,,Ln E John S Mercer,0,-79.390043,43.645809
+gardiner_waterfront,10180374,L,south,King Street West,Major Arterial,46,62,Ed Mirvish Way,John St,0,-79.388767,43.646803
+gardiner_waterfront,10180374,L,south,King Street West,Major Arterial,89,120,Ed Mirvish Way,John St,0,-79.389373,43.646673
+gardiner_waterfront,10180374,R,north,King Street West,Major Arterial,14,20,Ed Mirvish Way,John St,0,-79.388326,43.646897
+gardiner_waterfront,14025408,L,south,Richmond Street West,Major Arterial,28,30,Portland St,Ln E Bathurst N Richmond,1,-79.401459,43.64691
+gardiner_waterfront,14674278,L,south,King Street West,Major Arterial,29,48,Waterloo Ter,Bathurst St,0,-79.401282,43.644201
+gardiner_waterfront,14674278,R,north,King Street West,Major Arterial,64,83,Waterloo Ter,Bathurst St,0,-79.401705,43.64412
+gardiner_waterfront,14674278,R,north,King Street West,Major Arterial,89,91,Waterloo Ter,Bathurst St,0,-79.401898,43.644082
+gardiner_waterfront,10223817,L,south,Richmond Street West,Major Arterial,0,9,Mc Dougall Lane,Brant St,1,-79.397897,43.647623
+gardiner_waterfront,30064113,L,west,Spadina Avenue,Major Arterial,14,29,Wellington St W,Clarence Square Park Trl,1,-79.394511,43.644219
+gardiner_waterfront,30022476,R,north,Adelaide Street West,Major Arterial,22,37,Glicksman Glick Lane / Drummond Pl,Peter St,1,-79.392537,43.647376
+gardiner_waterfront,30064114,L,west,Spadina Avenue,Major Arterial,0,1,Clarence Square Park Trl,Clarence Sq,1,-79.394539,43.644287
+gardiner_waterfront,10458506,R,north,King Street West,Major Arterial,14,48,John St,Widmer St,0,-79.390097,43.646522
+gardiner_waterfront,10458506,R,north,King Street West,Major Arterial,89,97,John St,Widmer St,0,-79.390837,43.646371
+gardiner_waterfront,30134870,R,east,Portland Street,Collector,50,94,King St W,Ln S Adelaide E Portland,1,-79.400312,43.645063
+gardiner_waterfront,14674139,R,west,Portugal Square,Local,61,77,Ln W Bathurst N Portugal,Adelaide St W,1,-79.40483,43.645147
+gardiner_waterfront,10223745,L,south,Richmond Street West,Major Arterial,140,155,Spadina Ave,Mc Dougall Lane,1,-79.397754,43.647652
+gardiner_waterfront,12763900,R,north,Adelaide Street West,Major Arterial,105,114,Duncan St,John St,0,-79.389954,43.647923
+gardiner_waterfront,12763900,R,north,Adelaide Street West,Major Arterial,120,122,Duncan St,John St,0,-79.390088,43.647895
+gardiner_waterfront,14120628,L,west,Joseph Salsberg Lane,Other,0,40,,Adelaide St W,1,-79.404236,43.644355
+gardiner_waterfront,14120628,R,east,Joseph Salsberg Lane,Other,0,40,,Adelaide St W,1,-79.404236,43.644355
+gardiner_waterfront,7929692,R,east,John Street,Collector,120,121,Front St W / Isabella Valancy Crawford Park Trl,Wellington St W,0,-79.389087,43.645022
+gardiner_waterfront,1145915,R,east,Ryerson Avenue,Local,14,43,Queen St W,Ace Lane,1,-79.402107,43.647844
+gardiner_waterfront,7929624,R,east,Duncan Street,Collector,16,33,Pearl St / Ed Mirvish Way,Adelaide St W,0,-79.388486,43.647784
+gardiner_waterfront,20034983,L,west,Spadina Avenue,Major Arterial,0,13,Ln 2 S King E Spadina,Ln 1 S King E Spadina,1,-79.39479,43.644885
+gardiner_waterfront,7930872,R,east,Brant Street,Local,15,26,Camden St / St. Andrew's Playground Trl,Richmond St W,1,-79.398461,43.647035
+gardiner_waterfront,30146794,R,east,Brant Street,Local,15,25,Adelaide St W / St. Andrew's Playground Trl,Camden St / St. Andrew's Playground Trl,1,-79.398196,43.646397
+gardiner_waterfront,20035030,L,west,Spadina Avenue,Major Arterial,14,48,Clarence Sq,Ln 2 S King E Spadina,1,-79.394703,43.644679
+gardiner_waterfront,7929656,L,south,King Street West,Major Arterial,148,158,Simcoe St,Ed Mirvish Way,0,-79.387906,43.646988
+gardiner_waterfront,7929656,R,north,King Street West,Major Arterial,62,142,Simcoe St,Ed Mirvish Way,0,-79.387298,43.64712
+gardiner_waterfront,10223904,R,north,Adelaide Street West,Major Arterial,89,105,Charlotte St,Spadina Ave,1,-79.395268,43.646801
+gardiner_waterfront,14035924,L,west,Blue Jays Way,Collector,14,14,Mercer St,Ln S King W Blue Jays Way,0,-79.392093,43.6455
+gardiner_waterfront,10222742,L,south,King Street West,Major Arterial,61,92,Widmer St,Peter St / Blue Jays Way,0,-79.391948,43.646121
+gardiner_waterfront,10222742,R,north,King Street West,Major Arterial,50,72,Widmer St,Peter St / Blue Jays Way,0,-79.391768,43.646163
+gardiner_waterfront,10222696,L,south,King Street West,Major Arterial,33,71,Peter St / Blue Jays Way,Charlotte St,0,-79.392916,43.645905
+gardiner_waterfront,14025391,L,west,Widmer Street,Local,42,58,Ln N King W John / Ln N King E Peter,Adelaide St W,0,-79.391415,43.647222
+gardiner_waterfront,14025391,L,west,Widmer Street,Local,77,78,Ln N King W John / Ln N King E Peter,Adelaide St W,0,-79.391513,43.647458
+gardiner_waterfront,10222712,L,south,King Street West,Major Arterial,48,78,Charlotte St,Spadina Ave,0,-79.39434,43.645602
+gardiner_waterfront,10222712,R,north,King Street West,Major Arterial,58,85,Charlotte St,Spadina Ave,0,-79.394436,43.645582
+gardiner_waterfront,10223667,L,south,King Street West,Major Arterial,47,56,Spadina Ave,Brant St,0,-79.395634,43.645339
+gardiner_waterfront,10223667,L,south,King Street West,Major Arterial,169,173,Spadina Ave,Brant St,0,-79.397063,43.645054
+gardiner_waterfront,10223667,R,north,King Street West,Major Arterial,41,54,Spadina Ave,Brant St,0,-79.395591,43.645347
+gardiner_waterfront,10223667,R,north,King Street West,Major Arterial,71,71,Spadina Ave,Brant St,0,-79.39587,43.645291
+gardiner_waterfront,10223667,R,north,King Street West,Major Arterial,85,115,Spadina Ave,Brant St,0,-79.396215,43.645223
+gardiner_waterfront,10223667,R,north,King Street West,Major Arterial,154,163,Spadina Ave,Brant St,0,-79.396916,43.645083
+gardiner_waterfront,60044396,L,south,King Street West,Major Arterial,151,173,Brant St,Portland St,0,-79.39954,43.644549
+gardiner_waterfront,60044396,L,south,King Street West,Major Arterial,179,192,Brant St,Portland St,0,-79.39982,43.644492
+gardiner_waterfront,60044396,R,north,King Street West,Major Arterial,67,74,Brant St,Portland St,0,-79.398447,43.644773
+gardiner_waterfront,60044396,R,north,King Street West,Major Arterial,104,112,Brant St,Portland St,0,-79.398894,43.644682
+gardiner_waterfront,60044396,R,north,King Street West,Major Arterial,158,169,Brant St,Portland St,0,-79.399561,43.644545
+gardiner_waterfront,1146265,R,east,Portland Street,Collector,14,15,Adelaide St W,Richmond St W,1,-79.400635,43.64585
+gardiner_waterfront,1146265,R,east,Portland Street,Collector,35,56,Adelaide St W,Richmond St W,1,-79.400747,43.646117
+gardiner_waterfront,1146265,R,east,Portland Street,Collector,62,131,Adelaide St W,Richmond St W,1,-79.400932,43.646558
+gardiner_waterfront,14035971,R,east,Portland Street,Collector,1,9,Ln S Adelaide E Portland,Adelaide St W,1,-79.400444,43.645388
+gardiner_waterfront,14035971,R,east,Portland Street,Collector,29,30,Ln S Adelaide E Portland,Adelaide St W,1,-79.400532,43.645601
+gardiner_waterfront,14025647,L,west,Morrison Street,Local,0,25,Ln S Adelaide E Morrison / Ln S Adelaide W Morrison,Adelaide St W,1,-79.398895,43.645817
+gardiner_waterfront,7553726,R,east,Stadium Road,Collector,14,80,Queens Quay W / Martin Goodman Trl,Bishop Tutu Blvd,0,-79.400956,43.634852
+gardiner_waterfront,7553722,L,west,Stadium Road,Local,14,97,Little Norway Cres,Queens Quay W / Martin Goodman Trl,0,-79.399931,43.63385
+gardiner_waterfront,14607286,L,south,Mariner Terrace,Other,0,36,,Navy Wharf Crt,0,-79.390892,43.640167
+gardiner_waterfront,14607286,R,north,Mariner Terrace,Other,0,36,,Navy Wharf Crt,0,-79.390892,43.640167
+gardiner_waterfront,30075794,L,south,Bremner Boulevard,Minor Arterial,14,111,Navy Wharf Crt,Spadina Ave / Fort York Blvd,0,-79.39185,43.640766
+gardiner_waterfront,30128390,L,east,Concord CityPlace Way,Other,14,40,Blue Jays Way,,0,-79.392412,43.641267
+gardiner_waterfront,30128390,R,west,Concord CityPlace Way,Other,14,40,Blue Jays Way,,0,-79.392412,43.641267
+gardiner_waterfront,14606849,L,west,Navy Wharf Court,Minor Arterial,14,64,Bremner Blvd,Blue Jays Way,0,-79.391637,43.641081
+gardiner_waterfront,14606849,L,west,Navy Wharf Court,Minor Arterial,70,91,Bremner Blvd,Blue Jays Way,0,-79.391789,43.641439
+gardiner_waterfront,14606849,R,east,Navy Wharf Court,Minor Arterial,14,91,Bremner Blvd,Blue Jays Way,0,-79.391687,43.641199
+gardiner_waterfront,20233583,L,south,Lake Shore Boulevard West,Major Arterial,14,62,Dan Leckie Way,,0,-79.397618,43.637253
+gardiner_waterfront,20233583,R,north,Lake Shore Boulevard West,Major Arterial,14,62,Dan Leckie Way,,0,-79.397618,43.637253
+gardiner_waterfront,30076858,R,north,Housey Street,Local,14,35,Dan Leckie Way / Canoe Landing Park Trl,Queens Wharf Rd,0,-79.39791,43.638141
+gardiner_waterfront,30076858,R,north,Housey Street,Local,41,92,Dan Leckie Way / Canoe Landing Park Trl,Queens Wharf Rd,0,-79.398349,43.638141
+gardiner_waterfront,60031504,L,south,Lake Shore Boulevard West,Major Arterial,14,22,Gardiner E Spadina Av Ramp,,0,-79.3933,43.63828
+gardiner_waterfront,60031504,R,north,Lake Shore Boulevard West,Major Arterial,14,22,Gardiner E Spadina Av Ramp,,0,-79.3933,43.63828
+gardiner_waterfront,30076850,R,east,Queens Wharf Road,Local,14,94,Housey St,Fort York Blvd,0,-79.39907,43.638608
+gardiner_waterfront,1147037,L,south,Lake Shore Boulevard West,Major Arterial,14,67,Spadina S Lakeshore W Ramp,Spadina S Gardiner Ramp,0,-79.395277,43.638466
+gardiner_waterfront,1147037,R,north,Lake Shore Boulevard West,Major Arterial,14,67,Spadina S Lakeshore W Ramp,Spadina S Gardiner Ramp,0,-79.395277,43.638466
+gardiner_waterfront,1146998,L,west,Spadina Avenue,Major Arterial,14,19,Gardiner XWY,Lake Shore Blvd W / Spadina S Gardiner Ramp,0,-79.392374,43.63888
+gardiner_waterfront,1146998,R,east,Spadina Avenue,Major Arterial,14,19,Gardiner XWY,Lake Shore Blvd W / Spadina S Gardiner Ramp,0,-79.392374,43.63888
+gardiner_waterfront,30032925,R,north,Housey Street,Local,14,54,Queens Wharf Rd,Bathurst St,0,-79.399298,43.638154
+gardiner_waterfront,30032925,R,north,Housey Street,Local,60,106,Queens Wharf Rd,Bathurst St,0,-79.400008,43.638179
+gardiner_waterfront,20054641,R,east,Bastion Street,Pending,32,45,Fleet St,Sloping Sky Mews,0,-79.403643,43.636258
+gardiner_waterfront,30130360,R,north,Niagara Street,Local,14,103,Portland St / Victoria Memorial Square Park Trl,Victoria Memorial Square Park Trl,1,-79.399948,43.642311
+gardiner_waterfront,30102204,L,north,Little Norway Crescent,Local,14,48,Stadium Rd,Little Norway Park Trl,0,-79.399373,43.633516
+gardiner_waterfront,30102204,L,north,Little Norway Crescent,Local,54,90,Stadium Rd,Little Norway Park Trl,0,-79.398705,43.633899
+gardiner_waterfront,30102204,R,south,Little Norway Crescent,Local,14,90,Stadium Rd,Little Norway Park Trl,0,-79.398711,43.633883
+gardiner_waterfront,20053388,L,west,Tecumseth Street,Local,14,35,Wellington St W,Tecumseth Pl,1,-79.404829,43.642324
+gardiner_waterfront,20053388,L,west,Tecumseth Street,Local,41,43,Wellington St W,Tecumseth Pl,1,-79.40489,43.642475
+gardiner_waterfront,20053388,R,east,Tecumseth Street,Local,14,43,Wellington St W,Tecumseth Pl,1,-79.404843,43.642358
+gardiner_waterfront,6292612,L,south,Bremner Boulevard,Minor Arterial,14,97,Rees St,Van De Water Cres,0,-79.388287,43.640545
+gardiner_waterfront,6292612,R,north,Bremner Boulevard,Minor Arterial,14,97,Rees St,Van De Water Cres,0,-79.388287,43.640545
+gardiner_waterfront,7929694,R,north,Front Street West,Minor Arterial,14,95,Windsor St,Blue Jays Way,1,-79.390636,43.643563
+gardiner_waterfront,12763897,L,south,Lake Shore Boulevard West,Major Arterial,14,209,Rees St,,0,-79.3888,43.639634
+gardiner_waterfront,12763897,R,north,Lake Shore Boulevard West,Major Arterial,14,209,Rees St,,0,-79.3888,43.639634
+gardiner_waterfront,30074646,L,south,Iceboat Terrace,Other,0,187,Capreol Crt / Northern Linear Park Trl,Queens Wharf Rd / Dan Leckie Way,0,-79.397092,43.640621
+gardiner_waterfront,30074646,R,north,Iceboat Terrace,Other,0,187,Capreol Crt / Northern Linear Park Trl,Queens Wharf Rd / Dan Leckie Way,0,-79.397092,43.640621
+gardiner_waterfront,20120127,L,east,Telegram Mews,Other,0,93,Northern Linear Park Trl,Fort York Blvd / Brunel Crt,0,-79.394503,43.640374
+gardiner_waterfront,20120127,R,west,Telegram Mews,Other,0,93,Northern Linear Park Trl,Fort York Blvd / Brunel Crt,0,-79.394503,43.640374
+gardiner_waterfront,20054134,L,west,Yo-Yo Ma Lane,Other,14,23,Queens Quay W,,0,-79.394367,43.637474
+gardiner_waterfront,20054134,L,west,Yo-Yo Ma Lane,Other,29,55,Queens Quay W,,0,-79.394421,43.637682
+gardiner_waterfront,20054134,R,east,Yo-Yo Ma Lane,Other,14,55,Queens Quay W,,0,-79.394404,43.637614
+gardiner_waterfront,14673213,L,west,Spadina Avenue,Major Arterial,14,85,Front St W,Clarence Sq,1,-79.394114,43.643172
+gardiner_waterfront,20233582,L,south,Lake Shore Boulevard West,Major Arterial,14,54,Gardiner E Spadina Av Ramp,Dan Leckie Way,0,-79.396903,43.63764
+gardiner_waterfront,20233582,R,north,Lake Shore Boulevard West,Major Arterial,14,54,Gardiner E Spadina Av Ramp,Dan Leckie Way,0,-79.396903,43.63764
+gardiner_waterfront,7929918,L,south,Lake Shore Boulevard West,Major Arterial,0,118,,,0,-79.390278,43.63938
+gardiner_waterfront,7929918,R,north,Lake Shore Boulevard West,Major Arterial,0,118,,,0,-79.390278,43.63938
+gardiner_waterfront,1147243,L,west,Stadium Road,Collector,14,16,Bishop Tutu Blvd,Lake Shore Blvd W,0,-79.401433,43.63532
+gardiner_waterfront,1147243,R,east,Stadium Road,Collector,14,75,Bishop Tutu Blvd,Lake Shore Blvd W,0,-79.401648,43.635534
+gardiner_waterfront,14674278,L,south,King Street West,Major Arterial,117,143,Waterloo Ter,Bathurst St,0,-79.402379,43.64399
+gardiner_waterfront,1147026,L,south,Lake Shore Boulevard West,Major Arterial,14,433,Rees St / Waterfront Trl,Spadina Ave / Lower Spadina Ave,0,-79.391733,43.638675
+gardiner_waterfront,1147026,R,north,Lake Shore Boulevard West,Major Arterial,14,433,Rees St / Waterfront Trl,Spadina Ave / Lower Spadina Ave,0,-79.391733,43.638675
+gardiner_waterfront,8491741,L,south,Lake Shore Boulevard West,Major Arterial,14,132,,Bathurst St,0,-79.398811,43.636764
+gardiner_waterfront,8491741,R,north,Lake Shore Boulevard West,Major Arterial,14,132,,Bathurst St,0,-79.398811,43.636764
+gardiner_waterfront,20053422,L,west,Tecumseth Street,Local,0,62,Tecumseth Pl,Tecumseth Pl,1,-79.405001,43.642749
+gardiner_waterfront,20053422,R,east,Tecumseth Street,Local,0,26,Tecumseth Pl,Tecumseth Pl,1,-79.404939,43.642595
+gardiner_waterfront,20053422,R,east,Tecumseth Street,Local,32,62,Tecumseth Pl,Tecumseth Pl,1,-79.405057,43.642887
+gardiner_waterfront,20054128,R,north,Queens Quay West,Minor Arterial,14,72,Yo-Yo Ma Lane,Dan Leckie Way,0,-79.394879,43.637215
+gardiner_waterfront,20364648,L,west,Dan Leckie Way,Collector,34,64,Fort York Blvd / Canoe Landing Park Trl,Queens Wharf Rd / Iceboat Ter,0,-79.398179,43.639829
+gardiner_waterfront,20364648,L,west,Dan Leckie Way,Collector,70,74,Fort York Blvd / Canoe Landing Park Trl,Queens Wharf Rd / Iceboat Ter,0,-79.39826,43.640027
+gardiner_waterfront,20364648,L,west,Dan Leckie Way,Collector,80,84,Fort York Blvd / Canoe Landing Park Trl,Queens Wharf Rd / Iceboat Ter,0,-79.398297,43.640113
+gardiner_waterfront,10458361,L,west,Spadina Avenue,Major Arterial,14,37,Clarence Sq,Wellington St W,1,-79.394364,43.643812
+gardiner_waterfront,12763895,L,south,Bremner Boulevard,Minor Arterial,0,109,,Navy Wharf Crt,0,-79.390669,43.640609
+gardiner_waterfront,12763895,R,north,Bremner Boulevard,Minor Arterial,0,30,,Navy Wharf Crt,0,-79.390189,43.640529
+gardiner_waterfront,12763895,R,north,Bremner Boulevard,Minor Arterial,36,109,,Navy Wharf Crt,0,-79.390884,43.640645
+gardiner_waterfront,20054587,L,west,Iannuzzi Street,Pending,14,20,Gardiner XWY,Fort York Blvd,0,-79.401702,43.63823
+gardiner_waterfront,14614691,R,north,Niagara Street,Collector,14,78,Bathurst St,Ln W Bathurst S Niagara,1,-79.402415,43.641805
+gardiner_waterfront,30102197,L,west,Little Norway Crescent,Local,0,15,Little Norway Park Trl,Little Norway Park Trl,0,-79.399034,43.634284
+gardiner_waterfront,30102197,L,west,Little Norway Crescent,Local,21,24,Little Norway Park Trl,Little Norway Park Trl,0,-79.399144,43.634391
+gardiner_waterfront,30102197,R,east,Little Norway Crescent,Local,0,26,Little Norway Park Trl,Little Norway Park Trl,0,-79.399076,43.634326
+gardiner_waterfront,30102200,L,west,Little Norway Crescent,Local,0,17,Little Norway Park Trl,Little Norway Park Trl,0,-79.398916,43.63417
+gardiner_waterfront,30102200,R,east,Little Norway Crescent,Local,0,17,Little Norway Park Trl,Little Norway Park Trl,0,-79.398916,43.63417
+gardiner_waterfront,7929684,R,north,Front Street West,Minor Arterial,14,97,John St / Isabella Valancy Crawford Park Trl,Windsor St,1,-79.389326,43.643844
+gardiner_waterfront,20054663,L,west,Iannuzzi Street,Pending,14,46,Bruyeres Mews,Gardiner XWY,0,-79.401464,43.637652
+gardiner_waterfront,20054663,R,east,Iannuzzi Street,Pending,14,46,Bruyeres Mews,Gardiner XWY,0,-79.401464,43.637652
+gardiner_waterfront,1147016,L,south,Lake Shore Boulevard West,Major Arterial,14,186,Spadina Ave / Spadina S Gardiner Ramp,Spadina S Lakeshore W Ramp,0,-79.394234,43.638723
+gardiner_waterfront,1147016,R,north,Lake Shore Boulevard West,Major Arterial,14,22,Spadina Ave / Spadina S Gardiner Ramp,Spadina S Lakeshore W Ramp,0,-79.39265,43.638987
+gardiner_waterfront,1147016,R,north,Lake Shore Boulevard West,Major Arterial,28,186,Spadina Ave / Spadina S Gardiner Ramp,Spadina S Lakeshore W Ramp,0,-79.394234,43.638723
+gardiner_waterfront,30102205,L,west,Little Norway Crescent,Local,0,21,Little Norway Park Trl,Little Norway Park Trl,0,-79.398722,43.633976
+gardiner_waterfront,30102205,R,east,Little Norway Crescent,Local,0,21,Little Norway Park Trl,Little Norway Park Trl,0,-79.398722,43.633976
+gardiner_waterfront,30058196,R,north,Niagara Street,Local,0,13,Victoria Memorial Square Park Trl,Victoria Memorial Square Park Trl,1,-79.400559,43.642189
+gardiner_waterfront,30110755,L,west,Remembrance Drive,Other,0,8,Martin Goodman Trl,Lake Shore Blvd W,0,-79.403366,43.635616
+gardiner_waterfront,30110755,R,east,Remembrance Drive,Other,0,8,Martin Goodman Trl,Lake Shore Blvd W,0,-79.403366,43.635616
+gardiner_waterfront,30058197,R,north,Niagara Street,Local,0,51,Victoria Memorial Square Park Trl,Ln E Bathurst S Wellington,1,-79.400945,43.64211
+gardiner_waterfront,30102194,L,west,Little Norway Crescent,Local,0,63,Little Norway Park Trl,Queens Quay W / Little Norway Park Trl,0,-79.399405,43.634645
+gardiner_waterfront,30102194,R,east,Little Norway Crescent,Local,0,63,Little Norway Park Trl,Queens Quay W / Little Norway Park Trl,0,-79.399405,43.634645
+gardiner_waterfront,60008778,L,south,Lake Shore Boulevard West,Major Arterial,14,92,Stadium Rd,Remembrance Dr,0,-79.402624,43.635811
+gardiner_waterfront,60008778,R,north,Lake Shore Boulevard West,Major Arterial,14,92,Stadium Rd,Remembrance Dr,0,-79.402624,43.635811
+gardiner_waterfront,20053421,L,west,Tecumseth Street,Local,0,31,Tecumseth Pl,King St W,1,-79.405162,43.643151
+gardiner_waterfront,20053421,R,east,Tecumseth Street,Local,0,31,Tecumseth Pl,King St W,1,-79.405162,43.643151
+gardiner_waterfront,30139132,L,south,Lake Shore Boulevard West,Major Arterial,14,95,Bathurst St,Stadium Rd,0,-79.400072,43.636327
+gardiner_waterfront,30139132,L,south,Lake Shore Boulevard West,Major Arterial,101,127,Bathurst St,Stadium Rd,0,-79.401036,43.636025
+gardiner_waterfront,30139132,R,north,Lake Shore Boulevard West,Major Arterial,14,188,Bathurst St,Stadium Rd,0,-79.400589,43.636156
+gardiner_waterfront,14607282,L,south,Mariner Terrace,Other,14,72,Navy Wharf Crt,,0,-79.391786,43.639979
+gardiner_waterfront,14607282,R,north,Mariner Terrace,Other,14,72,Navy Wharf Crt,,0,-79.391786,43.639979
+gardiner_waterfront,14607278,L,east,Navy Wharf Court,Other,14,61,Bremner Blvd,Mariner Ter,0,-79.391385,43.640417
+gardiner_waterfront,14607278,R,west,Navy Wharf Court,Other,14,61,Bremner Blvd,Mariner Ter,0,-79.391385,43.640417
+gardiner_waterfront,30154162,L,south,Lake Shore Boulevard West,Major Arterial,0,83,,Gardiner W Spadina Ramp,0,-79.391497,43.639174
+gardiner_waterfront,30154162,R,north,Lake Shore Boulevard West,Major Arterial,0,83,,Gardiner W Spadina Ramp,0,-79.391497,43.639174
+gardiner_waterfront,30110608,R,north,Bishop Tutu Boulevard,Local,43,83,Queens Quay W,,0,-79.399861,43.635537
+gardiner_waterfront,30145620,L,south,Bishop Tutu Boulevard,Local,0,35,,Stadium Rd,0,-79.400408,43.635667
+gardiner_waterfront,30145620,L,south,Bishop Tutu Boulevard,Local,41,102,,Stadium Rd,0,-79.400869,43.635444
+gardiner_waterfront,13973647,L,south,Lake Shore Boulevard West,Major Arterial,14,60,Dan Leckie Way,,0,-79.397563,43.637171
+gardiner_waterfront,13973647,R,north,Lake Shore Boulevard West,Major Arterial,14,60,Dan Leckie Way,,0,-79.397563,43.637171
+gardiner_waterfront,60031445,L,south,Lake Shore Boulevard West,Major Arterial,14,152,,Lakeshore Bv W Uturn Ramp,0,-79.394774,43.638013
+gardiner_waterfront,60031445,L,south,Lake Shore Boulevard West,Major Arterial,158,180,,Lakeshore Bv W Uturn Ramp,0,-79.395549,43.637855
+gardiner_waterfront,60031445,R,north,Lake Shore Boulevard West,Major Arterial,14,180,,Lakeshore Bv W Uturn Ramp,0,-79.394906,43.637996
+gardiner_waterfront,30076883,L,south,Queens Wharf Road,Pending,14,100,Iceboat Ter / Dan Leckie Way,Northern Linear Park Trl,0,-79.399475,43.640116
+gardiner_waterfront,30076866,R,east,Queens Wharf Road,Pending,14,120,Fort York Blvd,Northern Linear Park Trl,0,-79.399631,43.640045
+gardiner_waterfront,30158129,L,south,Bremner Boulevard,Minor Arterial,14,95,Van De Water Cres,,0,-79.389389,43.640423
+gardiner_waterfront,30158129,R,north,Bremner Boulevard,Minor Arterial,14,95,Van De Water Cres,,0,-79.389389,43.640423
+gardiner_waterfront,14614692,R,north,Niagara Street,Collector,0,124,Ln W Bathurst S Niagara,Tecumseth St,1,-79.403535,43.641575
+gardiner_waterfront,30013784,L,east,Angelique Street,Other,14,128,Fort York Blvd,Fleet St,0,-79.40525,43.636828
+gardiner_waterfront,30013784,R,west,Angelique Street,Other,14,128,Fort York Blvd,Fleet St,0,-79.40525,43.636828
+gardiner_waterfront,8491785,R,north,Wellington Street West,Collector,14,18,Bathurst St,Tecumseth St,1,-79.402345,43.642605
+gardiner_waterfront,8491785,R,north,Wellington Street West,Collector,24,42,Bathurst St,Tecumseth St,1,-79.402548,43.642563
+gardiner_waterfront,8491785,R,north,Wellington Street West,Collector,64,100,Bathurst St,Tecumseth St,1,-79.403131,43.642443
+gardiner_waterfront,8491785,R,north,Wellington Street West,Collector,125,203,Bathurst St,Tecumseth St,1,-79.404109,43.642243
+gardiner_waterfront,14025481,R,north,Niagara Street,Local,0,38,Ln E Bathurst S Wellington,Bathurst St,1,-79.401475,43.642
+gardiner_waterfront,60013560,L,north,Remembrance Drive,Other,14,532,Martin Goodman Trl,Martin Goodman Trl,0,-79.404686,43.633988
+gardiner_waterfront,60013560,R,south,Remembrance Drive,Other,14,532,Martin Goodman Trl,Martin Goodman Trl,0,-79.404686,43.633988
+gardiner_waterfront,60031444,L,south,Lake Shore Boulevard West,Major Arterial,14,95,Spadina Ave / Lower Spadina Ave,,0,-79.392746,43.638345
+gardiner_waterfront,60031444,R,north,Lake Shore Boulevard West,Major Arterial,14,95,Spadina Ave / Lower Spadina Ave,,0,-79.392746,43.638345
+gardiner_waterfront,30082914,L,south,Lake Shore Boulevard West,Major Arterial,14,106,Lakeshore Bv W Uturn Ramp,Dan Leckie Way,0,-79.396466,43.637535
+gardiner_waterfront,30082914,R,north,Lake Shore Boulevard West,Major Arterial,14,106,Lakeshore Bv W Uturn Ramp,Dan Leckie Way,0,-79.396466,43.637535
+gardiner_waterfront,30082892,L,south,Lake Shore Boulevard West,Major Arterial,14,16,Spadina S Gardiner Ramp,Lakeshore Bv W Uturn Ramp,0,-79.395899,43.638203
+gardiner_waterfront,30082892,R,north,Lake Shore Boulevard West,Major Arterial,14,16,Spadina S Gardiner Ramp,Lakeshore Bv W Uturn Ramp,0,-79.395899,43.638203
+gardiner_waterfront,7929920,L,west,Lower Spadina Avenue,Collector,33,83,Queens Quay W / Martin Goodman Trl,Spadina Ave / Lake Shore Blvd W,0,-79.39209,43.638202
+gardiner_waterfront,7929920,R,east,Lower Spadina Avenue,Collector,14,83,Queens Quay W / Martin Goodman Trl,Spadina Ave / Lake Shore Blvd W,0,-79.392056,43.638121
+gardiner_waterfront,30036748,L,south,Fort York Boulevard,Minor Arterial,0,23,Canoe Landing Park Trl,Dan Leckie Way / Canoe Landing Park Trl,0,-79.397018,43.639704
+gardiner_waterfront,30036748,R,north,Fort York Boulevard,Minor Arterial,0,2,Canoe Landing Park Trl,Dan Leckie Way / Canoe Landing Park Trl,0,-79.396897,43.639734
+gardiner_waterfront,30036748,R,north,Fort York Boulevard,Minor Arterial,8,23,Canoe Landing Park Trl,Dan Leckie Way / Canoe Landing Park Trl,0,-79.397065,43.639693
+gardiner_waterfront,30075930,L,south,Fort York Boulevard,Minor Arterial,14,88,Telegram Mews / Brunel Crt,Capreol Crt / Canoe Landing Park Trl,0,-79.394934,43.640042
+gardiner_waterfront,30075930,R,north,Fort York Boulevard,Minor Arterial,30,88,Telegram Mews / Brunel Crt,Capreol Crt / Canoe Landing Park Trl,0,-79.394934,43.640042
+gardiner_waterfront,60060795,L,south,Lake Shore Boulevard West,Major Arterial,14,223,Fleet St,Fort York Blvd / Coronation Park Trl,0,-79.405882,43.635576
+gardiner_waterfront,60060795,R,north,Lake Shore Boulevard West,Major Arterial,14,223,Fleet St,Fort York Blvd / Coronation Park Trl,0,-79.405882,43.635576
+gardiner_waterfront,60060816,L,south,Lake Shore Boulevard West,Major Arterial,14,28,Remembrance Dr,Fleet St,0,-79.403535,43.635745
+gardiner_waterfront,60060816,R,north,Lake Shore Boulevard West,Major Arterial,14,28,Remembrance Dr,Fleet St,0,-79.403535,43.635745
+gardiner_waterfront,60060850,L,south,Fleet Street,Collector,14,33,,Lake Shore Blvd W,0,-79.403545,43.635833
+gardiner_waterfront,60060850,R,north,Fleet Street,Collector,14,33,,Lake Shore Blvd W,0,-79.403545,43.635833
+gardiner_waterfront,60086969,L,south,Fort York Boulevard,Minor Arterial,14,104,Capreol Crt / Canoe Landing Park Trl,Canoe Landing Park Trl,0,-79.396032,43.639902
+gardiner_waterfront,60086969,R,north,Fort York Boulevard,Minor Arterial,14,52,Capreol Crt / Canoe Landing Park Trl,Canoe Landing Park Trl,0,-79.39584,43.639922
+gardiner_waterfront,60086969,R,north,Fort York Boulevard,Minor Arterial,72,104,Capreol Crt / Canoe Landing Park Trl,Canoe Landing Park Trl,0,-79.396512,43.639827
+gardiner_waterfront,14254940,L,west,Church Street,Collector,14,15,The Esplanade,Front St E,0,-79.373333,43.647379
+gardiner_waterfront,14254940,L,west,Church Street,Collector,21,120,The Esplanade,Front St E,0,-79.373536,43.647863
+gardiner_waterfront,14254940,R,east,Church Street,Collector,14,60,The Esplanade,Front St E,0,-79.373414,43.647573
+gardiner_waterfront,60051576,L,north,Lake Shore Boulevard East,Major Arterial,14,226,Bay St N Gardiner Xy Ramp,Lower Jarvis St / Gardiner E Lower Jarvis Ramp,0,-79.372395,43.645079
+gardiner_waterfront,60051576,R,south,Lake Shore Boulevard East,Major Arterial,14,226,Bay St N Gardiner Xy Ramp,Lower Jarvis St / Gardiner E Lower Jarvis Ramp,0,-79.372395,43.645079
+gardiner_waterfront,60071888,L,north,Chloe Cooley Street,Pending,14,201,Richardson St,Lower Sherbourne St,0,-79.366966,43.64528
+gardiner_waterfront,60071888,R,south,Chloe Cooley Street,Pending,14,201,Richardson St,Lower Sherbourne St,0,-79.366966,43.64528
+gardiner_waterfront,1146385,L,north,Lake Shore Boulevard East,Major Arterial,14,133,Freeland St,Cooper St,0,-79.373643,43.644686
+gardiner_waterfront,1146385,R,south,Lake Shore Boulevard East,Major Arterial,14,41,Freeland St,Cooper St,0,-79.373738,43.644661
+gardiner_waterfront,1146385,R,south,Lake Shore Boulevard East,Major Arterial,47,131,Freeland St,Cooper St,0,-79.373495,43.64472
+gardiner_waterfront,14671649,L,west,Church Street,Local,0,6,Conger Coal Lane,The Esplanade,0,-79.373036,43.646731
+gardiner_waterfront,14671649,L,west,Church Street,Local,12,50,Conger Coal Lane,The Esplanade,0,-79.373149,43.646972
+gardiner_waterfront,14671649,R,east,Church Street,Local,0,50,Conger Coal Lane,The Esplanade,0,-79.373126,43.646922
+gardiner_waterfront,14675043,L,south,Station Street,Other,14,152,York St,,0,-79.383539,43.644547
+gardiner_waterfront,3065754,L,south,University Avenue,Major Arterial,52,95,York St / Front St W,,0,-79.383352,43.645528
+gardiner_waterfront,3065754,R,north,University Avenue,Major Arterial,58,95,York St / Front St W,,0,-79.383387,43.645544
+gardiner_waterfront,14673743,L,south,Front Street West,Minor Arterial,11,40,Ln W University N Front,Simcoe St / Lower Simcoe St,1,-79.384298,43.644911
+gardiner_waterfront,14673743,L,south,Front Street West,Minor Arterial,55,56,Ln W University N Front,Simcoe St / Lower Simcoe St,1,-79.384655,43.644836
+gardiner_waterfront,14673743,R,north,Front Street West,Minor Arterial,0,72,Ln W University N Front,Simcoe St / Lower Simcoe St,1,-79.38404,43.644965
+gardiner_waterfront,14063224,L,south,Station Street,Other,0,48,,Lower Simcoe St,0,-79.384357,43.644374
+gardiner_waterfront,10224286,L,west,University Avenue,Minor Arterial,14,52,Front St W,,0,-79.383546,43.645367
+gardiner_waterfront,10224286,R,east,University Avenue,Minor Arterial,14,52,Front St W,,0,-79.383546,43.645367
+gardiner_waterfront,8676871,L,south,Front Street West,Minor Arterial,14,82,Yonge St / Front St E,Bay St,0,-79.377347,43.646563
+gardiner_waterfront,8676871,L,south,Front Street West,Minor Arterial,88,193,Yonge St / Front St E,Bay St,0,-79.378023,43.646218
+gardiner_waterfront,10598276,R,north,Front Street West,Minor Arterial,30,54,Simcoe St / Lower Simcoe St,John St / Isabella Valancy Crawford Park Trl,1,-79.385523,43.644658
+gardiner_waterfront,60051538,L,north,Lake Shore Boulevard East,Major Arterial,14,257,Yonge St / Lake Shore Blvd W,Bay St N Gardiner Xy Ramp,0,-79.3747,43.644533
+gardiner_waterfront,60051538,R,south,Lake Shore Boulevard East,Major Arterial,14,257,Yonge St / Lake Shore Blvd W,Bay St N Gardiner Xy Ramp,0,-79.3747,43.644533
+gardiner_waterfront,30017866,R,east,Dockside Drive,Pending,14,132,Knapp Lane,Martin Goodman Trl,0,-79.365336,43.644525
+gardiner_waterfront,1146085,L,north,Lake Shore Boulevard East,Major Arterial,14,85,Lower Sherbourne St,Bonnycastle St,0,-79.365193,43.646493
+gardiner_waterfront,1146085,R,south,Lake Shore Boulevard East,Major Arterial,14,26,Lower Sherbourne St,Bonnycastle St,0,-79.365836,43.646355
+gardiner_waterfront,1146085,R,south,Lake Shore Boulevard East,Major Arterial,32,85,Lower Sherbourne St,Bonnycastle St,0,-79.365193,43.646493
+gardiner_waterfront,6168197,L,north,Henry Lane Terrace,Local,14,39,George St S,Albert Franck Pl,1,-79.368872,43.64722
+gardiner_waterfront,6168197,R,south,Henry Lane Terrace,Local,14,39,George St S,Albert Franck Pl,1,-79.36887,43.64722
+gardiner_waterfront,6168198,L,north,Henry Lane Terrace,Local,14,56,Albert Franck Pl,Frederick St,1,-79.367959,43.647413
+gardiner_waterfront,6168198,R,south,Henry Lane Terrace,Local,14,56,Albert Franck Pl,Frederick St,1,-79.367959,43.647413
+gardiner_waterfront,8351470,L,west,George Street South,Local,14,51,Henry Lane Ter,Henry Lane Ter,1,-79.369297,43.647438
+gardiner_waterfront,8351470,R,east,George Street South,Local,14,51,Henry Lane Ter,Henry Lane Ter,1,-79.369297,43.647438
+gardiner_waterfront,30132047,L,north,Downes Street,Pending,14,93,Cooper St,John M Tinsley St,0,-79.371298,43.644189
+gardiner_waterfront,30132047,R,south,Downes Street,Pending,14,93,Cooper St,John M Tinsley St,0,-79.371298,43.644189
+gardiner_waterfront,30137695,L,north,Lake Shore Boulevard East,Major Arterial,14,91,John M Tinsley St,Gardiner Lakeshore E / Lower Jarvis Gardiner Ramp,0,-79.370441,43.645393
+gardiner_waterfront,30137695,R,south,Lake Shore Boulevard East,Major Arterial,14,61,John M Tinsley St,Gardiner Lakeshore E / Lower Jarvis Gardiner Ramp,0,-79.370619,43.64535
+gardiner_waterfront,30137695,R,south,Lake Shore Boulevard East,Major Arterial,67,91,John M Tinsley St,Gardiner Lakeshore E / Lower Jarvis Gardiner Ramp,0,-79.370131,43.64547
+gardiner_waterfront,20102845,L,north,Lake Shore Boulevard East,Major Arterial,14,84,Lower Sherbourne St,Bonnycastle St,0,-79.365549,43.646571
+gardiner_waterfront,20102845,R,south,Lake Shore Boulevard East,Major Arterial,14,84,Lower Sherbourne St,Bonnycastle St,0,-79.365549,43.646571
+gardiner_waterfront,60034473,L,west,Lower Sherbourne Street,Minor Arterial,14,70,Gardiner XWY / Gardiner W Sherbourne Ramp,C N R,0,-79.366379,43.647003
+gardiner_waterfront,60034473,R,east,Lower Sherbourne Street,Minor Arterial,14,48,Gardiner XWY / Gardiner W Sherbourne Ramp,C N R,0,-79.366339,43.646912
+gardiner_waterfront,60034473,R,east,Lower Sherbourne Street,Minor Arterial,54,70,Gardiner XWY / Gardiner W Sherbourne Ramp,C N R,0,-79.366455,43.647177
+gardiner_waterfront,30135837,L,west,George Street South,Local,14,19,Albert Franck Pl,Wilton St / David Crombie Park Trl,1,-79.369497,43.647939
+gardiner_waterfront,30135837,R,east,George Street South,Local,14,19,Albert Franck Pl,Wilton St / David Crombie Park Trl,1,-79.369497,43.647939
+gardiner_waterfront,6168193,L,east,Henry Lane Terrace,Local,49,150,George St S,George St S,1,-79.369925,43.647327
+gardiner_waterfront,6168193,R,west,Henry Lane Terrace,Local,14,150,George St S,George St S,1,-79.369925,43.647327
+gardiner_waterfront,30017867,L,west,Dockside Drive,Pending,0,2,Martin Goodman Trl,Queens Quay E,0,-79.365533,43.644996
+gardiner_waterfront,30068335,R,south,Dockside Drive,Pending,0,46,Martin Goodman Trl,Knapp Lane,0,-79.367616,43.644049
+gardiner_waterfront,14037689,L,west,York Street,Minor Arterial,0,10,Heenan Pl,Wellington St W,1,-79.382809,43.646127
+gardiner_waterfront,14037689,L,west,York Street,Minor Arterial,16,45,Heenan Pl,Wellington St W,1,-79.382903,43.646347
+gardiner_waterfront,14037689,R,east,York Street,Minor Arterial,0,31,Heenan Pl,Wellington St W,0,-79.382847,43.646215
+gardiner_waterfront,14037689,R,east,York Street,Minor Arterial,37,47,Heenan Pl,Wellington St W,0,-79.382945,43.646444
+gardiner_waterfront,20231707,L,west,Market Street,Local,0,11,Conger Coal Lane,Wilton St,0,-79.371285,43.647022
+gardiner_waterfront,20231707,L,west,Market Street,Local,17,60,Conger Coal Lane,Wilton St,0,-79.371404,43.647307
+gardiner_waterfront,20231706,L,west,Market Street,Local,0,13,,Conger Coal Lane,0,-79.371242,43.646919
+gardiner_waterfront,30105971,L,east,Knapp Lane,Pending,0,31,,Dockside Dr,0,-79.36637,43.644452
+gardiner_waterfront,30105971,R,west,Knapp Lane,Pending,0,31,,Dockside Dr,0,-79.36637,43.644452
+gardiner_waterfront,8351467,L,west,Lower Jarvis Street,Major Arterial,75,85,C N R / C P R,Wilton St,1,-79.370481,43.647121
+gardiner_waterfront,8351467,L,west,Lower Jarvis Street,Major Arterial,85,128,C N R / C P R,Wilton St,1,-79.370576,43.647348
+gardiner_waterfront,8351467,L,west,Lower Jarvis Street,Major Arterial,134,149,C N R / C P R,Wilton St,1,-79.370701,43.64765
+gardiner_waterfront,8351467,R,east,Lower Jarvis Street,Major Arterial,75,85,C N R / C P R,Wilton St,1,-79.370481,43.647121
+gardiner_waterfront,8351467,R,east,Lower Jarvis Street,Major Arterial,85,112,C N R / C P R,Wilton St,1,-79.370548,43.647281
+gardiner_waterfront,8351467,R,east,Lower Jarvis Street,Major Arterial,118,149,C N R / C P R,Wilton St,1,-79.370673,43.647583
+gardiner_waterfront,60069867,R,east,Lower Sherbourne Street,Minor Arterial,0,62,C N R,The Esplanade / David Crombie Park Trl,1,-79.366602,43.647506
+gardiner_waterfront,30137694,L,north,Lake Shore Boulevard East,Major Arterial,14,92,Cooper St,John M Tinsley St,0,-79.371691,43.645114
+gardiner_waterfront,30137694,R,south,Lake Shore Boulevard East,Major Arterial,14,76,Cooper St,John M Tinsley St,0,-79.371789,43.645094
+gardiner_waterfront,30137694,R,south,Lake Shore Boulevard East,Major Arterial,82,92,Cooper St,John M Tinsley St,0,-79.371287,43.645195
+gardiner_waterfront,20034905,R,south,Piper Street,Local,166,181,York St,,0,-79.380671,43.646402
+gardiner_waterfront,30073992,L,west,York Street,Minor Arterial,14,22,University Ave / Front St W,Piper St,1,-79.382534,43.645449
+gardiner_waterfront,30073992,L,west,York Street,Minor Arterial,28,65,University Ave / Front St W,Piper St,1,-79.382632,43.645696
+gardiner_waterfront,30073992,R,east,York Street,Minor Arterial,14,18,University Ave / Front St W,Piper St,0,-79.382528,43.645432
+gardiner_waterfront,30073992,R,east,York Street,Minor Arterial,54,65,University Ave / Front St W,Piper St,0,-79.382677,43.645804
+gardiner_waterfront,30137698,L,west,John M Tinsley Street,Other,14,86,Downes St,Lake Shore Blvd E,0,-79.370874,43.644811
+gardiner_waterfront,30137698,R,east,John M Tinsley Street,Other,14,86,Downes St,Lake Shore Blvd E,0,-79.370874,43.644811
+gardiner_waterfront,8351267,L,north,Lake Shore Boulevard East,Major Arterial,14,88,Gardiner Lakeshore E / Lower Jarvis Gardiner Ramp,Richardson St,0,-79.369212,43.645667
+gardiner_waterfront,8351267,R,south,Lake Shore Boulevard East,Major Arterial,14,50,Gardiner Lakeshore E / Lower Jarvis Gardiner Ramp,Richardson St,0,-79.369439,43.645622
+gardiner_waterfront,8351267,R,south,Lake Shore Boulevard East,Major Arterial,56,88,Gardiner Lakeshore E / Lower Jarvis Gardiner Ramp,Richardson St,0,-79.36896,43.645717
+gardiner_waterfront,14673742,R,north,Front Street West,Minor Arterial,14,47,University Ave,Ln W University N Front,1,-79.383793,43.645012
+gardiner_waterfront,1146104,L,west,Scott Street,Local,14,64,The Esplanade,Scott Lane,0,-79.37541,43.646658
+gardiner_waterfront,1146104,R,east,Scott Street,Local,14,45,The Esplanade,Scott Lane,0,-79.375374,43.646575
+gardiner_waterfront,1146104,R,east,Scott Street,Local,51,64,The Esplanade,Scott Lane,0,-79.375478,43.646816
+gardiner_waterfront,14671648,L,west,Church Street,Local,0,4,,Conger Coal Lane,0,-79.373018,43.646691
+gardiner_waterfront,14671648,R,east,Church Street,Local,0,4,,Conger Coal Lane,0,-79.373018,43.646691
+gardiner_waterfront,1145912,R,north,King Street West,Major Arterial,14,42,Emily St,Simcoe St,0,-79.385759,43.647452
+gardiner_waterfront,30017314,R,east,Emily Street,Local,14,31,Wellington St W,,0,-79.384954,43.646401
+gardiner_waterfront,13969471,L,west,Market Street,Local,14,30,Wilton St,The Esplanade,0,-79.371622,43.647836
+gardiner_waterfront,13969471,R,east,Market Street,Local,14,23,Wilton St,The Esplanade,1,-79.37161,43.647804
+gardiner_waterfront,13969471,R,east,Market Street,Local,23,30,Wilton St,The Esplanade,0,-79.371637,43.647875
+gardiner_waterfront,10864309,L,south,Front Street West,Minor Arterial,132,164,Bay St,University Ave / York St,0,-79.380899,43.64562
+gardiner_waterfront,10864309,R,north,Front Street West,Minor Arterial,129,161,Bay St,University Ave / York St,0,-79.380863,43.645628
+gardiner_waterfront,1146002,L,west,Scott Street,Local,0,55,Scott Lane,Front St E / Berczy Park Trl,0,-79.375604,43.647108
+gardiner_waterfront,1146002,R,east,Scott Street,Local,0,51,Scott Lane,Front St E / Berczy Park Trl,0,-79.375597,43.647092
+gardiner_waterfront,1146535,L,west,Lake Shore Boulevard East,Major Arterial,14,177,Yonge St / Harbour St,Freeland St,0,-79.375012,43.644161
+gardiner_waterfront,1146535,R,east,Lake Shore Boulevard East,Major Arterial,134,177,Yonge St / Harbour St,Freeland St,0,-79.374353,43.64447
+gardiner_waterfront,60022041,L,north,Lake Shore Boulevard East,Major Arterial,14,300,Lower Jarvis St / Gardiner E Lower Jarvis Ramp,Lower Sherbourne St,0,-79.367714,43.646099
+gardiner_waterfront,60022041,R,south,Lake Shore Boulevard East,Major Arterial,14,300,Lower Jarvis St / Gardiner E Lower Jarvis Ramp,Lower Sherbourne St,0,-79.367714,43.646099
+gardiner_waterfront,1146181,L,north,Lake Shore Boulevard East,Major Arterial,14,198,Richardson St,Lower Sherbourne St,0,-79.367336,43.646046
+gardiner_waterfront,1146181,R,south,Lake Shore Boulevard East,Major Arterial,14,41,Richardson St,Lower Sherbourne St,0,-79.368272,43.645855
+gardiner_waterfront,1146181,R,south,Lake Shore Boulevard East,Major Arterial,47,135,Richardson St,Lower Sherbourne St,0,-79.367515,43.64601
+gardiner_waterfront,1146181,R,south,Lake Shore Boulevard East,Major Arterial,141,168,Richardson St,Lower Sherbourne St,0,-79.366754,43.646166
+gardiner_waterfront,1146181,R,south,Lake Shore Boulevard East,Major Arterial,174,198,Richardson St,Lower Sherbourne St,0,-79.366379,43.646242
+gardiner_waterfront,60039920,R,south,The Esplanade,Collector,65,78,Farquhars Lane,Market St,0,-79.372029,43.647861
+gardiner_waterfront,7930910,R,east,York Street,Minor Arterial,14,65,Wellington St W,King St W,0,-79.383153,43.64695
+gardiner_waterfront,8351165,L,north,The Esplanade,Collector,88,103,Scott St,Church St,0,-79.37427,43.64679
+gardiner_waterfront,8351165,L,north,The Esplanade,Collector,142,177,Scott St,Church St,0,-79.373606,43.647103
+gardiner_waterfront,8351261,R,east,Lower Jarvis Street,Collector,14,142,Queens Quay E,Lake Shore Blvd E / Gardiner Lakeshore E,1,-79.36946,43.644703
+gardiner_waterfront,8351261,R,east,Lower Jarvis Street,Collector,148,179,Queens Quay E,Lake Shore Blvd E / Gardiner Lakeshore E,1,-79.369713,43.64529
+gardiner_waterfront,7929917,L,west,Rees Street,Collector,14,63,Robertson Cres / Queens Quay W,Lake Shore Blvd W / Waterfront Trl,0,-79.386715,43.639187
+gardiner_waterfront,7929917,R,east,Rees Street,Collector,58,63,Robertson Cres / Queens Quay W,Lake Shore Blvd W / Waterfront Trl,0,-79.386795,43.639375
+gardiner_waterfront,30106816,R,north,Bremner Boulevard,Minor Arterial,14,30,Lower Simcoe St / Olympic Park Trl,Olympic Park Trl,0,-79.384275,43.642337
+gardiner_waterfront,30096572,L,east,Robertson Crescent,Local,0,16,Martin Goodman Trl,,0,-79.385418,43.638907
+gardiner_waterfront,30096572,R,west,Robertson Crescent,Local,0,16,Martin Goodman Trl,,0,-79.385418,43.638907
+gardiner_waterfront,20161453,L,south,Lake Shore Boulevard West,Major Arterial,14,82,Lake Shore Rees S Ramp,Rees St,0,-79.386461,43.640031
+gardiner_waterfront,20161453,R,north,Lake Shore Boulevard West,Major Arterial,14,82,Lake Shore Rees S Ramp,Rees St,0,-79.386461,43.640031
+gardiner_waterfront,20161452,L,south,Lake Shore Boulevard West,Major Arterial,14,19,Gardiner XWY / Lakeshore W Gardiner,Lake Shore Rees S Ramp,0,-79.384666,43.640266
+gardiner_waterfront,20161452,L,south,Lake Shore Boulevard West,Major Arterial,25,102,Gardiner XWY / Lakeshore W Gardiner,Lake Shore Rees S Ramp,0,-79.384912,43.640258
+gardiner_waterfront,20161452,R,north,Lake Shore Boulevard West,Major Arterial,14,102,Gardiner XWY / Lakeshore W Gardiner,Lake Shore Rees S Ramp,0,-79.384912,43.640258
+gardiner_waterfront,14134990,L,south,Lake Shore Boulevard West,Major Arterial,14,85,Lower Simcoe St,Gardiner XWY / Lakeshore W Gardiner,0,-79.383881,43.640392
+gardiner_waterfront,14134990,R,north,Lake Shore Boulevard West,Major Arterial,14,85,Lower Simcoe St,Gardiner XWY / Lakeshore W Gardiner,0,-79.383881,43.640392
+gardiner_waterfront,14134884,L,south,Lake Shore Boulevard West,Major Arterial,14,182,Lower Simcoe St,Lakeshore E Gardiner Ramp / Gardiner E York St Ramp,0,-79.384124,43.640007
+gardiner_waterfront,14134884,R,north,Lake Shore Boulevard West,Major Arterial,14,182,Lower Simcoe St,Lakeshore E Gardiner Ramp / Gardiner E York St Ramp,0,-79.384124,43.640007
+gardiner_waterfront,30072373,L,east,Harbour Square,Other,0,36,Martin Goodman Trl,,0,-79.376696,43.640928
+gardiner_waterfront,30072373,R,west,Harbour Square,Other,0,36,Martin Goodman Trl,,0,-79.376696,43.640928
+gardiner_waterfront,14073964,L,south,Lake Shore Boulevard West,Major Arterial,14,46,Gardiner E Lower Jarvis Ramp,Bremner Blvd,0,-79.379036,43.642404
+gardiner_waterfront,14073964,R,north,Lake Shore Boulevard West,Major Arterial,14,46,Gardiner E Lower Jarvis Ramp,Bremner Blvd,0,-79.379036,43.642404
+gardiner_waterfront,30137699,L,west,John M Tinsley Street,Other,14,93,Queens Quay E,Downes St,0,-79.370499,43.643921
+gardiner_waterfront,30137699,R,east,John M Tinsley Street,Other,14,93,Queens Quay E,Downes St,0,-79.370499,43.643921
+gardiner_waterfront,30134533,L,north,Downes Street,Pending,14,141,Yonge St,Freeland St,0,-79.374391,43.643172
+gardiner_waterfront,30134533,R,south,Downes Street,Pending,14,141,Yonge St,Freeland St,0,-79.374391,43.643172
+gardiner_waterfront,30096573,L,south,Robertson Crescent,Local,38,142,,Martin Goodman Trl,0,-79.38522,43.638317
+gardiner_waterfront,30096573,L,south,Robertson Crescent,Local,148,189,,Martin Goodman Trl,0,-79.386305,43.638117
+gardiner_waterfront,30096573,R,north,Robertson Crescent,Local,21,161,,Martin Goodman Trl,0,-79.385269,43.638286
+gardiner_waterfront,30068335,R,south,Dockside Drive,Pending,52,154,Martin Goodman Trl,Knapp Lane,0,-79.367436,43.643773
+gardiner_waterfront,1146604,L,east,Harbour Street,Major Arterial,14,72,Lake Shore Blvd E / Yonge St,,0,-79.375644,43.642965
+gardiner_waterfront,1146604,R,west,Harbour Street,Major Arterial,14,72,Lake Shore Blvd E / Yonge St,,0,-79.375644,43.642965
+gardiner_waterfront,30136767,L,south,Lake Shore Boulevard West,Major Arterial,14,189,Lake Shore Blvd E / Yonge St,Bay St,0,-79.376808,43.643529
+gardiner_waterfront,30136767,R,north,Lake Shore Boulevard West,Major Arterial,14,63,Lake Shore Blvd E / Yonge St,Bay St,0,-79.376281,43.643799
+gardiner_waterfront,30136767,R,north,Lake Shore Boulevard West,Major Arterial,69,189,Lake Shore Blvd E / Yonge St,Bay St,0,-79.377335,43.643258
+gardiner_waterfront,1146947,L,south,Lake Shore Boulevard West,Major Arterial,14,102,Lakeshore E Gardiner Ramp / Gardiner E York St Ramp,Rees St / Waterfront Trl,0,-79.38615,43.639617
+gardiner_waterfront,1146947,R,north,Lake Shore Boulevard West,Major Arterial,14,102,Lakeshore E Gardiner Ramp / Gardiner E York St Ramp,Rees St / Waterfront Trl,0,-79.38615,43.639617
+gardiner_waterfront,30127942,L,west,York Street,Minor Arterial,36,86,Queens Quay W,Waterfront Trl,0,-79.380455,43.640463
+gardiner_waterfront,1146831,L,south,Lake Shore Boulevard West,Major Arterial,14,155,York St,Harbour St,0,-79.381733,43.641064
+gardiner_waterfront,1146831,R,north,Lake Shore Boulevard West,Major Arterial,14,155,York St,Harbour St,0,-79.381733,43.641064
+gardiner_waterfront,14134883,L,south,Lake Shore Boulevard West,Major Arterial,14,44,Harbour St,Lower Simcoe St,0,-79.38288,43.640473
+gardiner_waterfront,14134883,R,north,Lake Shore Boulevard West,Major Arterial,14,44,Harbour St,Lower Simcoe St,0,-79.38288,43.640473
+gardiner_waterfront,1146741,L,south,Lake Shore Boulevard West,Major Arterial,14,108,Lakeshore W York St Ramp,York St,0,-79.380247,43.641812
+gardiner_waterfront,1146741,R,north,Lake Shore Boulevard West,Major Arterial,14,50,Lakeshore W York St Ramp,York St,0,-79.379943,43.641949
+gardiner_waterfront,1146741,R,north,Lake Shore Boulevard West,Major Arterial,56,108,Lakeshore W York St Ramp,York St,0,-79.380471,43.641711
+gardiner_waterfront,30128024,L,south,Harbour Street,Major Arterial,14,34,,Lake Shore Blvd W,0,-79.38229,43.640675
+gardiner_waterfront,30128024,R,north,Harbour Street,Major Arterial,14,34,,Lake Shore Blvd W,0,-79.38229,43.640675
+gardiner_waterfront,1146615,L,south,Lake Shore Boulevard West,Major Arterial,14,75,Bay St,Gardiner E Lower Jarvis Ramp,0,-79.378281,43.642786
+gardiner_waterfront,1146615,R,north,Lake Shore Boulevard West,Major Arterial,15,42,Bay St,Gardiner E Lower Jarvis Ramp,0,-79.378118,43.642865
+gardiner_waterfront,1146615,R,north,Lake Shore Boulevard West,Major Arterial,48,75,Bay St,Gardiner E Lower Jarvis Ramp,0,-79.378456,43.642702
+gardiner_waterfront,1146535,R,east,Lake Shore Boulevard East,Major Arterial,14,128,Yonge St / Harbour St,Freeland St,0,-79.375118,43.644054
+gardiner_waterfront,30067802,L,east,Merchants' Wharf,Pending,7,42,Martin Goodman Trl,Edgewater Dr,0,-79.364126,43.64526
+gardiner_waterfront,30155159,R,south,Lake Shore Boulevard East,Major Arterial,14,61,Parliament St / Martin Goodman Trl,Cherry St / Martin Goodman Trl,0,-79.360786,43.647824
+gardiner_waterfront,1146030,L,north,Lake Shore Boulevard East,Major Arterial,14,56,Bonnycastle St,Lower Jarvis Gardiner Ramp,0,-79.36451,43.64671
+gardiner_waterfront,1146030,R,south,Lake Shore Boulevard East,Major Arterial,16,56,Bonnycastle St,Lower Jarvis Gardiner Ramp,0,-79.364497,43.646713
+gardiner_waterfront,8393296,L,east,Small Street,Local,14,24,Lower Jarvis Gardiner Ramp,Queens Quay E / Merchants' Wharf,0,-79.362276,43.647144
+gardiner_waterfront,8393296,L,east,Small Street,Local,30,89,Lower Jarvis Gardiner Ramp,Queens Quay E / Merchants' Wharf,0,-79.362123,43.646799
+gardiner_waterfront,8393296,R,west,Small Street,Local,14,89,Lower Jarvis Gardiner Ramp,Queens Quay E / Merchants' Wharf,0,-79.362153,43.646866
+gardiner_waterfront,1145812,L,north,Lake Shore Boulevard East,Major Arterial,14,17,Lower Jarvis Gardiner Ramp,Parliament St / Martin Goodman Trl,0,-79.361383,43.647627
+gardiner_waterfront,1145812,R,south,Lake Shore Boulevard East,Major Arterial,14,17,Lower Jarvis Gardiner Ramp,Parliament St / Martin Goodman Trl,0,-79.361383,43.647627
+gardiner_waterfront,30128083,L,north,Edgewater Drive,Other,14,111,Kanadario Lane,Merchants' Wharf,0,-79.362018,43.645664
+gardiner_waterfront,30128083,R,south,Edgewater Drive,Other,14,111,Kanadario Lane,Merchants' Wharf,0,-79.362018,43.645664
+gardiner_waterfront,20102846,L,north,Lake Shore Boulevard East,Major Arterial,14,79,Bonnycastle St,,0,-79.364415,43.646827
+gardiner_waterfront,20102846,R,south,Lake Shore Boulevard East,Major Arterial,14,79,Bonnycastle St,,0,-79.364415,43.646827
+gardiner_waterfront,30087208,L,north,Edgewater Drive,Other,14,119,Merchants' Wharf,Kanadario Lane,0,-79.363209,43.645265
+gardiner_waterfront,30087208,R,south,Edgewater Drive,Other,14,119,Merchants' Wharf,Kanadario Lane,0,-79.363209,43.645265
+gardiner_waterfront,30087215,L,west,Kanadario Lane,Other,14,69,Merchants' Wharf,Edgewater Dr,0,-79.362247,43.645185
+gardiner_waterfront,30087215,R,east,Kanadario Lane,Other,14,69,Merchants' Wharf,Edgewater Dr,0,-79.362247,43.645185
+gardiner_waterfront,30087211,L,north,Merchants' Wharf,Pending,18,25,Edgewater Dr,Kanadario Lane,0,-79.363836,43.644833
+gardiner_waterfront,2879754,L,north,Lake Shore Boulevard East,Major Arterial,14,56,Small St,Lower Jarvis Gardiner Ramp,0,-79.361958,43.647454
+gardiner_waterfront,2879754,R,south,Lake Shore Boulevard East,Major Arterial,14,56,Small St,Lower Jarvis Gardiner Ramp,0,-79.361958,43.647454
+gardiner_waterfront,1145945,L,north,Lake Shore Boulevard East,Major Arterial,14,115,,Small St,0,-79.363112,43.647147
+gardiner_waterfront,1145945,R,south,Lake Shore Boulevard East,Major Arterial,14,100,,Small St,0,-79.363194,43.647126
+gardiner_waterfront,1145945,R,south,Lake Shore Boulevard East,Major Arterial,106,115,,Small St,0,-79.362571,43.647285
+uoft_west_nearby,8106488,L,south,Classic Avenue,Other,14,161,Huron St,Spadina Ave,0,-79.401087,43.662368
+uoft_west_nearby,1143508,L,west,Spadina Avenue,Major Arterial,46,56,Classic Ave,Harbord St,0,-79.401941,43.662636
+uoft_west_nearby,1143508,R,east,Spadina Avenue,Major Arterial,46,56,Classic Ave,Harbord St,0,-79.401941,43.662636
+uoft_west_nearby,8106356,L,south,Willcocks Street,Local,14,79,Huron St,Spadina Ave,0,-79.399884,43.661608
+uoft_west_nearby,8106356,L,south,Willcocks Street,Local,85,130,Huron St,Spadina Ave,0,-79.400611,43.661463
+uoft_west_nearby,8106356,L,south,Willcocks Street,Local,136,160,Huron St,Spadina Ave,0,-79.401097,43.661365
+uoft_west_nearby,8106356,R,north,Willcocks Street,Local,14,160,Huron St,Spadina Ave,0,-79.40037,43.661511
+uoft_west_nearby,1143904,L,west,Spadina Crescent,Major Arterial,55,101,Russell St,Spadina Ave,0,-79.401442,43.660083
+uoft_west_nearby,1143904,R,east,Spadina Crescent,Major Arterial,14,101,Russell St,Spadina Ave,0,-79.401556,43.659945
+uoft_west_nearby,8106036,L,south,Spadina Crescent,Major Arterial,14,104,Ursula Franklin St,Spadina Ave,0,-79.400246,43.660177
+uoft_west_nearby,8106036,R,north,Spadina Crescent,Major Arterial,76,104,Ursula Franklin St,Spadina Ave,0,-79.400621,43.660294
+uoft_west_nearby,8106335,L,south,Bancroft Avenue,Other,14,116,Huron St,,0,-79.399765,43.660703
+uoft_west_nearby,8106335,R,north,Bancroft Avenue,Other,14,116,Huron St,,0,-79.399765,43.660703
+uoft_west_nearby,2821086,R,east,Spadina Avenue,Major Arterial,68,78,Harbord St,Glen Morris St,0,-79.402351,43.663686
+uoft_west_nearby,8128848,R,east,Huron Street,Local,14,77,Harbord St,Glen Morris St,1,-79.400214,43.663898
+uoft_west_nearby,1143129,R,east,Huron Street,Local,17,64,Glen Morris St,Sussex Ave,1,-79.400514,43.664634
+uoft_west_nearby,1143129,R,east,Huron Street,Local,70,77,Glen Morris St,Sussex Ave,1,-79.400627,43.664921
+uoft_west_nearby,1143060,L,west,Spadina Avenue,Major Arterial,14,48,Sussex Ave,Washington Ave,0,-79.402846,43.664901
+uoft_west_nearby,1143004,R,east,Huron Street,Local,14,84,Sussex Ave,Washington Ave,1,-79.400862,43.665498
+uoft_west_nearby,14022580,R,east,Major Street,Local,0,120,Ln 2 N College E Major,Louie Laki Lane,1,-79.403753,43.659832
+uoft_west_nearby,1143904,L,west,Spadina Crescent,Major Arterial,14,49,Russell St,Spadina Ave,0,-79.401603,43.659774
+uoft_west_nearby,14022579,R,east,Major Street,Local,0,124,Ln 1 N College E Major,Ln 2 N College E Major,1,-79.40335,43.658773
+uoft_west_nearby,1143986,L,west,Spadina Crescent,Major Arterial,14,78,Spadina Ave,Ursula Franklin St,0,-79.400088,43.65933
+uoft_west_nearby,1143986,L,west,Spadina Crescent,Major Arterial,84,91,Spadina Ave,Ursula Franklin St,0,-79.39991,43.65967
+uoft_west_nearby,1143986,R,east,Spadina Crescent,Major Arterial,14,31,Spadina Ave,Ursula Franklin St,0,-79.400295,43.659159
+uoft_west_nearby,1143986,R,east,Spadina Crescent,Major Arterial,47,91,Spadina Ave,Ursula Franklin St,0,-79.399961,43.659511
+uoft_west_nearby,1143988,L,south,Spadina Crescent,Major Arterial,14,42,Spadina Ave,Russell St,0,-79.400768,43.659053
+uoft_west_nearby,1143988,R,north,Spadina Crescent,Major Arterial,14,102,Spadina Ave,Russell St,0,-79.401162,43.659144
