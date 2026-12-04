@@ -31,6 +31,8 @@ The map also shows about 5,700 off-street facilities:
 
 For the time and length of stay you choose, each lot shows whether it's open, what the stay costs, and how long you can stay. Filters cover price, type and "open now". The list view ranks curbs and lots together by price and walking distance. Details, data model and limitations: [docs/offstreet.md](docs/offstreet.md). Most private lots have no published price, so the app says "price not published" rather than guessing.
 
+**Operator rates** (`make operator-rates RATES=file.json`, [pipeline/operator_rates.py](pipeline/operator_rates.py)): for about 170 lots run by named operators (Impark, Indigo, Canada Wide, GO Transit, TTC, colleges and others), the lot card shows the rates posted on the operator's website, collected Dec 3, 2026, with how confidently the OpenStreetMap lot was matched to the operator's lot. They are shown as written (early-bird and evening deals have conditions), with no cost estimate. Lots found to be staff-only or pick-up/drop-off areas are hidden.
+
 **Green P car parks with current rates** (`make greenp`, [pipeline/greenp.py](pipeline/greenp.py)) are a separate layer: about 240 car parks with today's half-hour rates, maximums, flat rates, EV charging and notices, read from the Green P website once a day at most. Each card shows an *estimated* cost for your stay and the rates as posted. If the site can't be read (it has no published API and may block automated requests), the last good copy is kept and the card's "fetched" date says how old it is. When current rates are present they replace the 2019 Green P lots from the City's open data.
 
 ## Numbers (build of 2026-12-03)

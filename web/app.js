@@ -23,6 +23,9 @@ const S = {
 const LOTS = { list: [], byId: new Map(), sources: {}, ptiles: new Set(), pzoom: 14, polys: new Map(), loaded: new Set(), built: '' };
 // Green P car parks with current rates (web/data/greenp.json, pipeline/greenp.py)
 const GP = { list: [], byId: new Map(), fetched: null };
+// Rates for named-operator lots collected from operator websites (web/data/operator_rates.json, pipeline/operator_rates.py)
+const OPR = { lots: new Map(), built: '' };
+const OPR_HIDDEN = new Set(['Not public', 'Not parking']);
 const GP_COLOR = '#2166ac';   // paid blue, as in the legend; green only when free at the chosen time
 const LOT_COLORS = { lfree: '#1b7a3a', lcust: '#1b7a3a', lpaid: '#2166ac', lpaidq: '#2166ac', lclosed: '#8a8a8a', lunk: '#8a8a8a' };
 const LOT_HOLLOW = ['lcust', 'lpaidq', 'lunk'];
@@ -304,6 +307,10 @@ async function loadGreenp() {
 }
 async function loadLots() {
   try {
+    const o = await (await fetch('data/operator_rates.json')).json();
+    OPR.built = o.built || ''; for (const [id, r] of Object.entries(o.lots || {})) OPR.lots.set(id, r);
+  } catch { /* no operator rates */ }
+  try {
     const d = await (await fetch('data/offstreet/index.json')).json();
     LOTS.list = d.lots; LOTS.sources = d.sources || {}; LOTS.built = d.built;
     LOTS.ptiles = new Set(d.ptiles || []); LOTS.pzoom = d.pzoom || 14;
@@ -355,6 +362,7 @@ const typeGroup = (ty) => ({ municipal: 'municipal', underground: 'garage', mult
 // Does a lot pass the filters at time t? Returns its map class, or null when filtered out.
 function lotPasses(f, t) {
   if (GP.list.length && f.src && f.src.startsWith('greenp')) return null;   // shown by the current Green P layer
+  if (OPR_HIDDEN.has(OPR.lots.get(f.id)?.status)) return null;               // staff-only or pick-up/drop-off, not parking
   if (!S.lotTypes.has(typeGroup(f.ty))) return null;
   const k = lotClass(f, t);
   if (k === 'lunk' && !S.lotUnknown) return null;
@@ -435,6 +443,8 @@ function lotHead(f, t) {
     return { k, head: `FREE${fu}`, sub: dot(open + lim) };
   }
   if (!c.ok) return { k, head: `CAN'T STAY ${fmtDur(S.stay).toUpperCase()}`, sub: `${open}${lim}: you can stay up to ${fmtDur(Math.floor(ms))}.` };
+  const op = OPR.lots.get(f.id);
+  if (c.cents === null && op?.status === 'Rate found') return { k, head: 'PAID: see posted rates', sub: `${dot(open + lim)} ${op.hourly ? 'Posted: ' + op.hourly + '. ' : ''}Rates from ${op.source || 'the operator'} are below.` };
   if (c.cents === null) return { k, head: 'PAID: price not published', sub: `${dot(open + lim)} Check the pay machine for rates.` };
   return { k, head: `${money(c.cents).toUpperCase()} for ${fmtDur(S.stay)}${c.known ? '' : ' or more'}`, sub: dot(open + lim) };
 }
@@ -493,6 +503,7 @@ function openLot(id, keep) {
     ${warn.length ? `<div class="warnings">${warn.map((w) => '⚠ ' + w).join('<br>')}</div>` : ''}
     <a class="btn small" href="${dir}" target="_blank" rel="noopener">Directions${f.ent ? ' (to entrance)' : ''}</a>
     ${card ? `<h3 style="font-size:14px;margin:12px 0 2px">Rate card</h3><table class="card">${card}</table>` : ''}
+    ${oprHtml(f)}
     <div class="rule"><b>Source</b>${srcName}. <span class="conf ${f.cf}">${esc(f.cf)} confidence</span><br>
       ${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${f.src.startsWith('greenp') ? 'Green P page' : 'View on OpenStreetMap'}</a> · ` : ''}<a href="${fix}" target="_blank" rel="noopener">Report a correction</a></div>`;
   $('sheet').hidden = false;
@@ -550,6 +561,18 @@ function openGreenp(id, keep) {
       <a href="${esc(c.url)}" target="_blank" rel="noopener">Green P page</a></div>`;
   $('sheet').hidden = false;
   if (!keep) $('sheet').querySelector('.close').focus({ preventScroll: true });
+}
+
+function oprHtml(f) {
+  const o = OPR.lots.get(f.id); if (!o) return '';
+  const rows = [['Hourly', o.hourly], ['Day maximum', o.daymax], ['Evenings and weekends', o.evening_weekend], ['Monthly', o.monthly], ['Hours', o.hours]]
+    .filter(([, v]) => v).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
+  const conf = o.match === 'medium' || o.match === 'low' ? ` Matched to ${esc(o.matched || 'an operator lot')} (${esc(o.match)} confidence): check it is the same lot.` : '';
+  const when = OPR.built ? new Date(OPR.built + 'T12:00').toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+  return `<h3 style="font-size:14px;margin:12px 0 2px">Operator rates${o.status !== 'Rate found' ? ': ' + esc(o.status.toLowerCase()) : ''}</h3>
+    ${rows ? `<table class="card">${rows}</table>` : ''}
+    <div class="rule">${o.notes ? esc(o.notes) + '<br>' : ''}Rates as posted by ${esc(o.source || o.osm_operator || 'the operator')}, collected ${esc(when)}.${conf} Rates posted at the lot apply.
+      ${o.url ? `<br><a href="${esc(o.url)}" target="_blank" rel="noopener">Operator page</a>` : ''}</div>`;
 }
 
 // ------------------------------------------------------------------ curb sheet
@@ -678,7 +701,8 @@ function renderList() {
       return `<li tabindex="0" data-curb="${r.f.id}"><span class="tag curb">Curb</span>
     <b>${esc(r.f.street)}</b>, ${sideText(r.f)} (${esc(betweenText(r.f))}): free for ${fmtDur(r.fu.stay)}${r.fu.until ? ' (until ' + fmtTime(r.fu.until) + ')' : ''}${r.fu.stay < D ? ` · <i>shorter than your ${fmtDur(D)} stay</i>` : ''} · about ${r.len} m of curb · ${Math.round(r.d)} m away</li>`;
     }
-    const price = r.p.cust ? 'customers only (usually free)' : r.p.cents === null ? 'price not published' : r.p.cents === 0 ? 'free' : `${money(r.p.cents)}${r.p.known ? '' : '+'} for ${fmtDur(D)}`;
+    const op = OPR.lots.get(r.f.id);
+    const price = r.p.cust ? 'customers only (usually free)' : r.p.cents === null ? (op?.status === 'Rate found' && op.hourly ? `posted ${esc(op.hourly)}` : 'price not published') : r.p.cents === 0 ? 'free' : `${money(r.p.cents)}${r.p.known ? '' : '+'} for ${fmtDur(D)}`;
     return `<li tabindex="0" data-lot="${esc(r.f.id)}"><span class="tag lot">Lot</span>
     <b>${esc(r.f.n)}</b> (${esc(TYPE_LABEL[r.f.ty])}): ${price} · ${Math.round(r.d)} m away</li>`;
   }).join('');
@@ -882,6 +906,7 @@ function fillAbout() {
   items.push('<li>Municipal Code <a href="https://www.toronto.ca/legdocs/municode/1184_950.pdf">Ch. 950</a> and <a href="https://www.toronto.ca/legdocs/municode/1184_925.pdf">Ch. 925</a> (general rules)</li>');
   items.push('<li>Live: <a href="https://open.toronto.ca/dataset/road-restrictions/">Road Restrictions</a>, <a href="https://open.toronto.ca/dataset/festivals-events/">Festivals &amp; Events</a>, <a href="https://open.toronto.ca/dataset/utility-cut-permits/">Utility Cut Permits</a>' + (live.updated ? ` (updated ${live.updated})` : '') + '</li>');
   const gp = LOTS.sources.greenp, os = LOTS.sources.osm;
+  if (OPR.lots.size) items.push(`<li>Rates for ${OPR.lots.size} operator-run lots (Impark, Indigo, GO Transit, universities and others) as posted on the operators' websites, collected ${OPR.built}. Shown as written; no cost estimate.</li>`);
   if (GP.list.length) items.push(`<li>Green P car parks and current rates: <a href="https://parking.greenp.com/find-parking/">Green P (Toronto Parking Authority)</a>, fetched ${gpDate()}. Costs shown are estimates; rates posted at the car park apply.</li>`);
   if (gp) items.push(`<li>Off-street: <a href="${gp.url}">Green P Parking</a> (City of Toronto open data, as of ${gp.as_of}; the City no longer refreshes it${GP.list.length ? '; replaced on the map by the current Green P rates' : ''}) and <a href="${os.url}">OpenStreetMap</a> parking lots (as of ${os.as_of}, ODbL)${LOTS.sources.curated?.count ? `, plus ${LOTS.sources.curated.count} curated corrections` : ''}</li>`);
   $('sources').innerHTML = items.join('') + `<li class="muted">Curb data built ${META.built || ''}${LOTS.built ? ' · off-street data built ' + LOTS.built : ''}</li>`;
