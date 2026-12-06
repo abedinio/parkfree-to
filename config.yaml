@@ -79,3 +79,36 @@ validation:
   # regression gate (tests/test_validation_gate.py, weekly rebuild): loose enough for normal by-law updates
   tolerance_pts: 3.0                        # fail if the primary permissive-error rate rises by more than this
   min_lift: 1.0                             # fail if the time-control agreement lift falls to 1 (timing no better than chance); observed ~1.03
+
+# Greater Toronto and Hamilton Area outside Toronto (pipeline/gtha). Roads: Ontario Road Network (ORN) Composite,
+# Open Government Licence - Ontario. Toronto keeps the City's Centreline and Chapter 950/910/925 pipeline.
+gtha:
+  orn_service: https://services1.arcgis.com/TJH5KDher0W13Kgo/arcgis/rest/services/Ontario_Road_Network_Composite_Service_GeoHub_View_EN/FeatureServer/5
+  page: 2000
+  # ORN standard municipality name -> short key; region = upper tier (regional roads follow the regional by-law)
+  municipalities:
+    City of Mississauga: {key: mississauga, region: peel}
+    City of Brampton: {key: brampton, region: peel}
+    Town of Caledon: {key: caledon, region: peel}
+    City of Hamilton: {key: hamilton, region: null}
+    Town of Oakville: {key: oakville, region: halton}
+    City of Burlington: {key: burlington, region: halton}
+    Town of Milton: {key: milton, region: halton}
+    Town of Halton Hills: {key: halton_hills, region: halton}
+    City of Markham: {key: markham, region: york}
+    City of Vaughan: {key: vaughan, region: york}
+    City of Richmond Hill: {key: richmond_hill, region: york}
+    Town of Newmarket: {key: newmarket, region: york}
+    Town of Aurora: {key: aurora, region: york}
+    Town of Whitchurch-Stouffville: {key: whitchurch_stouffville, region: york}
+    Town of East Gwillimbury: {key: east_gwillimbury, region: york}
+    Town of Georgina: {key: georgina, region: york}
+    Township of King: {key: king, region: york}
+    City of Pickering: {key: pickering, region: durham}
+    Town of Ajax: {key: ajax, region: durham}
+    Town of Whitby: {key: whitby, region: durham}
+    City of Oshawa: {key: oshawa, region: durham}
+    Municipality of Clarington: {key: clarington, region: durham}
+    Township of Scugog: {key: scugog, region: durham}
+    Township of Uxbridge: {key: uxbridge, region: durham}
+    Township of Brock: {key: brock, region: durham}
