@@ -125,6 +125,12 @@
       <li>Operator-run lots (Impark, Indigo, Canada Wide, GO Transit, colleges and others): rates as posted on the operators' websites, matched to the OpenStreetMap lot, shown as written with the match confidence. No cost is estimated from them.</li>
       <li>Off-street lots and garages: Green P car parks and their rate cards from the City's Green P Parking open data, plus public, customer and paid lots from OpenStreetMap. Prices are worked out for the time and length of stay you choose.</li>
     </ul>
+    <h3>Rest of the GTHA (beta)</h3>
+    <ul>
+      <li>Every street in the 25 other municipalities of the Greater Toronto and Hamilton Area (Peel, Halton, York, Durham and Hamilton) is on the map, built the same way on the <a href="https://geohub.lio.gov.on.ca/">Ontario Road Network</a>. Each city's general rules apply: its time limit (for example 5 hours in Mississauga, 3 in Brampton, 12 in Hamilton) and its overnight or winter bans. Where a city's general rules could not be confirmed from an official source, its streets show as <em>Unknown: check signs</em>, with the reported rule in the details.</li>
+      <li>Signed rules come from the by-law schedules that are published: Mississauga Traffic By-law 0555-2000 (no stopping, no parking, time limits, five-hour exemptions, permit parking, meters), Brampton Traffic By-law 93-93 (no stopping, no parking, time limits) and Peel Region By-law 15-2013 (no parking and no stopping on regional roads). About 82% of their rows were placed on the map. Other cities publish their schedules as scans or not at all, so their main roads and regional roads show as <em>Unknown: check signs</em>.</li>
+      <li>Accuracy is lower than in Toronto. In a check against 2025 Mississauga tickets, about half of the tickets for parking in a signed no-parking area were on curbs the map shows as free, partly because tickets can only be placed by address range. Treat "free" outside Toronto as a starting point and read the signs. Green P, permits, live closures and off-street rates are Toronto only.</li>
+    </ul>
     <h3>Limitations</h3>
     <ul>
       <li>Driveways (no parking within 60 cm), private and customer-only lots, and enforcement discretion are not modelled.</li>
@@ -138,7 +144,7 @@
     </ul>
     <h3>Sources</h3>
     <ul id="sources"></ul>
-    <p>Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/">Open Government Licence – Toronto</a>. Basemap © <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Off-street lots include OpenStreetMap data (ODbL).</p>
+    <p>Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/">Open Government Licence – Toronto</a>, the <a href="https://www.ontario.ca/page/open-government-licence-ontario">Open Government Licence – Ontario</a> (Ontario Road Network) and the open data licences of the City of Mississauga and the City of Brampton (parking tickets). By-law schedules: City of Mississauga, City of Brampton, Region of Peel. Basemap © <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Off-street lots include OpenStreetMap data (ODbL).</p>
     <h3>Open data out</h3>
     <p>The compiled curb rules are published as an open dataset in the <a href="https://github.com/curblr/curblr-spec">CurbLR</a> format: <a href="data/export/toronto-curblr.json.gz">toronto-curblr.json.gz</a> (about 260,000 curb segments, linear-referenced to the Toronto Centreline). Off-street lots with machine-readable rate cards: <a href="data/export/toronto-offstreet.geojson">toronto-offstreet.geojson</a> (ODbL, because it contains OpenStreetMap data). Quality report: tickets vs. model, see the project's <code>docs/qa_report.md</code>.</p>
     <h3>Privacy</h3>

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T13:48",
+ "built": "2026-12-06T12:25",
  "tile_zoom": 14,
  "min_zoom": 13,
  "default_max_min": 180,
@@ -62,6 +62,38 @@
   "parking_tickets_2023.zip": {
    "fetched": "2026-12-03",
    "refreshed": "2026-05-13"
+  },
+  "mapillary/map_features.json": {
+   "fetched": "2026-12-04",
+   "refreshed": ""
+  },
+  "mapillary/images/index.json": {
+   "fetched": "2026-12-04",
+   "refreshed": ""
+  },
+  "orn/page_*.json (ORN Composite, OGL-Ontario)": {
+   "fetched": "2026-12-06",
+   "refreshed": ""
+  },
+  "gtha/bylaws/brampton/9393S15.pdf": {
+   "fetched": "2026-12-06",
+   "refreshed": ""
+  },
+  "gtha/bylaws/brampton/9393S18.pdf": {
+   "fetched": "2026-12-06",
+   "refreshed": ""
+  },
+  "gtha/bylaws/brampton/9393S14.pdf": {
+   "fetched": "2026-12-06",
+   "refreshed": ""
+  },
+  "gtha/bylaws/brampton/9393S16.pdf": {
+   "fetched": "2026-12-06",
+   "refreshed": ""
+  },
+  "gtha/bylaws/brampton/9393S20.pdf": {
+   "fetched": "2026-12-06",
+   "refreshed": ""
   }
  },
  "paid_rules_as_of": "2026-03-26 (By-law 253-2026, Ch. 910 Schedules I and V)",
@@ -163,5 +195,40 @@
   "16A",
   "16B",
   "21A"
- ]
+ ],
+ "gtha": {
+  "cities": [
+   "Ajax",
+   "Aurora",
+   "Brampton",
+   "Brock",
+   "Burlington",
+   "Caledon",
+   "Clarington",
+   "East Gwillimbury",
+   "Georgina",
+   "Halton Hills",
+   "Hamilton",
+   "King",
+   "Markham",
+   "Milton",
+   "Mississauga",
+   "Newmarket",
+   "Oakville",
+   "Oshawa",
+   "Pickering",
+   "Richmond Hill",
+   "Scugog",
+   "Uxbridge",
+   "Vaughan",
+   "Whitby",
+   "Whitchurch-Stouffville"
+  ],
+  "orn": "https://services1.arcgis.com/TJH5KDher0W13Kgo/arcgis/rest/services/Ontario_Road_Network_Composite_Service_GeoHub_View_EN/FeatureServer/5",
+  "bylaws": [
+   "Mississauga Traffic By-law 0555-2000",
+   "Brampton Traffic By-law 93-93",
+   "Peel Region By-law 15-2013"
+  ]
+ }
 }
