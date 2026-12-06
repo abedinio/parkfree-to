@@ -11,6 +11,7 @@ September 1 to June 30"). Words it does not recognise make the rule UNKNOWN, as 
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from pathlib import Path
 
 import geopandas as gpd
@@ -23,7 +24,8 @@ from ...timeparse import parse
 # ------------------------------------------------------------------ PDF tables
 
 
-def read_table(pdf: Path, header: dict[str, str] | list[str], row_gap: float = 16.0, cell_gap: float = 12.0) -> list[dict]:
+def read_table(pdf: Path, header: dict[str, str] | list[str], row_gap: float = 16.0, cell_gap: float = 12.0,
+               page_re: str | None = None) -> list[dict]:
     """header: the table's fields in column order (a dict's keys, e.g. {"highway": "HIGHWAY", "side": "SIDE", ...}).
     Columns are anchored on the page's "COLUMN 1 ... COLUMN n" line and snapped to where cell text starts (cells are
     left-aligned, headings centred). A new row starts where the vertical gap to the previous line is larger than a
@@ -33,6 +35,9 @@ def read_table(pdf: Path, header: dict[str, str] | list[str], row_gap: float = 1
     cur, bounds = None, None
     with pdfplumber.open(pdf) as doc:
         for pno, page in enumerate(doc.pages):
+            if page_re and not re.search(page_re, page.crop((0, 0, page.width, min(page.height, 200))).extract_text()
+                                         or "", re.I | re.M):
+                continue                      # another part of a multi-part schedule (page_re picks the part)
             words = page.extract_words(x_tolerance=1.5, y_tolerance=2)
             lines: dict[float, list] = {}
             for w in words:
@@ -247,11 +252,12 @@ def words_ordinals(name: str) -> str:
                   lambda m: ORDINALS[int(m.group(1)) - 1] if 1 <= int(m.group(1)) <= 20 else m.group(0), name, flags=re.I)
 
 
-def network(roads: gpd.GeoDataFrame, key: str, snap_m: float = 1.0) -> Network:
+def network(roads: gpd.GeoDataFrame, key: str | list[str], snap_m: float = 1.0) -> Network:
     """A pipeline.streets.Network over one municipality's ORN segments (both sides counted), so the Toronto
     Locator (pipeline.locate) can place 'X and Y' / 'a point N metres ...' descriptions on it. Node ids come from
     segment end points snapped to snap_m."""
-    r = roads[(roads.muni_l == key) | (roads.muni_r == key)]
+    keys = [key] if isinstance(key, str) else list(key)
+    r = roads[roads.muni_l.isin(keys) | roads.muni_r.isin(keys)]
     nodes: dict[tuple, int] = {}
 
     def node(xy):
@@ -266,8 +272,8 @@ def network(roads: gpd.GeoDataFrame, key: str, snap_m: float = 1.0) -> Network:
         "LINEAR_NAME_FULL": [n.title() for n in r.name], "LINEAR_NAME_FULL_LEGAL": [n.title() for n in r.name],
         "FROM_INTERSECTION_ID": np.array(frm, dtype="int64"), "TO_INTERSECTION_ID": np.array(to, dtype="int64"),
         "FEATURE_CODE_DESC": [CLASS_MAP.get(c, "Local") for c in r["class"]],
-        "ONEWAY_DIR_CODE": [0 if f in ("Both", "") else 1 for f in r.flow],
-        "muni": key, "parkable": True, "length_m": r.length_m.values,
+        "ONEWAY_DIR_CODE": [0 if f in ("Both", "") else 1 for f in r.flow], "flow": r.flow.values,
+        "muni": keys[0], "parkable": True, "length_m": r.length_m.values,
     }, geometry=r.geometry.values, crs=r.crs, index=r.index)
     net = Network(edges=e)
     idx: dict[str, list[int]] = {}
@@ -275,6 +281,12 @@ def network(roads: gpd.GeoDataFrame, key: str, snap_m: float = 1.0) -> Network:
     for eid, nm in zip(road.index, road.name):
         if nm:
             idx.setdefault(nm, []).append(int(eid))
+    # regional road numbers as names: "Regional Road 4" (ORN ROUTE_NUMBER, e.g. '4' or '19; 25')
+    if "route" in r:
+        for eid, rt in zip(r.index, r.route):
+            for n in str(rt or "").split(";"):
+                if n.strip():
+                    idx.setdefault(f"regional road {n.strip()}", []).append(int(eid))
     net.name_index = idx
     net._names = list(idx.keys())
     for eid, a, b, geom, cls in zip(e.index, e.FROM_INTERSECTION_ID, e.TO_INTERSECTION_ID, e.geometry,
@@ -347,6 +359,44 @@ class GthaLocator(Locator):
     """The Toronto locator on an ORN network. A name without a direction also means its directional parts
     (ORN has a few 'BRITANNIA ROAD' segments beside many 'BRITANNIA ROAD EAST/WEST')."""
 
+    def __init__(self, net, features=None):
+        super().__init__(net, features)
+        self._flow = dict(zip(self.e.index.astype(int), self.e["flow"])) if "flow" in self.e else {}
+
+    @lru_cache(maxsize=50_000)
+    def street(self, name: str, muni: str | None):
+        """The Toronto street graph plus virtual links (routing only, no curb) across divided roads: ORN draws them
+        as two one-way carriageways joined only at their ends, so a stretch from a point on one carriageway to a
+        point on the other would otherwise be routed the long way round."""
+        ids, g = super().street(name, muni)
+        e = self.e
+        vec: dict[int, np.ndarray] = {}
+        for i in ids:
+            fl = e.at[i, "ONEWAY_DIR_CODE"] if "ONEWAY_DIR_CODE" in e else 0
+            if not fl:
+                continue
+            geom = self._geom[i]
+            (x0, y0), (x1, y1) = geom.coords[0], geom.coords[-1]
+            v = np.array([x1 - x0, y1 - y0]) * (1 if self._flow.get(i, "Positive") == "Positive" else -1)
+            n = np.linalg.norm(v)
+            if n:
+                for node in (self._from[i], self._to[i]):
+                    vec[node] = vec.get(node, np.zeros(2)) + v / n
+        nodes = [n for n in vec if np.linalg.norm(vec[n]) > 0]
+        if len(nodes) < 2:
+            return ids, g
+        xy = np.array([self.net.node_xy[n] for n in nodes])
+        unit = {n: vec[n] / np.linalg.norm(vec[n]) for n in nodes}
+        vk = min([k for _, _, k in g.edges(keys=True) if k < 0], default=0) - 1
+        for a_i, a in enumerate(nodes):
+            d = np.hypot(*(xy - xy[a_i]).T)
+            for b_i in np.argsort(d)[1:4]:
+                b = nodes[b_i]
+                if d[b_i] <= 60 and unit[a] @ unit[b] < -0.5 and not g.has_edge(a, b):
+                    g.add_edge(a, b, key=vk, w=float(d[b_i]))
+                    vk -= 1
+        return ids, g
+
     def ids_for(self, key: str) -> list[int]:
         out = list(self.net.name_index.get(key, []))
         if not any(key.endswith(d) for d in DIRSUFFIX):
@@ -390,23 +440,25 @@ def minutes(text: str) -> int | None:
     return int(n * 60) if m.group(2).lower().startswith("h") else int(n)
 
 
-def apply_schedules(builder, key: str, city: str, schedules: list[dict]) -> None:
+def apply_schedules(builder, key: str, city: str, schedules: list[dict], area: list[str] | None = None) -> None:
     """Parse, time-read and locate every row of each schedule and add it to the builder.
     Schedule spec: file, url, code, kind (optional), label, header {field: header word}; optional fields: "max" (a
     column with the time limit, FREE_LIMIT / PAID), "fee" (a column with the rate)."""
-    net = network(builder.roads, key)
+    net = network(builder.roads, area or key)
     loc = GthaLocator(net)
     for sch in schedules:
         pdf = fetch(key, sch["url"], sch.get("file"))
-        rows = [r for r in read_table(pdf, sch["header"]) if r.get("highway") and r.get("between")]
+        rows = [r for r in read_table(pdf, sch["header"], **sch.get("read", {}))
+                if r.get("highway") and r.get("between") and re.search(sch.get("highway_re", "."), r["highway"])]
         st = builder.stats[f"{key}:{sch['label']}"]
         for r in rows:
-            hw, between, side = fix_name(r["highway"]), fix_location(r["between"]), fix_side(r["side"])
+            hwraw = sch["highway_prefix"] + r["highway"] if sch.get("highway_prefix") else r["highway"]
+            hw, between, side = fix_name(hwraw), fix_location(r["between"]), fix_side(r["side"])
             ttext, ok = canon_time(r.get("times", "") or "Anytime")
             when, ok2 = parse(ttext)
             ok = ok and ok2
             rule = {"c": sch["code"] if ok else "UNKNOWN", "k": sch.get("kind"), "src": sch["label"],
-                    "t": f"{r['highway']}, {r['side'] or 'both'} side{'s' if fix_side(r['side']) == 'both' else ''}: "
+                    "t": f"{hwraw}, {r['side'] or 'both'} side{'s' if fix_side(r['side']) == 'both' else ''}: "
                          f"{r['between']}. {r.get('times') or 'Anytime'}"
                          + (f". Maximum {r['max']}" if r.get("max") else "")
                          + (f". {r['fee']}" if r.get("fee") else "") + ".",
@@ -424,7 +476,7 @@ def apply_schedules(builder, key: str, city: str, schedules: list[dict]) -> None
             st["time_ok"] += ok
             if L.confidence == "none":
                 st["unlocated"] += 1
-                builder.unlocated.append({"muni": key, "schedule": sch["label"], "highway": r["highway"],
+                builder.unlocated.append({"muni": key, "schedule": sch["label"], "highway": hwraw,
                                           "location": r["between"], "side": r["side"], "time_text": r.get("times"),
                                           "code": rule["c"], "reason": L.reason, "page": r["page"]})
                 continue

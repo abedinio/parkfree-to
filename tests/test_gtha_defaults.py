@@ -11,7 +11,7 @@ from pipeline.gtha import defaults as D
 def roads(specs):
     rows, geoms = [], []
     for i, (name, cls, jur, ml, mr, y) in enumerate(specs):
-        rows.append(dict(rid=D_ID + i, name=name, **{"class": cls}, jurisdiction=jur, muni_l=ml, muni_r=mr,
+        rows.append(dict(rid=D_ID + i, name=name, **{"class": cls}, jurisdiction=jur, muni_l=ml, muni_r=mr, flow="Both",
                          length_m=100.0))
         geoms.append(LineString([(600000 + i * 500, y), (600100 + i * 500, y)]))
     return gpd.GeoDataFrame(rows, geometry=geoms, crs=2952).set_index("rid")
@@ -100,3 +100,20 @@ def test_every_configured_city_has_rules():
         rules = D.city_rules(key, d)
         assert rules and all(r["src"] and r["t"] for r, _ in rules)
         assert all(s.startswith("http") or s.startswith("By-law") for s in d["src"])
+
+
+def test_divided_road_median_sides_dropped():
+    rows = [dict(name="BIG PARKWAY", **{"class": "Arterial"}, jurisdiction="City of Brampton", muni_l="brampton",
+                 muni_r="brampton", length_m=100.0, flow="Positive"),
+            dict(name="BIG PARKWAY", **{"class": "Arterial"}, jurisdiction="City of Brampton", muni_l="brampton",
+                 muni_r="brampton", length_m=100.0, flow="Positive"),
+            dict(name="ONE WAY ST", **{"class": "Local / Street"}, jurisdiction="City of Brampton", muni_l="brampton",
+                 muni_r="brampton", length_m=100.0, flow="Positive")]
+    geoms = [LineString([(600000, 4830000), (600100, 4830000)]),       # eastbound, south carriageway
+             LineString([(600100, 4830030), (600000, 4830030)]),       # westbound, north carriageway
+             LineString([(601000, 4830000), (601100, 4830000)])]       # an ordinary one-way street
+    r = gpd.GeoDataFrame(rows, geometry=geoms, crs=2952, index=[D_ID, D_ID + 1, D_ID + 2])
+    med = D.median_sides(r)
+    assert med == {(D_ID, "L"), (D_ID + 1, "L")}
+    g = D.Builder(r).assemble()
+    assert set(map(tuple, g[["cid", "side"]].values)) == {(D_ID, "R"), (D_ID + 1, "R"), (D_ID + 2, "L"), (D_ID + 2, "R")}

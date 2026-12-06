@@ -113,6 +113,37 @@ def region_of(jur: str) -> str:
     return ""
 
 
+def travel_vector(geom, flow: str) -> np.ndarray:
+    (x0, y0), (x1, y1) = geom.coords[0], geom.coords[-1]
+    v = np.array([x1 - x0, y1 - y0]) * (1 if flow == "Positive" else -1)
+    n = np.linalg.norm(v)
+    return v / n if n else v
+
+
+def median_sides(roads: gpd.GeoDataFrame, twin_m: float = 60.0) -> set[tuple[int, str]]:
+    """Inner (median) sides of divided roads. ORN draws a divided road as two one-way carriageways; on each, the
+    side left of the travel direction faces the other carriageway and is not a curb. A one-way segment counts as a
+    carriageway when a same-name one-way segment heading the opposite way lies within twin_m."""
+    one = roads[roads.flow.isin(["Positive", "Negative"])]
+    if one.empty:
+        return set()
+    vec = {i: travel_vector(g, f) for i, g, f in zip(one.index, one.geometry, one.flow)}
+    tree = one.sindex
+    names = one.name.values
+    ids = one.index.values
+    out = set()
+    for k, (i, g, nm) in enumerate(zip(ids, one.geometry, names)):
+        if not nm:
+            continue
+        mid = g.interpolate(0.5, normalized=True)
+        for j in tree.query(mid.buffer(twin_m)):
+            if names[j] == nm and ids[j] != i and vec[i] @ vec[ids[j]] < -0.5 and one.geometry.iloc[j].distance(mid) <= twin_m:
+                # left of travel: L when travelling along the digitised direction (Positive), else R
+                out.add((int(i), "L" if one.flow.iloc[k] == "Positive" else "R"))
+                break
+    return out
+
+
 class NorthOf:
     """Is a point north of a named street (e.g. Oakville north of Dundas)? Interpolates the street's northing by
     easting along its vertices."""
@@ -155,6 +186,8 @@ class Builder:
                 test = NorthOf(self.roads, key, opt["north_of"]) if opt.get("north_of") else None
                 lst.append((self.add_rule(rule, []), test))
             city[key] = lst
+        for reg, d in (CFG.get("regional_defaults") or {}).items():
+            city["region:" + reg] = [(self.add_rule(rule, []), None) for rule, _ in city_rules("region_" + reg.lower(), d)]
         nr = CFG["no_rule"]
         unknown = self.add_rule({"c": "UNKNOWN", "k": "no_rule", "src": nr["UNKNOWN"]["src"],
                                  "t": nr["UNKNOWN"]["text"], "w": ALWAYS, "cf": "low"}, [])
@@ -169,6 +202,8 @@ class Builder:
 
     def assemble(self) -> gpd.GeoDataFrame:
         city, unknown, not_city, regional = self.base_rules()
+        medians = median_sides(self.roads)
+        self.stats["median_sides"]["count"] = len(medians)
         rows = []
         r = self.roads
         for seg, geom, L, name, cls, jur, ml, mr in zip(r.index.astype("int64"), r.geometry, r.length_m, r.name,
@@ -179,7 +214,7 @@ class Builder:
                 continue
             mid = geom.interpolate(0.5, normalized=True)
             for side, muni in (("L", ml), ("R", mr)):
-                if not muni:
+                if not muni or (seg, side) in medians:
                     continue
                 ivs = self.intervals.get((seg, side), [])
                 cuts = {0.0, float(L)}
@@ -191,6 +226,10 @@ class Builder:
                 base = []
                 if kind in ("main", "city"):
                     base = [rid for rid, test in city.get(muni, []) if test is None or test(mid.x, mid.y)]
+                elif kind == "regional":
+                    # the Region's general rules; its FREE_LIMIT never shows while no schedule rule covers the curb
+                    # (the "Regional road: check signs" UNKNOWN outranks it), but its overnight ban does
+                    base = [rid for rid, _ in city.get("region:" + region_of(jur), [])]
                 for a, b in zip(cuts[:-1], cuts[1:]):
                     if b - a < 0.3:
                         continue

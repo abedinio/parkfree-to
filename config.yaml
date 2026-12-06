@@ -129,6 +129,15 @@ gtha:
     NOT_CITY:
       src: "No by-law rule found (private or provincial road)"
       text: "This road is not in the city's parking by-laws: it may be a private, condominium, provincial or airport road. The city's general rules may not apply. Check the signs."
+  # Regional roads: the Region's general rules (keyed by region name in ORN JURISDICTION). Regions without an entry:
+  # regional roads stay "Regional road: check signs" at all times.
+  regional_defaults:
+    Peel:
+      name: Peel Region
+      confirmed: true
+      limit: 180
+      bans: [{from: "02:00", to: "06:00", text: "No parking 2 a.m. to 6 a.m. on regional roads, all year"}]
+      src: ["https://peelregion.ca/by-laws/by-law-number-15-2013", "By-law 15-2013, s. 8"]
   # Each city's general on-street rules (apply where no sign says otherwise). Times local; season = [MMDD from, MMDD to].
   # confirmed: false -> the reported rule is shown as text with "Unknown: check signs", never as fact.
   # limit: null -> the daytime limit is not confirmed, so the curb shows "Unknown: check signs" outside the bans.

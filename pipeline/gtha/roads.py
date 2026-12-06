@@ -74,7 +74,29 @@ def fetch(refresh=False) -> list[dict]:
     return feats
 
 
-def build(feats) -> gpd.GeoDataFrame:
+def routes(refresh=False) -> dict[int, str]:
+    """{OBJECTID: route number(s)} for regional-road segments ('4', '19; 25'): regional by-laws name roads by number
+    ("Regional Road 4"). Cached in data/raw/orn/routes.json."""
+    p = RAW / "routes.json"
+    if p.exists() and not refresh:
+        return {int(k): v for k, v in json.loads(p.read_text()).items()}
+    out, off = {}, 0
+    while True:
+        r = requests.post(CFG["orn_service"] + "/query", timeout=120, data={
+            "where": "JURISDICTION LIKE '%Regional Municipality of%' AND ROUTE_NUMBER IS NOT NULL AND ROUTE_NUMBER <> ''",
+            "outFields": "OBJECTID,ROUTE_NUMBER", "returnGeometry": "false", "f": "json", "orderByFields": "OBJECTID",
+            "resultOffset": off, "resultRecordCount": CFG["page"]})
+        r.raise_for_status()
+        fs = r.json()["features"]
+        out.update({int(f["attributes"]["OBJECTID"]): f["attributes"]["ROUTE_NUMBER"] for f in fs})
+        off += len(fs)
+        if len(fs) < CFG["page"]:
+            break
+    p.write_text(json.dumps(out))
+    return out
+
+
+def build(feats, route: dict[int, str] | None = None) -> gpd.GeoDataFrame:
     key = {k: v["key"] for k, v in CFG["municipalities"].items()}
     rows, geoms = [], []
     for f in feats:
@@ -100,7 +122,7 @@ def build(feats) -> gpd.GeoDataFrame:
             "l_from": a["L_FIRST_HOUSE_NUMBER"] or 0, "l_to": a["L_LAST_HOUSE_NUMBER"] or 0,
             "r_from": a["R_FIRST_HOUSE_NUMBER"] or 0, "r_to": a["R_LAST_HOUSE_NUMBER"] or 0,
             "flow": a["DIRECTION_OF_TRAFFIC_FLOW"] or "", "lanes": a["NUMBER_OF_LANES"], "speed": a["SPEED_LIMIT"],
-            "paved": a["PAVEMENT_STATUS"] or ""})
+            "paved": a["PAVEMENT_STATUS"] or "", "route": (route or {}).get(int(a["OBJECTID"]), "")})
         geoms.append(geom)
     g = gpd.GeoDataFrame(rows, geometry=geoms, crs=4326).to_crs(2952)
     g["length_m"] = g.length
@@ -112,7 +134,7 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true")
     a = ap.parse_args(argv)
     feats = fetch(a.refresh)
-    g = build(feats)
+    g = build(feats, routes(a.refresh))
     WORK.mkdir(parents=True, exist_ok=True)
     g.to_parquet(WORK / "roads.parquet")
     from ..download import RAW as RAWROOT
