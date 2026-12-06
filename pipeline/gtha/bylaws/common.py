@@ -23,13 +23,14 @@ from ...timeparse import parse
 # ------------------------------------------------------------------ PDF tables
 
 
-def read_table(pdf: Path, header: dict[str, str] | list[str], row_gap: float = 16.0) -> list[dict]:
+def read_table(pdf: Path, header: dict[str, str] | list[str], row_gap: float = 16.0, cell_gap: float = 12.0) -> list[dict]:
     """header: the table's fields in column order (a dict's keys, e.g. {"highway": "HIGHWAY", "side": "SIDE", ...}).
     Columns are anchored on the page's "COLUMN 1 ... COLUMN n" line and snapped to where cell text starts (cells are
     left-aligned, headings centred). A new row starts where the vertical gap to the previous line is larger than a
     wrapped line's. Returns rows as {field: text, "page": n}."""
     fields = list(header)
     rows = []
+    cur, bounds = None, None
     with pdfplumber.open(pdf) as doc:
         for pno, page in enumerate(doc.pages):
             words = page.extract_words(x_tolerance=1.5, y_tolerance=2)
@@ -44,46 +45,74 @@ def read_table(pdf: Path, header: dict[str, str] | list[str], row_gap: float = 1
                 if len(xs) >= 2:
                     col_top, anchors = top, xs
                     break
-            if col_top is None or len(anchors) != len(fields):
-                continue
-            # where cell text starts: first word of a line or a word after a wide gap
-            starts = []
-            for top in lines:
-                if top <= col_top:
-                    continue
-                ws = sorted(lines[top], key=lambda w: w["x0"])
-                prev = None
-                for w in ws:
-                    if prev is None or w["x0"] - prev["x1"] > 6:
-                        starts.append(w["x0"])
-                    prev = w
-            bins: dict[int, int] = {}
-            for x in starts:
-                bins[round(x / 3)] = bins.get(round(x / 3), 0) + 1
-            peaks = sorted((b * 3, n) for b, n in bins.items() if n >= 3)
-            cols = []
-            for ax in anchors:
-                near = [(abs(x - ax), x) for x, n in peaks if ax - 45 <= x <= ax + 10]
-                cols.append(min(near)[1] if near else ax)
-            bounds = [(x - 3, f) for x, f in zip(cols, fields)]
-            cur, last_top, in_data = None, None, False
+            if col_top is not None and len(anchors) == len(fields):
+                # where cell text starts: first word of a line or a word after a wide gap
+                starts = []
+                for top in lines:
+                    if top <= col_top:
+                        continue
+                    ws = sorted(lines[top], key=lambda w: w["x0"])
+                    prev = None
+                    for w in ws:
+                        if prev is None or w["x0"] - prev["x1"] > 6:
+                            starts.append(w["x0"])
+                        prev = w
+                bins: dict[int, int] = {}
+                for x in starts:
+                    bins[round(x / 3)] = bins.get(round(x / 3), 0) + 1
+                peaks = sorted((b * 3, n) for b, n in bins.items() if n >= 3)
+                cols = []
+                for ax in anchors:
+                    near = [(abs(x - ax), x) for x, n in peaks if ax - 90 <= x <= ax + 10]
+                    cols.append(min(near)[1] if near else ax)
+                bounds = [(x - 3, f) for x, f in zip(cols, fields)]
+            elif col_top is not None or bounds is None:
+                continue                      # a different table, or no layout known yet
+            else:
+                col_top = -1.0                # continuation page: keep the previous page's columns
+            last_top, in_data = None, False
             for top in sorted(t for t in lines if t > col_top + 2):
                 ws = sorted(lines[top], key=lambda w: w["x0"])
                 text = " ".join(w["text"] for w in ws)
                 letters = re.sub(r"[^A-Za-z]", "", text)
+                if re.search(r"Revision/Printing|Revision Date|^By-?law (?:No\.? )?93-93|^BY-LAW|^Page \d+|"
+                             r"^THE TRAFFIC BY-LAW|^SCHEDULE\b|^S C H E D U L E", text, re.I):
+                    continue
+                if re.match(r"^\d+\s+Amending\b|^Footnotes?\b", text, re.I):
+                    break                                      # footnotes: end of the table on this page
                 if not in_data and letters.isupper():
                     continue                                   # header words under the COLUMN line
                 in_data = True
-                if re.fullmatch(r"-?\s*\d{1,3}\s*-?", text.strip()) or re.match(r"^Page \d+", text):
+                if re.fullmatch(r"-?\s*\d{1,3}\s*-?", text.strip()):
                     continue
-                cells: dict[str, list] = {}
+                # cells = runs of words without a wide gap; a cell goes to the column its centre falls in
+                runs, prev = [], None
                 for w in ws:
-                    f = bounds[0][1]
-                    for x, fn in bounds:
-                        if w["x0"] >= x:
-                            f = fn
-                    cells.setdefault(f, []).append(w["text"])
-                if cur is None or (top - last_top) > row_gap:
+                    if prev is None or w["x0"] - prev["x1"] > cell_gap:
+                        runs.append([w])
+                    else:
+                        runs[-1].append(w)
+                    prev = w
+                def col(x):
+                    k = 0
+                    for i, (bx, _) in enumerate(bounds):
+                        if x >= bx:
+                            k = i
+                    return k
+
+                cells: dict[str, list] = {}
+                for run in runs:
+                    # words go to the column their left edge is in; a short cell whose centre is in a later column
+                    # (a centred cell that starts left of its column) moves there as a whole
+                    centre = (run[0]["x0"] + run[-1]["x1"]) / 2
+                    shift = col(centre) if run[-1]["x1"] - run[0]["x0"] < 160 else 0
+                    for w in run:
+                        k = max(col(w["x0"]), shift if col(w["x0"]) == col(run[0]["x0"]) else 0)
+                        cells.setdefault(bounds[k][1], []).append(w["text"])
+                first_col = fields[0] in cells or fields[1] in cells
+                new = cur is None or (last_top is not None and top - last_top > row_gap) or \
+                    (last_top is None and first_col)
+                if new:
                     if cur:
                         rows.append(cur)
                     cur = {f: "" for f in fields}
@@ -91,8 +120,10 @@ def read_table(pdf: Path, header: dict[str, str] | list[str], row_gap: float = 1
                 for f, t in cells.items():
                     cur[f] = (cur[f] + " " + " ".join(t)).strip()
                 last_top = top
-            if cur:
-                rows.append(cur)
+    if cur:
+        rows.append(cur)
+    for r in rows:
+        r[fields[0]] = re.sub(r"^\d{1,4}\s*(?=[A-Z][a-z])", "", r[fields[0]])   # item / footnote numbers before the name
     return rows
 
 
