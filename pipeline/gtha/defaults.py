@@ -219,6 +219,8 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     g.to_parquet(WORK / "curbs.parquet")
     json.dump(b.rules, open(WORK / "rules.json", "w"))
+    import pandas as pd
+    pd.DataFrame(b.unlocated).to_csv(WORK / "unlocated_rules.csv", index=False)
     km = {k: v / 1000 for k, v in b.stats["kind"].items()}
     print(f"{len(g)} GTHA curb pieces; {len(b.rules)} rules; curb km by kind:",
           {k: round(v) for k, v in km.items()})

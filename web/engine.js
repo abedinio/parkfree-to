@@ -79,7 +79,10 @@ export function state(rules, t, opts = {}) {
     const p = PRI[code] ?? 9;
     if (!best || p < best.p) best = { p, r, code };
   }
-  const limit = act.filter((r) => r.c === 'FREE_LIMIT' && r.mx).reduce((m, r) => Math.min(m, r.mx), Infinity);
+  // a by-law exemption from the general time limit (GTHA, e.g. Mississauga Schedule 1) replaces that limit while active
+  const exempt = act.filter((r) => r.c === 'FREE_LIMIT' && r.mx && r.k === 'limit_exemption');
+  const limit = (exempt.length ? exempt : act.filter((r) => r.c === 'FREE_LIMIT' && r.mx))
+    .reduce((m, r) => Math.min(m, r.mx), Infinity);
   const holder = opts.permitArea && act.some((r) => (r.c === 'PERMIT' || r.c === 'PERMIT_POSSIBLE') && r.area === opts.permitArea);
   if (!best || best.code === 'FREE_LIMIT') {
     let mx = Number.isFinite(limit) ? limit : DEFAULT_MAX;

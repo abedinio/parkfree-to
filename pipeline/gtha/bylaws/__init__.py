@@ -2,7 +2,7 @@
 rules with curb intervals to a pipeline.gtha.defaults.Builder."""
 from __future__ import annotations
 
-MODULES: list[str] = []      # filled as schedule parsers are added (first wave: mississauga, brampton, hamilton, peel)
+MODULES: list[str] = ["mississauga"]      # filled as schedule parsers are added (first wave: mississauga, brampton, hamilton, peel)
 
 
 def apply_all(builder) -> None:
