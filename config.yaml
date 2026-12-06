@@ -112,3 +112,174 @@ gtha:
     Township of Scugog: {key: scugog, region: durham}
     Township of Uxbridge: {key: uxbridge, region: durham}
     Township of Brock: {key: brock, region: durham}
+  # Road classes (ORN ROAD_CLASS) -> how a curb with no scheduled by-law rule is treated (same approach as Toronto)
+  not_parkable: ["Freeway", "Expressway / Highway", "Ramp", "Rapid Transit"]
+  city_default: ["Local / Street", "Collector"]          # the city's general rules apply (limit + overnight bans)
+  main_road: ["Arterial", "Alleyway / Laneway", "Service", "Local / Unknown"]   # no rule -> UNKNOWN: check signs
+  private_class: ["Local / Strata"]                      # condo / private roads -> NOT_CITY
+  not_city_jurisdiction: ["Private", "Ministry of Transportation", "407 Etr", "Greater Toronto Airport Authority",
+                          "Ontario Parks"]
+  no_rule:
+    UNKNOWN:
+      src: "No by-law rule found (main road)"
+      text: "No parking rule for this curb is in our by-law data. Main roads are usually signed (no stopping, no parking or paid parking), so the app does not assume the city's default here. Check the signs."
+    REGIONAL:
+      src: "Regional road: no by-law rule found"
+      text: "This is a regional road ({region} Region). Parking on regional roads follows the Region's traffic by-law and is usually signed; no rule for this curb is in our data. Check the signs."
+    NOT_CITY:
+      src: "No by-law rule found (private or provincial road)"
+      text: "This road is not in the city's parking by-laws: it may be a private, condominium, provincial or airport road. The city's general rules may not apply. Check the signs."
+  # Each city's general on-street rules (apply where no sign says otherwise). Times local; season = [MMDD from, MMDD to].
+  # confirmed: false -> the reported rule is shown as text with "Unknown: check signs", never as fact.
+  # limit: null -> the daytime limit is not confirmed, so the curb shows "Unknown: check signs" outside the bans.
+  defaults:
+    mississauga:
+      name: Mississauga
+      confirmed: true
+      limit: 300
+      bans: [{from: "02:00", to: "06:00", text: "No parking 2 a.m. to 6 a.m., all year"}]
+      src: ["https://www.mississauga.ca/?p=2255", "https://www.mississauga.ca/?p=15343"]
+    brampton:
+      name: Brampton
+      confirmed: true
+      limit: 180
+      bans: [{from: "02:00", to: "06:00", text: "No parking 2 a.m. to 6 a.m., all year"}]
+      src: ["https://www.brampton.ca/EN/residents/By-Law-Enforcement/Pages/parking-enforcement.aspx"]
+    caledon:
+      name: Caledon
+      confirmed: true
+      limit: null
+      bans: [{from: "02:00", to: "06:00", text: "No parking 2 a.m. to 6 a.m., all year"}]
+      note: "No parking on any road during a winter weather event (Nov 1 to Apr 30); not shown on the map."
+      src: ["https://www.caledon.ca/en/living-here/parking-in-caledon.aspx", "https://www.caledon.ca/en/living-here/winter-parking-restrictions.aspx"]
+    hamilton:
+      name: Hamilton
+      confirmed: true
+      limit: 720
+      bans: []
+      note: "No parking 2 a.m. to 7 a.m. on through highways listed in Schedule 2 of By-law 01-218."
+      src: ["https://www.hamilton.ca/streets-transportation/tickets-parking/street-parking", "By-law 01-218, s. 5"]
+    oakville:
+      name: Oakville
+      confirmed: true
+      limit: 180
+      bans:
+        - {from: "02:00", to: "06:00", season: [1115, 415], text: "No parking 2 a.m. to 6 a.m., Nov 15 to Apr 15"}
+        - {from: "02:00", to: "06:00", north_of: "DUNDAS STREET", text: "No parking 2 a.m. to 6 a.m. all year north of Dundas Street"}
+      src: ["https://www.oakville.ca/transportation-roads/parking/find-parking/on-street-parking/", "https://www.oakville.ca/transportation-roads/parking/parking-permits/north-of-dundas-overnight-parking-permit/"]
+    burlington:
+      name: Burlington
+      confirmed: true
+      limit: 300
+      bans: [{from: "01:00", to: "06:00", text: "No parking 1 a.m. to 6 a.m., all year"}]
+      src: ["https://burlington.ca/en/roads-parking-and-traffic/parking-exemptions.aspx"]
+    milton:
+      name: Milton
+      confirmed: true
+      limit: 300
+      bans: [{from: "02:00", to: "06:00", text: "No parking 2 a.m. to 6 a.m., all year"}]
+      src: ["https://www.milton.ca/en/living-in-milton/parking-regulations.aspx"]
+    halton_hills:
+      name: Halton Hills
+      confirmed: true
+      limit: 360
+      bans: [{from: "02:00", to: "06:00", season: [1115, 415], text: "No parking 2 a.m. to 6 a.m., Nov 15 to Apr 15"}]
+      src: ["https://www.haltonhills.ca/en/residents/resources/Documents/Parking%20Pamphlet.pdf"]
+    markham:
+      name: Markham
+      confirmed: true
+      limit: null
+      bans: [{from: "02:30", to: "06:00", text: "No parking 2:30 a.m. to 6 a.m., all year"}]
+      src: ["https://www.markham.ca/permits-licences-taxes/parking/winter-and-summer-parking"]
+    vaughan:
+      name: Vaughan
+      confirmed: true
+      limit: 180
+      bans: [{from: "02:00", to: "06:00", text: "No parking 2 a.m. to 6 a.m., all year"}]
+      src: ["https://vaughan.ca/parking", "https://www.vaughan.ca/news/street-parking-101"]
+    richmond_hill:
+      name: Richmond Hill
+      confirmed: false
+      reported: "Reported: 3-hour limit and no overnight parking (hours vary by source: 2 or 3 a.m. to 6 a.m.)."
+      src: ["https://www.richmondhill.ca/en/learn-more/Find-or-Learn-About-Parking.aspx"]
+    newmarket:
+      name: Newmarket
+      confirmed: true
+      limit: 180
+      bans: [{from: "02:00", to: "06:00", season: [1101, 415], text: "No parking 2 a.m. to 6 a.m., Nov 1 to Apr 15"}]
+      src: ["https://www.newmarket.ca/parkingregulations"]
+    aurora:
+      name: Aurora
+      confirmed: false
+      reported: "Reported: no parking 2 a.m. to 6 a.m. from Nov 15 through the winter; daytime limit not confirmed."
+      src: ["https://www.aurora.ca/winterparking"]
+    whitchurch_stouffville:
+      name: Whitchurch-Stouffville
+      confirmed: true
+      limit: 180
+      bans: []
+      night_unknown: {from: "01:00", to: "07:00", text: "Overnight parking rules are not confirmed."}
+      src: ["https://townofws.ca/live/roads-parking-and-traffic/parking/"]
+    east_gwillimbury:
+      name: East Gwillimbury
+      confirmed: false
+      reported: "Reported: 3-hour limit; no parking 2 a.m. to 6 a.m."
+      src: ["https://eastgwillimbury.ic12.esolg.ca/en/government/parking-and-idling-control.aspx"]
+    georgina:
+      name: Georgina
+      confirmed: true
+      limit: 180
+      bans: [{from: "02:00", to: "07:00", season: [1115, 415], text: "No parking 2 a.m. to 7 a.m., Nov 15 to Apr 15"}]
+      src: ["https://www.georgina.ca/living-here/parking"]
+    king:
+      name: King
+      confirmed: true
+      limit: null
+      bans: [{from: "02:00", to: "06:00", season: [1101, 415], text: "No parking 2 a.m. to 6 a.m., Nov 1 to Apr 15"}]
+      src: ["https://king.ca/node/5776", "By-law 2005-36"]
+    pickering:
+      name: Pickering
+      confirmed: true
+      limit: 180
+      bans: [{from: "02:00", to: "05:00", season: [1201, 331], text: "No parking 2 a.m. to 5 a.m., Dec 1 to Mar 31"}]
+      src: ["https://pickering.ca/parking", "https://pickering.ca/property-roads-safety/parking-roads-and-driveways/snow-removal-and-clearing/winter-reminders"]
+    ajax:
+      name: Ajax
+      confirmed: false
+      reported: "Reported: 3-hour limit; no parking 1 a.m. to 5 a.m."
+      src: ["https://durhampost.ca/?p=30911"]
+    whitby:
+      name: Whitby
+      confirmed: true
+      limit: 180
+      bans: [{from: "02:00", to: "06:00", season: [1101, 415], text: "No parking 2 a.m. to 6 a.m., Nov 1 to Apr 15"}]
+      src: ["https://whitby.ca/parking"]
+    oshawa:
+      name: Oshawa
+      confirmed: true
+      limit: 180
+      bans: [{from: "02:00", to: "06:00", season: [1201, 401], text: "No parking 2 a.m. to 6 a.m., Dec 1 to Apr 1"}]
+      note: "Downtown streets have extra evening limits; check the signs."
+      src: ["https://www.oshawa.ca/getting-around/snow-clearing/winter-parking/"]
+    clarington:
+      name: Clarington
+      confirmed: true
+      limit: 180
+      bans: [{from: "03:00", to: "05:00", text: "No parking 3 a.m. to 5 a.m., all year"}]
+      src: ["https://www.clarington.net/media/nmlb4vqt/parking-rules-in-clarington-aoda.pdf"]
+    scugog:
+      name: Scugog
+      confirmed: true
+      limit: null
+      bans: [{from: "02:00", to: "06:00", season: [1101, 415], text: "No parking 2 a.m. to 6 a.m., Nov 1 to Apr 15"}]
+      src: ["https://www.scugog.ca/home-property-roads/parking/"]
+    uxbridge:
+      name: Uxbridge
+      confirmed: false
+      reported: "Reported: no parking 2 a.m. to 7 a.m., Nov 1 to Apr 1."
+      src: ["https://uxbridge.ca/en/transportation/parking.aspx"]
+    brock:
+      name: Brock
+      confirmed: false
+      reported: "Reported: no overnight parking Nov 15 to Apr 15 (hours not stated)."
+      src: ["https://townshipofbrock.ca/en/news/restrictions-on-overnight-on-street-parking-starts-november-15.aspx"]
