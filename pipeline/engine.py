@@ -55,7 +55,9 @@ def state(rules: list[dict], t: dt.datetime, permit_area: str | None = None, acc
         p = PRI.get(code, 9)
         if best is None or p < best[0]:
             best = (p, r, code)
-    limits = [r["mx"] for r in act if r["c"] == "FREE_LIMIT" and r.get("mx")]
+    # a by-law exemption from the general time limit (GTHA, e.g. Mississauga Schedule 1) replaces that limit while active
+    exempt = [r["mx"] for r in act if r["c"] == "FREE_LIMIT" and r.get("mx") and r.get("k") == "limit_exemption"]
+    limits = exempt or [r["mx"] for r in act if r["c"] == "FREE_LIMIT" and r.get("mx")]
     limit = min(limits) if limits else None
     if best is None or best[2] == "FREE_LIMIT":
         return {"code": "FREE", "max": limit or DEFAULT_MAX, "rules": act}

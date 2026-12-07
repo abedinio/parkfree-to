@@ -16,7 +16,7 @@ jobs:
       - name: Green P rates
         run: make greenp
         continue-on-error: true
-      - run: make data rules paid compile tiles offstreet-data offstreet qa test
+      - run: make data rules paid compile gtha-roads gtha tiles offstreet-data offstreet qa test
       - name: Commit rebuilt site data
         run: |
           git config user.name "parkfree-bot"

@@ -88,7 +88,7 @@ const LOCAL_STYLE = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'backg
   paint: { 'background-color': matchMedia('(prefers-color-scheme: dark)').matches ? '#1d2024' : '#f3f1ec' } }] };
 const map = new maplibregl.Map({
   container: 'map', style: STANDALONE ? LOCAL_STYLE : 'https://tiles.openfreemap.org/styles/positron', center: start.center, zoom: start.zoom,
-  maxBounds: [[-79.9, 43.45], [-78.95, 43.95]], attributionControl: { compact: true },
+  maxBounds: [[-80.4, 42.95], [-78.3, 44.65]], attributionControl: { compact: true },   // Toronto + GTHA
 });
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
@@ -750,12 +750,23 @@ async function search(q) {
     const out = [];
     for (const [street, nums] of Object.entries(idx)) {
       if (!street.startsWith(sq) && !street.startsWith(st)) continue;
-      if (nums[num]) out.push({ label: `${num} ${titleCase(street)}`, ll: nums[num] });
+      if (Array.isArray(nums)) {           // GTHA: house-number ranges [from, to, lon0, lat0, lon1, lat1] (ORN)
+        const n = parseInt(num, 10);
+        const r = nums.find(([a, b]) => n >= Math.min(a, b) && n <= Math.max(a, b) && (n - a) % 2 === 0);
+        if (r) {
+          const f = r[0] === r[1] ? 0.5 : (n - r[0]) / (r[1] - r[0]);
+          out.push({ label: `${num} ${titleCase(street)}`, ll: [r[2] + (r[4] - r[2]) * f, r[3] + (r[5] - r[3]) * f] });
+        }
+      } else if (nums[num]) out.push({ label: `${num} ${titleCase(street)}`, ll: nums[num] });
       if (out.length >= 8) break;
     }
     return out;
   }
-  if (!xIndex) xIndex = await (await fetch('data/search/x.json')).json();
+  if (!xIndex) {
+    const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const [tor, gtha] = await Promise.all([get('data/search/x.json'), get('data/search/x_gtha.json')]);
+    xIndex = { ...tor, ...gtha };
+  }
   const parts = q.toLowerCase().split(/\s*(?:\/|&|\band\b|\bat\b)\s*/).map((x) => abbr(norm(x))).filter(Boolean);
   const out = [];
   for (const [desc, ll] of Object.entries(xIndex)) {
@@ -909,6 +920,11 @@ function fillAbout() {
   items.push(`<li>Municipal Code Ch. 910 paid parking: <a href="https://www.toronto.ca/legdocs/bylaws/2026/law0253.pdf">By-law 253-2026</a> (as of ${META.paid_rules_as_of || '2026-03-26'})</li>`);
   items.push('<li>Municipal Code <a href="https://www.toronto.ca/legdocs/municode/1184_950.pdf">Ch. 950</a> and <a href="https://www.toronto.ca/legdocs/municode/1184_925.pdf">Ch. 925</a> (general rules)</li>');
   items.push('<li>Live: <a href="https://open.toronto.ca/dataset/road-restrictions/">Road Restrictions</a>, <a href="https://open.toronto.ca/dataset/festivals-events/">Festivals &amp; Events</a>, <a href="https://open.toronto.ca/dataset/utility-cut-permits/">Utility Cut Permits</a>' + (live.updated ? ` (updated ${live.updated})` : '') + '</li>');
+  if (META.gtha) {
+    items.push('<li>GTHA roads: <a href="https://geohub.lio.gov.on.ca/datasets/923cb3294384488e8a4ffbeb3b8f6cb2">Ontario Road Network (ORN) Composite</a>, Ontario GeoHub (Open Government Licence – Ontario)</li>');
+    items.push('<li>GTHA by-law schedules: <a href="https://www.mississauga.ca/publication/traffic-by-law/">Mississauga Traffic By-law 0555-2000</a>, <a href="https://www.brampton.ca/EN/City-Hall/Bylaws/Pages/Traffic-By-law.aspx">Brampton Traffic By-law 93-93</a>, <a href="https://peelregion.ca/by-laws/by-law-number-15-2013">Peel Region By-law 15-2013</a>; general rules from each municipality\'s parking web pages (linked in each curb\'s details)</li>');
+    items.push('<li>GTHA ticket check: <a href="https://data.mississauga.ca/">City of Mississauga</a> and <a href="https://geohub.brampton.ca/">City of Brampton</a> parking ticket open data</li>');
+  }
   const gp = LOTS.sources.greenp, os = LOTS.sources.osm;
   if (OPR.lots.size) items.push(`<li>Rates for ${OPR.lots.size} operator-run lots (Impark, Indigo, GO Transit, universities and others) as posted on the operators' websites, collected ${OPR.built}. Shown as written; no cost estimate.</li>`);
   if (GP.list.length) items.push(`<li>Green P car parks and current rates: <a href="https://parking.greenp.com/find-parking/">Green P (Toronto Parking Authority)</a>, fetched ${gpDate()}. Costs shown are estimates; rates posted at the car park apply.</li>`);

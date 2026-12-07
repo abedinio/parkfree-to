@@ -66,6 +66,15 @@ def tiles():
         coords = [round(c, 6) for xy in row.geometry.coords for c in xy]
         fa, fb = ends.get(int(row.cid), ("", ""))
         buckets[(x, y)].append([i, row.cid, row.side, row.compass, row.street, row.r, coords, round(row.a), round(row.b), fa, fb])
+    n_tor = len(g)
+    from .gtha import export as gx
+    if gx.available():
+        gfeats, gslim = gx.features(len(slim))
+        slim += gslim
+        for i, (lon, lat, f) in enumerate(gfeats, n_tor):
+            x, y = tile_of(lon, lat, z)
+            buckets[(x, y)].append([i] + f)
+        print(len(gfeats), "GTHA features")
     for (x, y), feats in buckets.items():
         rids = set()
         for f in feats:
@@ -86,7 +95,7 @@ def search():
     d = OUT / "search"
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
-    shards = defaultdict(dict)
+    shards = defaultdict(dict)   # first character -> {street: {number: [lon, lat]} or GTHA [[from, to, ...]]}
     with open(RAW / "address_points.csv", newline="") as f:
         for r in csv.DictReader(f):
             num = (r.get("ADDRESS_NUMBER") or "").strip()
@@ -102,6 +111,9 @@ def search():
             if not key:
                 continue
             shards[key[0]].setdefault(key, {})[num] = [round(lon, 5), round(lat, 5)]
+    from .gtha import export as gx
+    if gx.available():
+        json.dump(gx.search(shards), open(d / "x_gtha.json", "w"), separators=(",", ":"))
     for k, v in shards.items():
         json.dump(v, open(d / f"{k}.json", "w"), separators=(",", ":"))
     it = gpd.read_file(RAW / "intersections.geojson")
@@ -131,6 +143,9 @@ def meta():
         "permit_areas": sorted(gpd.read_file(RAW / "permit_areas.geojson").AREA_LONG_CODE.dropna().unique().tolist(),
                                key=lambda a: (int(re.match(r"\d+", a).group()) if re.match(r"\d+", a) else 999, a)),
     }
+    from .gtha import export as gx
+    if gx.available():
+        meta["gtha"] = gx.meta()
     json.dump(meta, open(OUT / "meta.json", "w"), indent=1)
 
 

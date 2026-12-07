@@ -81,6 +81,15 @@ web/  (static: MapLibre GL JS, no backend; engine.js evaluates rules for the cho
 
 So each rule compiles to a small `when` object (day/time windows plus month-day range, day of month, month list, date range and holiday flags). It is evaluated for the actual date in the browser (`web/engine.js`) and in Python (`pipeline/engine.py`, used by the tests and QA).
 
+## Rest of the GTHA (beta, branch `gtha`)
+
+The same curb model for the 25 other municipalities of the Greater Toronto and Hamilton Area:
+
+- **Roads:** Ontario Road Network Composite (Ontario GeoHub, OGL-Ontario), 118,726 segments; divided roads' median sides dropped. `make gtha-roads`
+- **General rules** per city (`config.yaml` → `gtha.defaults`, each with official source links): time limit as a FREE_LIMIT rule, overnight / winter bans as NO_PARKING. Cities whose rules couldn't be confirmed from an official page (Richmond Hill, Aurora, East Gwillimbury, Ajax, Uxbridge, Brock) show *Unknown: check signs* with the reported rule. Same no-rule approach as Toronto: main roads and regional roads with no rule → *Unknown*, private / provincial roads → *Not in City by-laws*.
+- **By-law schedules** (`pipeline/gtha/bylaws/`): Mississauga Traffic By-law 0555-2000 (Schedules 1, 3, 4, 5, 7, 8), Brampton 93-93 (XIV, XV, XVI, XVIII, XX), Peel Region 15-2013 Schedule A Parts 4 and 6 (regional roads matched by route number) plus Peel's general 3-hour and 2-6 a.m. rules. PDF tables read by column position; the Toronto locator runs on the ORN. Hamilton publishes its by-law body but not its schedules, so Hamilton has general rules only. `make gtha`
+- **Ticket check** (`python -m pipeline.gtha.validate` → `docs/gtha_validation.md`): overnight-ban tickets land on No Parking curbs 99.9% of the time (Mississauga 2025); signed-prohibition tickets show a ~55% permissive error (Toronto: 4.1%), partly from address-range geocoding, partly real gaps. See the diagnosis in the report.
+
 ## Data sources
 
 | Source | Used for |

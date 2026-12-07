@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: all setup data rules paid compile tiles offstreet offstreet-data greenp operator-rates qa validate live test web clean
+.PHONY: all setup data rules paid compile tiles offstreet offstreet-data gtha-roads gtha greenp operator-rates qa validate live test web clean
 
 all: data rules paid compile greenp tiles offstreet-data offstreet qa test
 
@@ -23,6 +23,12 @@ paid:             ## Step 3: Chapter 910 Schedules I and V from By-law 253-2026
 
 compile:          ## Steps 1, 4-6: streets, locate, permits, point rules, compile curbs
 	$(PY) -m pipeline.compile
+
+gtha-roads:       ## GTHA outside Toronto: Ontario Road Network segments (cached pages; REFRESH=1 to re-fetch)
+	$(PY) -m pipeline.gtha.roads $(if $(REFRESH),--refresh,)
+
+gtha:             ## GTHA curbs: city general rules + by-law schedules -> data/work/gtha/
+	$(PY) -m pipeline.gtha.defaults
 
 tiles:            ## Step 7: static JSON tiles, search index, meta
 	$(PY) -m pipeline.export_tiles
